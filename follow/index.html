@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18B9A6">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>치카치카 거울 따라 닦기 · 시연용</title>
+<style>
+:root{
+  --mint:#18B9A6; --mint-d:#0E8C7E; --mint-l:#5FE3D1;
+  --ink:#10322E; --ink-soft:#5B7470; --paper:#F2FBF9;
+  --card:#FFFFFF; --line:#D8EEEA; --gold:#F2B705; --warn:#E8923B;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; height:100%;}
+body{
+  background:#CFE7E2; color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased; overscroll-behavior:none; word-break:keep-all; overflow-wrap:anywhere;
+}
+button{font-family:inherit;}
+#app{
+  max-width:480px; margin:0 auto; height:100vh; height:100dvh;
+  display:flex; flex-direction:column; position:relative; overflow:hidden;
+  background:radial-gradient(130% 70% at 50% -10%, #fff 0%, var(--paper) 46%, #E9F7F4 100%);
+}
+/* header */
+#hdr{
+  padding:calc(11px + var(--sat)) 16px 10px; display:flex; align-items:center; gap:10px; flex:0 0 auto;
+  border-bottom:1px solid var(--line); background:rgba(242,251,249,.9);
+}
+#app.running #hdr{display:none;}
+.logo{width:36px; height:36px; border-radius:11px; flex:0 0 auto;
+  background:linear-gradient(145deg,var(--mint-l),var(--mint)); box-shadow:0 5px 12px rgba(24,185,166,.33);
+  display:flex; align-items:center; justify-content:center;}
+.brand{line-height:1.15; min-width:0;}
+.brand h1{font-size:18px; margin:0; font-weight:800; letter-spacing:-.5px; white-space:nowrap;}
+.brand h1 b{color:var(--mint-d);}
+.brand .tag{font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+.draft-badge{margin-left:auto; font-size:10px; font-weight:800; color:#9A5B12; background:#FFF3DF;
+  border:1px solid #F3D8A6; padding:5px 9px; border-radius:20px; white-space:nowrap;}
+/* screens */
+.screen{display:none; flex:1 1 auto; min-height:0;}
+.screen.active{display:flex; flex-direction:column;}
+.scroll{overflow-y:auto; -webkit-overflow-scrolling:touch; padding:20px 18px calc(24px + var(--sab));}
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px;
+  border:0; border-radius:16px; font-size:17px; font-weight:800; cursor:pointer; padding:0 16px; letter-spacing:-.3px;}
+.btn.primary{background:var(--mint); color:#fff; box-shadow:0 8px 18px rgba(24,185,166,.34);}
+.btn.primary:active{transform:translateY(1px);}
+.btn.ghost{background:#E4F3F0; color:var(--ink);}
+.btn.sm{min-height:46px; font-size:15px; border-radius:14px;}
+.btn:disabled{opacity:.45; cursor:default;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:0 6px 18px rgba(16,50,46,.06); padding:16px;}
+
+/* start */
+.hero{display:flex; justify-content:center; margin:0 0 14px;}
+.hero svg{width:156px; height:auto;}
+#s-start h2{font-size:26px; letter-spacing:-.8px; margin:0 0 10px; text-align:center; line-height:1.25;}
+#s-start .lead{font-size:15.5px; line-height:1.6; color:var(--ink-soft); font-weight:600; margin:0 0 20px; text-align:center;}
+.feat{list-style:none; margin:0 0 22px; padding:0; display:grid; gap:10px;}
+.feat li{display:flex; gap:12px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:13px 14px;}
+.feat .fi{width:34px; height:34px; border-radius:11px; flex:0 0 auto; background:#E3F7F3; display:flex; align-items:center; justify-content:center;}
+.feat b{display:block; font-size:15px; letter-spacing:-.3px;}
+.feat span{display:block; font-size:13px; color:var(--ink-soft); font-weight:600; margin-top:3px; line-height:1.45;}
+.feat .lv{display:inline-block; font-size:11px; font-weight:800; padding:2px 7px; border-radius:8px; margin-left:6px; vertical-align:1px;}
+.lv.ok{background:#DDF6F1; color:var(--mint-d);} .lv.ap{background:#FFF3DF; color:#9A5B12;}
+.stack{display:grid; gap:10px;}
+.privacy{display:flex; gap:8px; align-items:center; justify-content:center; margin-top:16px; font-size:12.5px; color:var(--ink-soft); font-weight:700; text-align:center; line-height:1.45;}
+.privacy svg{flex:0 0 auto;}
+.guard{margin-top:6px; font-size:12px; color:var(--ink-soft); text-align:center; font-weight:600;}
+
+/* run */
+#s-run{background:#0A2421;}
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:#0A2421;}
+#video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1);}
+#ov{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+#fbView{position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column;
+  background:radial-gradient(120% 80% at 50% 30%, #FFFFFF 0%, #EAF8F5 60%, #DCF1EC 100%);}
+#s-run.fb #fbView{display:flex;}
+#s-run.fb #video,#s-run.fb #ov{display:none;}
+#s-run.fb #stage{background:#EAF8F5;}
+#fbSvg{width:min(94%,400px); height:auto; max-height:calc(100% - 96px);}
+.fbcap{font-size:12px; font-weight:700; color:var(--ink-soft); margin-top:4px; letter-spacing:-.2px;}
+/* HUD */
+#hud{position:absolute; left:0; right:0; top:0; padding:calc(10px + var(--sat)) 12px 0; display:flex; align-items:center; gap:8px; z-index:4;}
+.hbtn{width:44px; height:44px; border-radius:14px; border:0; background:rgba(6,30,27,.55); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto; backdrop-filter:blur(6px);}
+.steppill{flex:1 1 auto; min-width:0; background:rgba(6,30,27,.55); backdrop-filter:blur(6px); border-radius:14px; padding:7px 12px 8px; color:#fff;}
+.steppill .st{font-size:12px; font-weight:800; letter-spacing:.2px; color:#BFF3EA; display:flex; justify-content:space-between;}
+.segs{display:flex; gap:3px; margin-top:6px;}
+.segs i{flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.22); position:relative; overflow:hidden;}
+.segs i.done{background:var(--mint-l);} .segs i.part{background:rgba(95,227,209,.45);}
+.segs i.cur{background:rgba(255,255,255,.35); box-shadow:0 0 0 1.5px #fff inset;}
+.xppill{flex:0 0 auto; height:44px; display:flex; align-items:center; gap:6px; padding:0 12px; border-radius:14px; background:rgba(6,30,27,.55); backdrop-filter:blur(6px); color:#fff; font-weight:900; font-size:17px; letter-spacing:-.3px;}
+.xppill small{font-size:11px; font-weight:800; color:#FFE38A;}
+.xppill.bump{animation:bump .35s ease;}
+@keyframes bump{50%{transform:scale(1.12);}}
+#s-run.fb .hbtn,#s-run.fb .steppill,#s-run.fb .xppill{background:rgba(16,50,46,.82);}
+#trk{position:absolute; left:12px; top:calc(62px + var(--sat)); z-index:4; display:flex; gap:6px; flex-wrap:wrap; max-width:calc(100% - 24px);}
+.chip{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#fff; background:rgba(6,30,27,.5); backdrop-filter:blur(6px); padding:6px 10px; border-radius:20px;}
+.chip i{width:8px; height:8px; border-radius:50%; background:#8AA3A0;}
+.chip.on i{background:#5FE3D1; box-shadow:0 0 0 3px rgba(95,227,209,.25);}
+.chip.lock{color:#CFEDE8; font-weight:700;}
+#s-run.fb #trk{display:none;}
+/* overlays */
+.ovl{position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; z-index:3; text-align:center; padding:24px;}
+.ovl.show{display:flex;}
+#align .oval{width:min(58%,220px); aspect-ratio:3/4; border-radius:50%; border:3px dashed rgba(255,255,255,.85); box-shadow:0 0 0 2000px rgba(6,30,27,.35);}
+#align .msg{margin-top:20px; background:rgba(6,30,27,.72); backdrop-filter:blur(6px); color:#fff; border-radius:18px; padding:14px 18px; max-width:300px;}
+#align .msg b{display:block; font-size:19px; letter-spacing:-.5px;}
+#align .msg span{display:block; font-size:13px; color:#CFEDE8; font-weight:600; margin-top:5px; line-height:1.45;}
+#align .btn{margin-top:12px; min-height:46px; font-size:15px;}
+#align.mini .oval{display:none;}
+#loading{background:rgba(6,30,27,.6); color:#fff;}
+.spin{width:44px; height:44px; border-radius:50%; border:4px solid rgba(255,255,255,.25); border-top-color:var(--mint-l); animation:sp 0.9s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+#loading b{margin-top:16px; font-size:17px;}
+#loading span{margin-top:6px; font-size:13px; color:#CFEDE8; font-weight:600;}
+#count{font-size:120px; font-weight:900; color:#fff; text-shadow:0 0 30px rgba(24,185,166,.9), 0 4px 0 rgba(0,0,0,.2);}
+#intro .card{background:rgba(255,255,255,.96); border:0; padding:16px 22px; animation:pop .3s ease;}
+#intro .n{font-size:13px; font-weight:800; color:var(--mint-d);}
+#intro .t{font-size:24px; font-weight:900; letter-spacing:-.7px; margin-top:4px;}
+@keyframes pop{from{transform:scale(.9); opacity:0;}}
+#hint{position:absolute; left:50%; bottom:36px; transform:translateX(-50%); z-index:4; display:none; align-items:center; gap:8px;
+  background:#FFF3DF; color:#7A460C; font-weight:900; font-size:18px; letter-spacing:-.4px; padding:12px 18px; border-radius:30px; white-space:nowrap; box-shadow:0 8px 20px rgba(0,0,0,.25);}
+#hint.show{display:flex; animation:pop .25s ease;}
+.fx{position:absolute; z-index:5; pointer-events:none; font-weight:900; font-size:24px; color:#fff; white-space:nowrap;
+  text-shadow:0 0 12px rgba(24,185,166,1), 0 0 2px rgba(14,140,126,1), 0 2px 6px rgba(0,0,0,.55); animation:fly 1s ease-out forwards;}
+.fx.big{font-size:30px; color:#FFE38A; text-shadow:0 0 14px rgba(242,183,5,.9), 0 2px 0 rgba(0,0,0,.25);}
+#s-run.fb .fx{color:var(--mint-d); text-shadow:0 0 10px #fff, 0 0 2px #fff;}
+@keyframes fly{0%{transform:translate(-50%,0) scale(.7); opacity:0;} 15%{opacity:1; transform:translate(-50%,-8px) scale(1.05);} 100%{transform:translate(-50%,-70px) scale(1); opacity:0;}}
+#dbgBox{position:absolute; right:8px; top:calc(104px + var(--sat)); z-index:6; font:11px/1.35 ui-monospace,monospace; color:#fff; background:rgba(0,0,0,.55); padding:6px 8px; border-radius:8px; white-space:pre; display:none;}
+/* panel */
+.panel{flex:0 0 auto; background:#fff; border-radius:24px 24px 0 0; margin-top:-18px; position:relative; z-index:5;
+  padding:18px 18px calc(14px + var(--sab)); box-shadow:0 -8px 24px rgba(0,0,0,.16);}
+.prow{display:flex; gap:16px; align-items:center;}
+.ring{position:relative; width:84px; height:84px; flex:0 0 auto;}
+.ring svg{width:84px; height:84px; transform:rotate(-90deg);}
+.ring .rc{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1;}
+.ring .rc b{font-size:26px; font-weight:900; letter-spacing:-1px;}
+.ring .rc span{font-size:11px; font-weight:800; color:var(--ink-soft); margin-top:3px;}
+.ring.full .rc b{color:var(--mint-d);}
+.ptext{min-width:0; flex:1;}
+.zone{display:inline-block; font-size:12px; font-weight:800; color:var(--mint-d); background:#E3F7F3; padding:4px 9px; border-radius:8px;}
+.big{font-size:25px; font-weight:900; letter-spacing:-.8px; margin-top:7px; line-height:1.2;}
+.motion{font-size:15.5px; font-weight:700; color:var(--ink); margin-top:5px; line-height:1.4; opacity:.82;}
+.pstat{display:flex; align-items:center; gap:8px; margin-top:14px; padding:10px 12px; border-radius:12px; background:#F2FBF9; font-size:13.5px; font-weight:700; color:var(--ink-soft); min-height:40px; line-height:1.35;}
+.pstat i{width:9px; height:9px; border-radius:50%; background:#B7C9C6; flex:0 0 auto;}
+.pstat.good{background:#E3F7F3; color:var(--mint-d);} .pstat.good i{background:var(--mint);}
+.pstat.warn{background:#FFF3DF; color:#8A5410;} .pstat.warn i{background:var(--warn);}
+.pctl{display:flex; gap:10px; margin-top:12px;}
+.pctl .btn{flex:1;}
+/* end */
+.endhero{text-align:center; padding:0 0 18px;}
+.xpbig{font-size:52px; font-weight:900; letter-spacing:-2px; color:var(--ink); line-height:1; margin-top:8px;}
+.xpbig small{font-size:20px; letter-spacing:-.5px; color:var(--mint-d); margin-left:4px;}
+.endhero h2{font-size:24px; margin:14px 0 6px; letter-spacing:-.6px;}
+.endhero p{margin:0; font-size:14.5px; color:var(--ink-soft); font-weight:700;}
+.zl{list-style:none; margin:0; padding:0;}
+.zl li{display:grid; grid-template-columns:1fr 92px 46px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid #EEF6F4; font-size:14px; font-weight:700;}
+.zl li:first-child{border-top:0; padding-top:2px;}
+.zl .bar{height:8px; border-radius:5px; background:#E6F4F1; overflow:hidden;}
+.zl .bar i{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,var(--mint-l),var(--mint));}
+.zl .pc{text-align:right; font-size:13px; color:var(--ink-soft); font-weight:800;}
+.zl .pc.full{color:var(--mint-d);}
+.card h3{margin:0 0 10px; font-size:15px; letter-spacing:-.3px;}
+.honest{margin-top:14px; background:#FFF8EC; border:1px solid #F3D8A6; border-radius:16px; padding:14px 15px; font-size:13px; line-height:1.6; color:#6E4A16; font-weight:600;}
+.honest b{display:block; font-size:14px; margin-bottom:4px; color:#7A460C;}
+.endbtns{display:grid; gap:10px; margin-top:18px;}
+@media (max-height:700px){
+  .big{font-size:22px;} .ring,.ring svg{width:72px; height:72px;} .ring .rc b{font-size:22px;}
+  .pstat{margin-top:10px;} .pctl{margin-top:10px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 3.5c-2.2 0-3.5 1.8-3.5 4.2 0 2.6 1 4.4 1.6 7.2.5 2.4.9 5.6 2.4 5.6 1.4 0 1.5-3.3 2.4-5 .5-1 1.6-1 2.2 0 .9 1.7 1 5 2.4 5 1.5 0 1.9-3.2 2.4-5.6.6-2.8 1.6-4.6 1.6-7.2 0-2.4-1.3-4.2-3.5-4.2-1.8 0-2.7 1-4 1s-2.2-1-4-1z" fill="#fff"/></svg></div>
+    <div class="brand"><h1>치카치카 <b>거울 따라 닦기</b></h1><div class="tag">카메라 거울 보며 순서대로 양치</div></div>
+    <div class="draft-badge">Draft · 시연용</div>
+  </header>
+
+  <!-- START -->
+  <section class="screen active" id="s-start">
+    <div class="scroll">
+      <div class="hero">
+        <svg viewBox="0 0 220 170" aria-hidden="true">
+          <defs>
+            <linearGradient id="hg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E4F4A"/><stop offset="1" stop-color="#10322E"/></linearGradient>
+            <linearGradient id="hg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient>
+          </defs>
+          <rect x="42" y="8" width="136" height="154" rx="30" fill="url(#hg2)"/>
+          <rect x="52" y="18" width="116" height="134" rx="22" fill="url(#hg1)"/>
+          <circle cx="110" cy="80" r="40" fill="#FFE2CC"/>
+          <path d="M70 72c2-26 22-38 40-38s38 12 40 38c-8-10-18-16-40-16s-32 6-40 16z" fill="#3B2A22"/>
+          <circle cx="96" cy="78" r="4" fill="#10322E"/><circle cx="124" cy="78" r="4" fill="#10322E"/>
+          <ellipse cx="110" cy="99" rx="13" ry="8" fill="#C94C5A"/>
+          <rect x="101" y="93" width="18" height="5" rx="2" fill="#fff"/>
+          <path d="M92 100a24 15 0 0 0 36 0" fill="none" stroke="#5FE3D1" stroke-width="4" stroke-linecap="round" opacity=".95"/>
+          <g transform="translate(128 98) rotate(-14)"><rect x="0" y="-4" width="46" height="8" rx="4" fill="#fff"/><rect x="-12" y="-6" width="16" height="12" rx="5" fill="#BFF3EA"/></g>
+          <g transform="translate(160 30)"><rect x="-6" y="-14" width="58" height="28" rx="14" fill="#fff"/><text x="23" y="5" text-anchor="middle" font-size="15" font-weight="900" fill="#0E8C7E" font-family="system-ui,sans-serif">+1 XP</text></g>
+          <path d="M30 60l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2B705"/>
+          <path d="M196 118l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#5FE3D1"/>
+        </svg>
+      </div>
+      <h2>거울 보며<br>따라 닦기</h2>
+      <p class="lead">카메라를 거울처럼 켜고, 입 위에 나오는<br>칫솔 움직임을 순서대로 따라 해요.</p>
+      <ul class="feat">
+        <li><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></div>
+          <div><b>10단계 · 약 3분</b><span>윗니 바깥 → 안쪽 → 씹는 면, 아랫니도 같은 순서로</span></div></li>
+        <li><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.2" stroke-linecap="round"><path d="M7 11V6a2 2 0 0 1 4 0v4M11 10V4.5a2 2 0 0 1 4 0V10M15 10V6.5a2 2 0 0 1 4 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4.2a1.8 1.8 0 0 1 3-2L7 13"/></svg></div>
+          <div><b>손 위치로 따라 하기 확인<span class="lv ap">대략</span></b><span>칫솔 든 손이 맞는 쪽에서 움직이면 +1 XP</span></div></li>
+        <li><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div><b>안쪽·씹는 면은 시간으로</b><span>카메라로는 이의 안쪽·바깥·씹는 면을 구분하지 못해요</span></div></li>
+      </ul>
+      <div class="stack">
+        <button class="btn primary" id="btnStart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>카메라 켜고 시작</button>
+        <button class="btn ghost sm" id="btnFb">카메라 없이 그림으로 하기</button>
+      </div>
+      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리되고 저장·전송되지 않습니다</div>
+      <div class="guard">보호자와 함께 해요 · 마무리 닦기는 보호자가</div>
+    </div>
+  </section>
+
+  <!-- RUN -->
+  <section class="screen" id="s-run">
+    <div id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="ov"></canvas>
+      <div id="fbView"><svg id="fbSvg" viewBox="0 0 320 380" aria-label="치아 그림"></svg><div class="fbcap">위에서 본 모습 · 거울처럼 오른쪽이 내 오른쪽</div></div>
+      <div id="hud">
+        <button class="hbtn" id="btnQuit" aria-label="그만하기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="steppill"><div class="st"><span id="stepNo">1 / 10</span><span id="stepTot">3:00</span></div><div class="segs" id="segs"></div></div>
+        <div class="xppill" id="xpPill"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F2B705"/></svg><span id="xpNum">0</span><small>XP</small></div>
+      </div>
+      <div id="trk"><span class="chip" id="cFace"><i></i>얼굴</span><span class="chip" id="cHand"><i></i>손</span><span class="chip lock">기기 안에서만 처리</span></div>
+      <div class="ovl" id="loading"><div class="spin"></div><b id="loadTxt">카메라 켜는 중</b><span id="loadSub">카메라 허용을 눌러 주세요</span></div>
+      <div class="ovl" id="align"><div class="oval"></div><div class="msg"><b>얼굴을 화면에 맞춰 주세요</b><span id="alignSub">밝은 곳에서 얼굴 전체가 보이게 해요</span><button class="btn ghost" id="btnAlignFb" style="display:none">인식 없이 그림으로 하기</button></div></div>
+      <div class="ovl" id="countOv"><div id="count">3</div></div>
+      <div class="ovl" id="intro"><div class="card"><div class="n" id="introN">다음 · 2 / 10</div><div class="t" id="introT">위 앞니</div></div></div>
+      <div id="hint"><span id="hintTxt">왼쪽으로 옮겨요</span></div>
+      <div id="dbgBox"></div>
+    </div>
+    <div class="panel">
+      <div class="prow">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="35" fill="none" stroke="#E6F4F1" stroke-width="9"/>
+            <circle id="ringArc" cx="42" cy="42" r="35" fill="none" stroke="url(#rgr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9"/>
+            <defs><linearGradient id="rgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient></defs></svg>
+          <div class="rc"><b id="secLeft">10</b><span>초</span></div>
+        </div>
+        <div class="ptext">
+          <span class="zone" id="zoneLbl">윗니 바깥 · 오른쪽</span>
+          <div class="big" id="bigTxt">오른쪽 위 어금니</div>
+          <div class="motion" id="motionTxt">잇몸에서 이 끝으로 살살 쓸어내려요</div>
+        </div>
+      </div>
+      <div class="pstat" id="pstat"><i></i><span id="pstatTxt">준비 중</span></div>
+      <div class="pctl">
+        <button class="btn ghost sm" id="btnPause">잠깐 멈춤</button>
+        <button class="btn ghost sm" id="btnNext">다음 단계</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="s-end">
+    <div class="scroll">
+      <div class="endhero">
+        <svg width="52" height="52" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F2B705"/></svg>
+        <div class="xpbig"><span id="endXp">0</span><small>XP</small></div>
+        <h2 id="endTitle">다 닦았어요!</h2>
+        <p id="endSub"></p>
+      </div>
+      <div class="card"><h3 id="endListH">구역별 따라 하기</h3><ul class="zl" id="endList"></ul></div>
+      <div class="honest" id="honest"></div>
+      <div class="endbtns">
+        <button class="btn primary" id="btnAgain">다시 하기</button>
+        <button class="btn ghost sm" id="btnHome">처음으로</button>
+      </div>
+      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리되고 저장·전송되지 않습니다</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- config ---------- */
+var MP_VER='0.10.34';
+var MP_BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER;
+var FACE_MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+var HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+var DET_MS=60;            /* ~16 fps detection */
+var FACE_HOLD=1500;       /* keep last face pose while hand covers it */
+var Q=new URLSearchParams(location.search);
+var DEBUG=Q.has('debug');
+var SIM=Q.get('demo')==='sim'; /* 점검용: 가짜 얼굴·손 좌표로 따라 하기 확인 로직을 돌린다 (카메라 영상은 실제) */
+
+/* Order follows the existing 치카치카 page (윗니 바깥→안쪽→씹는 면, 아랫니 같은 순서, 회전법, 구역당 30초 = 3분).
+   바깥쪽만 오른쪽·앞·왼쪽 10초씩 나눠 손 위치로 확인한다. side: R/L = 아이의 오른쪽/왼쪽 (거울 화면에서도 오른쪽/왼쪽). */
+var STEPS=[
+  {arch:'U',surf:'out', side:'R',dur:10,zone:'윗니 바깥 · 오른쪽',big:'오른쪽 위 어금니',motion:'잇몸에서 이 끝으로 살살 쓸어내려요'},
+  {arch:'U',surf:'out', side:'F',dur:10,zone:'윗니 바깥 · 앞',   big:'위 앞니',        motion:'위에서 아래로 쓸어내려요'},
+  {arch:'U',surf:'out', side:'L',dur:10,zone:'윗니 바깥 · 왼쪽', big:'왼쪽 위 어금니',  motion:'잇몸에서 이 끝으로 살살 쓸어내려요'},
+  {arch:'U',surf:'in',  side:null,dur:30,zone:'윗니 안쪽',       big:'윗니 안쪽',       motion:'안쪽도 잇몸에서 아래로. 앞니 안쪽은 칫솔을 세워서'},
+  {arch:'U',surf:'chew',side:null,dur:30,zone:'윗니 씹는 면',     big:'윗니 씹는 면',    motion:'씹는 면을 앞뒤로 쓱쓱 문질러요'},
+  {arch:'L',surf:'out', side:'L',dur:10,zone:'아랫니 바깥 · 왼쪽',big:'왼쪽 아래 어금니',motion:'잇몸에서 이 끝으로 살살 쓸어올려요'},
+  {arch:'L',surf:'out', side:'F',dur:10,zone:'아랫니 바깥 · 앞', big:'아래 앞니',       motion:'아래에서 위로 쓸어올려요'},
+  {arch:'L',surf:'out', side:'R',dur:10,zone:'아랫니 바깥 · 오른쪽',big:'오른쪽 아래 어금니',motion:'잇몸에서 이 끝으로 살살 쓸어올려요'},
+  {arch:'L',surf:'in',  side:null,dur:30,zone:'아랫니 안쪽',      big:'아랫니 안쪽',     motion:'안쪽도 잇몸에서 위로. 앞니 안쪽은 칫솔을 세워서'},
+  {arch:'L',surf:'chew',side:null,dur:30,zone:'아랫니 씹는 면',    big:'아랫니 씹는 면',  motion:'씹는 면을 앞뒤로 문질러 마무리해요'}
+];
+var TOTAL=STEPS.reduce(function(a,s){return a+s.dur;},0);
+function target(st){ return st.side ? st.dur*0.5 : st.dur*0.4; } /* seconds of matching brushing that fill the gauge */
+
+/* ---------- dom ---------- */
+function $(id){return document.getElementById(id);}
+var app=$('app'), video=$('video'), cv=$('ov'), ctx=cv.getContext('2d'), stage=$('stage');
+var RING_C=2*Math.PI*35;
+
+/* ---------- state ---------- */
+var S=null;           /* session */
+var vis=null;         /* mediapipe tasks */
+var stream=null, raf=0, wake=null;
+
+function newSession(mode,reason){
+  return {mode:mode, reason:reason||'', phase:'loading', step:0, t:0, gauge:0, xp:0, xpAcc:0, intro:0,
+    paused:false, done:false, res:STEPS.map(function(){return {g:0,full:false,timed:false};}),
+    alignSince:0, faceStableSince:0, countT:0, advT:0, noHandT:0, noOscT:0,
+    face:null, faceSeen:0, hand:null, handSeen:0, buf:[], hint:'', stat:'', lastDet:0, detN:0, lastNow:0, errs:0, startedAt:0};
+}
+
+function show(id){
+  ['s-start','s-run','s-end'].forEach(function(s){$(s).classList.toggle('active',s===id);});
+  app.classList.toggle('running',id==='s-run');
+}
+
+/* ---------- segments ---------- */
+function buildSegs(){
+  var h=''; for(var i=0;i<STEPS.length;i++) h+='<i></i>'; $('segs').innerHTML=h;
+}
+buildSegs();
+function paintSegs(){
+  var els=$('segs').children;
+  for(var i=0;i<els.length;i++){
+    var r=S.res[i], c='';
+    if(i===S.step && !S.done) c='cur';
+    else if(i<S.step || S.done) c=(r.full||r.timed)?'done':'part';
+    els[i].className=c;
+  }
+}
+function fmt(sec){ sec=Math.max(0,Math.ceil(sec)); return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2); }
+
+/* ---------- step ui ---------- */
+function paintStep(){
+  var st=STEPS[S.step];
+  $('stepNo').textContent=(S.step+1)+' / '+STEPS.length;
+  $('zoneLbl').textContent=st.zone;
+  $('bigTxt').textContent=st.big;
+  $('motionTxt').textContent=st.motion;
+  paintSegs();
+  if(S.mode==='fb') paintFb();
+}
+var lastUi={};
+function setText(id,v){ if(lastUi[id]!==v){ lastUi[id]=v; $(id).textContent=v; } }
+function setStat(kind,txt){
+  var k=kind+'|'+txt; if(lastUi.stat===k) return; lastUi.stat=k;
+  var el=$('pstat'); el.className='pstat'+(kind?' '+kind:''); $('pstatTxt').textContent=txt;
+}
+function setHint(txt){
+  if(lastUi.hint===txt) return; lastUi.hint=txt;
+  var el=$('hint'); if(txt){ $('hintTxt').textContent=txt; el.classList.add('show'); } else el.classList.remove('show');
+}
+function ovl(id,on){ $(id).classList.toggle('show',!!on); }
+function paintRing(){
+  var st=STEPS[S.step], f;
+  if(S.mode==='cam') f=S.gauge; else f=Math.min(1,S.t/st.dur);
+  $('ringArc').setAttribute('stroke-dashoffset',(RING_C*(1-f)).toFixed(1));
+  $('ring').classList.toggle('full',f>=1);
+  setText('secLeft',String(Math.max(0,Math.ceil(st.dur-S.t))));
+  var rem=TOTAL; for(var i=0;i<S.step;i++) rem-=STEPS[i].dur; rem-=Math.min(S.t,st.dur);
+  setText('stepTot',fmt(rem));
+}
+function addXp(n,x,y,label,big){
+  S.xp+=n; $('xpNum').textContent=S.xp;
+  var p=$('xpPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+  var f=document.createElement('div'); f.className='fx'+(big?' big':''); f.textContent=label||('+'+n+' XP');
+  f.style.left=x+'px'; f.style.top=y+'px';
+  f.addEventListener('animationend',function(){f.remove();});
+  stage.appendChild(f);
+}
+
+/* ---------- start / stop ---------- */
+function startCam(){
+  S=newSession('cam'); resetRunUi();
+  $('s-run').classList.remove('fb');
+  show('s-run'); ovl('loading',true); $('loadTxt').textContent='카메라 켜는 중'; $('loadSub').textContent='카메라 허용을 눌러 주세요';
+  setStat('', '준비 중');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toFallback('이 브라우저에서는 카메라를 쓸 수 없어요'); return; }
+  var camP=navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:'user', width:{ideal:640}, height:{ideal:480}}}); /* called inside the tap */
+  var modelP=SIM?Promise.resolve(vis=simVis()):loadModels(); modelP.catch(function(){});
+  var sess=S;
+  camP.then(function(st){
+    if(S!==sess){ st.getTracks().forEach(function(t){t.stop();}); return; }
+    stream=st; video.srcObject=st;
+    var p=video.play(); if(p&&p.catch) p.catch(function(){});
+    $('loadTxt').textContent='인식 준비 중'; $('loadSub').textContent='처음 한 번은 10초쯤 걸려요';
+    return timeout(modelP,60000).then(function(){
+      if(S!==sess) return;
+      if(SIM){ var sp=parseInt(Q.get('step')||'0',10)||0; S.step=Math.min(STEPS.length-1,sp); paintStep(); $('trk').insertAdjacentHTML('beforeend','<span class="chip lock" id="simChip">점검용 가짜 좌표</span>'); }
+      ovl('loading',false); S.phase='align'; S.alignSince=performance.now(); keepAwake(); loop();
+    },function(){
+      if(S!==sess) return;
+      stopCam(); toFallback('인식 기능을 불러오지 못했어요');
+    });
+  },function(e){
+    if(S!==sess) return;
+    toFallback(e&&e.name==='NotAllowedError'?'카메라 사용이 허용되지 않았어요':'카메라를 켤 수 없어요');
+  });
+}
+function startFb(reason,step){
+  S=newSession('fb',reason); resetRunUi();
+  $('s-run').classList.add('fb'); show('s-run'); ovl('loading',false);
+  if(step){ S.step=Math.min(STEPS.length-1,step); for(var i=0;i<S.step;i++) S.res[i].timed=true; }
+  buildFb(); paintStep(); S.phase='count'; S.countT=3; keepAwake(); loop();
+}
+function toFallback(reason){
+  stopLoop(); startFb(reason);
+}
+function resetRunUi(){
+  lastUi={}; var simc=$('simChip'); if(simc) simc.remove(); $('xpNum').textContent='0'; setHint(''); ['align','countOv','intro','loading'].forEach(function(o){ovl(o,false);});
+  $('btnPause').textContent='잠깐 멈춤'; $('btnAlignFb').style.display='none'; $('dbgBox').style.display=DEBUG?'block':'none';
+  Array.prototype.slice.call(stage.querySelectorAll('.fx')).forEach(function(n){n.remove();});
+  paintStepSafe();
+}
+function paintStepSafe(){ if(S){ paintStep(); paintRing(); } }
+function stopCam(){
+  if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
+  video.srcObject=null;
+}
+function stopLoop(){ if(raf) cancelAnimationFrame(raf); raf=0; }
+function quit(toEnd){
+  stopLoop(); stopCam(); releaseAwake(); setHint('');
+  if(toEnd && S) renderEnd(); else show('s-start');
+}
+function timeout(p,ms){ return new Promise(function(res,rej){ var t=setTimeout(function(){rej(new Error('timeout'));},ms); p.then(function(v){clearTimeout(t);res(v);},function(e){clearTimeout(t);rej(e);}); }); }
+function keepAwake(){ try{ if(navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function(w){wake=w; w.addEventListener('release',function(){wake=null;});}).catch(function(){}); }catch(e){} }
+function releaseAwake(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
+
+/* ---------- mediapipe ---------- */
+var modelsPromise=null;
+function loadModels(){
+  if(modelsPromise) return modelsPromise;
+  modelsPromise=import(MP_BASE+'/vision_bundle.mjs').then(function(m){
+    return m.FilesetResolver.forVisionTasks(MP_BASE+'/wasm').then(function(fs){
+      function make(Cls,path,extra){
+        function opts(dl){ var o={baseOptions:{modelAssetPath:path, delegate:dl}, runningMode:'VIDEO'}; for(var k in extra) o[k]=extra[k]; return o; }
+        return Cls.createFromOptions(fs,opts('GPU')).catch(function(){ return Cls.createFromOptions(fs,opts('CPU')); });
+      }
+      return make(m.FaceLandmarker,FACE_MODEL,{numFaces:1}).then(function(face){
+        return make(m.HandLandmarker,HAND_MODEL,{numHands:2, minHandDetectionConfidence:0.5, minHandPresenceConfidence:0.5, minTrackingConfidence:0.5}).then(function(hands){
+          vis={face:face, hands:hands, m:m, fs:fs}; return vis;
+        });
+      });
+    });
+  });
+  modelsPromise.catch(function(){ modelsPromise=null; });
+  return modelsPromise;
+}
+
+/* sim: raw (unmirrored) camera coordinates. The child's RIGHT side appears at SMALLER raw x. */
+function simVis(){
+  var side=Q.get('hand')||'R';
+  function face(){ var a=[]; for(var i=0;i<478;i++) a.push({x:0.5,y:0.55,z:0});
+    a[61]={x:0.44,y:0.6,z:0}; a[291]={x:0.56,y:0.6,z:0}; a[13]={x:0.5,y:0.59,z:0}; a[14]={x:0.5,y:0.61,z:0};
+    a[234]={x:0.31,y:0.5,z:0}; a[454]={x:0.69,y:0.5,z:0}; return a; }
+  function hand(t){ var gx=side==='R'?0.39:side==='L'?0.61:0.5, gy=0.66+0.02*Math.sin(t/1000*2*Math.PI*3), a=[];
+    for(var i=0;i<21;i++) a.push({x:gx,y:gy+0.06,z:0}); a[4]={x:gx,y:gy,z:0}; a[8]={x:gx+0.01,y:gy,z:0}; a[0]={x:gx,y:gy+0.1,z:0}; return a; }
+  return {face:{detectForVideo:function(){ return {faceLandmarks:[face()]}; }},
+          hands:{detectForVideo:function(v,t){ return {landmarks: side==='none'?[]:[hand(t)]}; }}};
+}
+
+/* ---------- geometry (mirrored screen space) ---------- */
+var VW=0,VH=0,DPR=1;
+function sizeCanvas(){
+  var r=stage.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(r.width*DPR)||cv.height!==Math.round(r.height*DPR)){ cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR); }
+  VW=r.width; VH=r.height;
+}
+function toScreen(p){ /* normalized raw landmark -> css px in the mirrored, object-fit:cover video */
+  var vw=video.videoWidth||640, vh=video.videoHeight||480, sc=Math.max(VW/vw,VH/vh);
+  var ox=(VW-vw*sc)/2, oy=(VH-vh*sc)/2;
+  return {x:ox+(1-p.x)*vw*sc, y:oy+p.y*vh*sc};
+}
+function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+function updateFace(lm,now){
+  var a=toScreen(lm[61]), b=toScreen(lm[291]), l=a.x<b.x?a:b, r=a.x<b.x?b:a;
+  var i1=toScreen(lm[13]), i2=toScreen(lm[14]), fl=toScreen(lm[234]), fr=toScreen(lm[454]);
+  var nf={cx:(i1.x+i2.x)/2, cy:(i1.y+i2.y)/2, w:dist(l,r), ang:Math.atan2(r.y-l.y,r.x-l.x), fw:dist(fl,fr)};
+  var f=S.face;
+  if(!f||now-S.faceSeen>FACE_HOLD) S.face=nf;
+  else { var k=0.55; f.cx+=(nf.cx-f.cx)*k; f.cy+=(nf.cy-f.cy)*k; f.w+=(nf.w-f.w)*k; f.ang+=(nf.ang-f.ang)*k; f.fw+=(nf.fw-f.fw)*k; }
+  if(now-S.faceSeen>400) S.faceStableSince=now;
+  S.faceSeen=now;
+}
+function faceOk(now){ return S.face && now-S.faceSeen<FACE_HOLD; }
+function toLocal(p){ /* screen px -> mouth frame in mouth widths: u to screen-right, v down */
+  var f=S.face, dx=p.x-f.cx, dy=p.y-f.cy, c=Math.cos(-f.ang), s=Math.sin(-f.ang);
+  return {u:(dx*c-dy*s)/f.w, v:(dx*s+dy*c)/f.w};
+}
+function toScr(u,v){ var f=S.face, c=Math.cos(f.ang), s=Math.sin(f.ang); u*=f.w; v*=f.w; return {x:f.cx+u*c-v*s, y:f.cy+u*s+v*c}; }
+function processHands(list,now){
+  if(!faceOk(now)) { S.hand=null; return; }
+  var best=null, bd=1e9;
+  for(var i=0;i<list.length;i++){
+    var lm=list[i], t4=toScreen(lm[4]), t8=toScreen(lm[8]), w0=toScreen(lm[0]);
+    var grip={x:(t4.x+t8.x)/2, y:(t4.y+t8.y)/2};
+    var c={x:S.face.cx,y:S.face.cy};
+    var d=Math.min(dist(t4,c),dist(t8,c),dist(w0,c),dist(grip,c));
+    if(d<bd){ bd=d; best=grip; }
+  }
+  if(best && bd<3.2*S.face.w){
+    var L=toLocal(best);
+    S.hand={u:L.u,v:L.v,x:best.x,y:best.y}; S.handSeen=now;
+    S.buf.push({t:now,u:L.u,v:L.v});
+  } else S.hand=null;
+  while(S.buf.length && S.buf[0].t<now-1000) S.buf.shift();
+}
+function oscillation(){
+  var b=S.buf; if(b.length<6) return {osc:false,amp:0,rev:0};
+  var mu=0,mv=0,i; for(i=0;i<b.length;i++){mu+=b[i].u; mv+=b[i].v;} mu/=b.length; mv/=b.length;
+  var su=0,sv=0; for(i=0;i<b.length;i++){su+=(b[i].u-mu)*(b[i].u-mu); sv+=(b[i].v-mv)*(b[i].v-mv);}
+  var key=su>=sv?'u':'v', xs=[];
+  for(i=0;i<b.length;i++){ var a=b[Math.max(0,i-1)][key], c=b[i][key], d=b[Math.min(b.length-1,i+1)][key]; xs.push((a+c+d)/3); }
+  var mn=Math.min.apply(null,xs), mx=Math.max.apply(null,xs), amp=mx-mn, rev=0, dir=0, anchor=xs[0];
+  for(i=1;i<xs.length;i++){
+    var dd=xs[i]-anchor;
+    if(Math.abs(dd)>0.035){ var nd=dd>0?1:-1; if(dir&&nd!==dir) rev++; dir=nd; anchor=xs[i]; }
+  }
+  return {osc:amp>0.09 && rev>=2, amp:amp, rev:rev};
+}
+function sideOf(u){ return {R:u>0.4, L:u<-0.4, F:Math.abs(u)<0.65}; }
+
+/* ---------- main loop ---------- */
+function loop(){ stopLoop(); S.lastNow=performance.now(); raf=requestAnimationFrame(tick); }
+function tick(now){
+  raf=requestAnimationFrame(tick);
+  var dt=Math.min(0.1,(now-S.lastNow)/1000); S.lastNow=now;
+  sizeCanvas();
+  if(S.mode==='cam'){
+    if(video.readyState>=2 && now-S.lastDet>=DET_MS){ S.lastDet=now; detect(now); }
+  }
+  update(dt,now);
+  var dis=S.phase!=='run'; if(lastUi.dis!==dis){ lastUi.dis=dis; $('btnPause').disabled=dis; $('btnNext').disabled=dis; }
+  if(S.mode==='cam') drawCam(now); else drawFb(now);
+}
+function detect(now){
+  try{
+    S.detN++;
+    if(S.detN%2===1 || !faceOk(now)){
+      var fr=vis.face.detectForVideo(video,now);
+      if(fr && fr.faceLandmarks && fr.faceLandmarks.length) updateFace(fr.faceLandmarks[0],now);
+    }
+    var hr=vis.hands.detectForVideo(video,now+0.5);
+    processHands((hr&&hr.landmarks)||[],now);
+  }catch(e){
+    S.errs++; if(DEBUG) console.warn('detect failed',e);
+    if(S.errs>5){ stopCam(); toFallback('이 기기에서 인식이 멈췄어요'); }
+  }
+}
+function update(dt,now){
+  if(S.done) return;
+  var cam=S.mode==='cam';
+  if(cam){
+    var fok=faceOk(now);
+    $('cFace').classList.toggle('on',fok); $('cHand').classList.toggle('on',!!S.hand);
+    if(S.phase==='align'){
+      ovl('align',true); $('align').classList.remove('mini');
+      setStat('', '얼굴이 보이면 3초 뒤에 시작해요');
+      if(now-S.alignSince>9000) $('btnAlignFb').style.display='';
+      if(fok && now-S.faceStableSince>600){ ovl('align',false); S.phase='count'; S.countT=3; }
+      return;
+    }
+  }
+  if(S.phase==='count'){
+    ovl('countOv',true); setText('count',String(Math.max(1,Math.ceil(S.countT))));
+    S.countT-=dt; setStat('', '화면의 칫솔을 따라 해요');
+    if(S.countT<=0){ ovl('countOv',false); S.phase='run'; S.startedAt=now; S.intro=0; paintStep(); paintRing(); }
+    return;
+  }
+  if(S.phase!=='run' || S.paused) return;
+  if(S.advT>0){ S.advT-=dt; if(S.advT<=0) nextStep(); return; }
+  if(S.intro>0){ S.intro-=dt; if(S.intro<=0) ovl('intro',false); return; }
+  var st=STEPS[S.step];
+  if(cam){
+    if(!faceOk(now)){
+      ovl('align',true); $('align').classList.add('mini'); setHint('');
+      setStat('warn','얼굴이 안 보여서 잠깐 멈췄어요'); return;
+    }
+    ovl('align',false);
+    S.t+=dt;
+    var o=oscillation(), h=S.hand, ok=false, hint='';
+    if(h){
+      S.noHandT=0;
+      var sd=sideOf(h.u), inPlace=st.side?sd[st.side]:true;
+      if(o.osc && inPlace){ ok=true; S.noOscT=0; }
+      else if(!inPlace){ hint=st.side==='R'?'오른쪽으로 옮겨요  →':st.side==='L'?'←  왼쪽으로 옮겨요':'가운데 앞니로 와요'; }
+      else { S.noOscT+=dt; if(S.noOscT>1.2) hint='칫솔을 살살 움직여요'; }
+    } else { S.noHandT+=dt; if(S.noHandT>1.5) hint='칫솔 든 손이 보이게 해요'; }
+    if(S.face.fw<VW*0.26 && !ok) hint='조금 더 가까이 와요';
+    if(ok){
+      S.gauge=Math.min(1,S.gauge+dt/target(st)); S.xpAcc+=dt;
+      if(S.xpAcc>=1){ S.xpAcc-=1; var bp=brushPoint(now); addXp(1,bp.x,bp.y-30); }
+      setStat('good', st.side?'잘하고 있어요! 게이지를 채워요':'잘하고 있어요! 안쪽·씹는 면은 움직임만 봐요');
+    } else if(hint) setStat('warn', hint.replace(/\s*[←→]\s*/g,''));
+    else setStat('', st.side?'칫솔 든 손이 이쪽에서 움직이면 게이지가 차요':'입 근처에서 움직이면 게이지가 차요');
+    setHint(ok?'':hint);
+    S.res[S.step].g=S.gauge;
+    if(S.gauge>=1){ S.res[S.step].full=true; var c=brushPoint(now); addXp(3,c.x,c.y-50,'+3 XP 완료!',true); S.advT=0.8; setHint(''); paintRing(); return; }
+    if(S.t>=st.dur){ S.res[S.step].g=S.gauge; nextStep(); return; }
+  } else {
+    S.t+=dt;
+    setStat('warn','따라 하기 확인은 꺼져 있어요 · 시간으로만 진행'+(S.reason?' ('+S.reason+')':''));
+    if(S.t>=st.dur){ S.res[S.step].timed=true; addXp(2,VW/2,VH*0.45,'+2 XP'); nextStep(); return; }
+  }
+  paintRing();
+  if(DEBUG) dbg(now);
+}
+function nextStep(){
+  if(S.step>=STEPS.length-1){ S.done=true; paintSegs(); setTimeout(function(){ quit(true); },500); return; }
+  S.step++; S.t=0; S.gauge=0; S.xpAcc=0; S.buf=[]; S.noHandT=0; S.noOscT=0; S.advT=0;
+  paintStep(); paintRing(); setHint('');
+  $('introN').textContent='다음 · '+(S.step+1)+' / '+STEPS.length; $('introT').textContent=STEPS[S.step].big;
+  ovl('intro',true); S.intro=1.3;
+}
+function dbg(now){
+  var h=S.hand, o=oscillation();
+  $('dbgBox').textContent='face '+(faceOk(now)?'ok':'-')+'  w '+(S.face?S.face.w.toFixed(0):'-')+
+    '\nhand '+(h?('u '+h.u.toFixed(2)+' v '+h.v.toFixed(2)):'-')+
+    '\nside '+(h?JSON.stringify(sideOf(h.u)):'-')+'\nosc '+o.osc+' amp '+o.amp.toFixed(2)+' rev '+o.rev;
+}
+
+/* ---------- camera overlay drawing ---------- */
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function archPts(arch,s0,s1,k){ /* points along an arch in mouth frame; s -1..1 = screen left..right; k radius factor */
+  var pts=[], n=24, up=arch==='U';
+  for(var i=0;i<=n;i++){ var s=s0+(s1-s0)*i/n, h=Math.sqrt(Math.max(0,1-0.86*s*s));
+    var v=up?-(0.06+0.26*k*h):(0.06+0.30*k*h); pts.push(toScr(s*0.66*(0.75+0.25*k),v)); }
+  return pts;
+}
+function strokePts(pts){ ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y); ctx.stroke(); }
+var SIDE_RANGE={R:[0.36,1],F:[-0.42,0.42],L:[-1,-0.36]};
+function chewSide(){ var st=STEPS[S.step]; return S.t<st.dur/2?'R':'L'; }
+function brushPose(now){ /* returns pose in mouth frame + motion */
+  var st=STEPS[S.step], t=now/1000, up=st.arch==='U', pose;
+  if(st.surf==='out'){
+    var s=st.side==='R'?0.72:st.side==='L'?-0.72:0;
+    var h=Math.sqrt(1-0.86*s*s), v=up?-(0.06+0.26*h):(0.06+0.30*h);
+    pose={u:s*0.66, v:v, rot:st.side==='F'?0.15:(up?0.25:-0.25), flipX:st.side==='L', flipY:!up, mode:'sweep'};
+  } else if(st.surf==='in'){
+    pose={u:0.05, v:up?-0.1:0.12, rot:Math.PI/2, flipX:false, flipY:false, mode:'sweepIn', upper:up};
+    if(!up){ pose.rot=-Math.PI/2; }
+  } else {
+    var cs=chewSide(), su=cs==='R'?0.5:-0.5;
+    pose={u:su, v:up?-0.05:0.06, rot:0, flipX:cs==='L', flipY:!up, mode:'scrub'};
+  }
+  /* motion */
+  var du=0,dv=0,roll=0;
+  if(pose.mode==='scrub'){ du=0.08*Math.sin(t*2*Math.PI*2.2); }
+  else { var p=(t*1.3)%1, e=p<0.7?p/0.7:1-(p-0.7)/0.3; e=e*e*(3-2*e);
+    var amp=0.12; var sweep=(-amp/2+amp*e);
+    if(pose.mode==='sweep'){ dv=up?sweep:-sweep; roll=(e-0.5)*0.5*(up?1:-1); }
+    else { dv=pose.upper?sweep:-sweep; } }
+  pose.du=du; pose.dv=dv; pose.roll=roll;
+  return pose;
+}
+function brushPoint(now){
+  if(S.mode!=='cam'||!S.face) return {x:VW/2,y:VH*0.45};
+  var p=brushPose(now); return toScr(p.u+p.du,p.v+p.dv);
+}
+function drawBrush(c,x,y,rot,sc,flipX,flipY){
+  c.save(); c.translate(x,y); c.rotate(rot); c.scale(flipX?-1:1,flipY?-1:1);
+  c.shadowColor='rgba(0,0,0,.35)'; c.shadowBlur=sc*0.12; c.shadowOffsetY=sc*0.03;
+  var g=c.createLinearGradient(0,-sc*0.05,0,sc*0.05); g.addColorStop(0,'#3FD3C1'); g.addColorStop(1,'#0C7F72');
+  c.fillStyle=g; rr(c,sc*0.17,-sc*0.042,sc*1.0,sc*0.084,sc*0.042); c.fill();
+  c.beginPath(); c.moveTo(sc*0.12,-sc*0.03); c.lineTo(sc*0.24,-sc*0.036); c.lineTo(sc*0.24,sc*0.036); c.lineTo(sc*0.12,sc*0.03); c.closePath(); c.fill();
+  var gh=c.createLinearGradient(0,-sc*0.06,0,sc*0.06); gh.addColorStop(0,'#6DE8D7'); gh.addColorStop(1,'#14A694');
+  c.fillStyle=gh; rr(c,-sc*0.2,-sc*0.055,sc*0.34,sc*0.11,sc*0.05); c.fill();
+  c.shadowColor='transparent';
+  c.lineWidth=Math.max(1.5,sc*0.012); c.strokeStyle='rgba(255,255,255,.9)'; rr(c,-sc*0.2,-sc*0.055,sc*0.34,sc*0.11,sc*0.05); c.stroke();
+  c.fillStyle='#FAFFFE'; c.strokeStyle='#A9E6DC'; c.lineWidth=1;
+  for(var i=0;i<5;i++){ rr(c,-sc*0.175+i*sc*0.062,-sc*0.135,sc*0.046,sc*0.085,sc*0.02); c.fill(); c.stroke(); }
+  c.fillStyle='rgba(255,255,255,.45)'; rr(c,sc*0.3,-sc*0.028,sc*0.6,sc*0.014,sc*0.007); c.fill();
+  c.restore();
+}
+function drawArrow(a,b,col,w,double){
+  ctx.save(); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=w; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  function head(p,q){ var an=Math.atan2(p.y-q.y,p.x-q.x), L=w*3.2; ctx.beginPath(); ctx.moveTo(p.x,p.y);
+    ctx.lineTo(p.x-L*Math.cos(an-0.5),p.y-L*Math.sin(an-0.5)); ctx.lineTo(p.x-L*Math.cos(an+0.5),p.y-L*Math.sin(an+0.5)); ctx.closePath(); ctx.fill(); }
+  head(b,a); if(double) head(a,b); ctx.restore();
+}
+function drawCam(now){
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,VW,VH);
+  if(!S.face || now-S.faceSeen>FACE_HOLD || S.phase==='align') return;
+  var st=STEPS[S.step], w=S.face.w, up=st.arch==='U';
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  /* faint full arches */
+  ctx.setLineDash([w*0.05,w*0.07]); ctx.lineWidth=Math.max(2,w*0.03); ctx.strokeStyle='rgba(255,255,255,.35)';
+  strokePts(archPts('U',-1,1,1)); strokePts(archPts('L',-1,1,1)); ctx.setLineDash([]);
+  /* active zone */
+  var pulse=0.75+0.25*Math.sin(now/260);
+  function zone(lw){
+    if(st.surf==='out'){ var r=SIDE_RANGE[st.side]; ctx.lineWidth=lw; strokePts(archPts(st.arch,r[0],r[1],1)); }
+    else if(st.surf==='in'){ ctx.setLineDash([lw*0.7,lw*0.55]); ctx.lineWidth=lw*0.75; strokePts(archPts(st.arch,-0.95,0.95,0.55)); ctx.setLineDash([]); }
+    else { var cs=chewSide(); ctx.lineWidth=lw*0.9;
+      var a0=ctx.globalAlpha; ctx.globalAlpha=a0*(cs==='R'?1:0.35); strokePts(archPts(st.arch,0.3,0.95,0.3));
+      ctx.globalAlpha=a0*(cs==='L'?1:0.35); strokePts(archPts(st.arch,-0.95,-0.3,0.3)); ctx.globalAlpha=a0; }
+  }
+  /* soft spot behind the zone so it stays visible around the brush */
+  var sp=null;
+  if(st.surf==='out') sp=st.side==='F'?toScr(0,up?-0.3:0.36):toScr(st.side==='R'?0.62:-0.62,up?-0.16:0.2);
+  else if(st.surf==='chew') sp=toScr(chewSide()==='R'?0.55:-0.55,up?-0.06:0.08);
+  if(sp){ var gr=ctx.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,w*0.55);
+    gr.addColorStop(0,'rgba(95,227,209,'+(0.45+0.2*pulse).toFixed(2)+')'); gr.addColorStop(0.6,'rgba(24,185,166,.22)'); gr.addColorStop(1,'rgba(24,185,166,0)');
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(sp.x,sp.y,w*0.55,0,7); ctx.fill(); }
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=w*0.12; ctx.strokeStyle='rgba(255,255,255,.92)'; zone(w*0.2);
+  ctx.shadowColor='rgba(24,185,166,1)'; ctx.shadowBlur=w*0.3; ctx.strokeStyle='rgba(24,185,166,'+(0.65+0.3*pulse).toFixed(2)+')'; zone(w*0.13);
+  ctx.restore();
+  /* brush + direction arrow */
+  var p=brushPose(now), bp=toScr(p.u+p.du,p.v+p.dv);
+  if(p.mode==='scrub'){
+    var a1=toScr(p.u-0.14,p.v+(up?-0.22:0.22)), a2=toScr(p.u+0.14,p.v+(up?-0.22:0.22));
+    drawArrow(a1,a2,'rgba(255,255,255,.85)',Math.max(2.5,w*0.035),true);
+  } else {
+    var side=p.u>0.1?1:p.u<-0.1?-1:0, au=p.u+(side?side*0.28:0.3);
+    if(p.mode==='sweepIn') au=p.u+0.22;
+    var g0=toScr(au,up?p.v-0.12:p.v+0.12), g1=toScr(au,up?p.v+0.1:p.v-0.1);
+    drawArrow(g0,g1,'rgba(255,255,255,.85)',Math.max(2.5,w*0.035),false);
+  }
+  drawBrush(ctx,bp.x,bp.y,S.face.ang+p.rot+p.roll,w*1.05,p.flipX,p.flipY);
+  if(DEBUG && S.hand){ ctx.fillStyle='#FFE38A'; ctx.beginPath(); ctx.arc(S.hand.x,S.hand.y,7,0,7); ctx.fill(); }
+}
+
+/* ---------- fallback illustration ---------- */
+var FB={};
+var UNITS=[1.0,0.85,0.95,1.25,1.45]; /* central, lateral, canine, 1st molar, 2nd molar (baby teeth, 10 per arch) */
+var ARCH={U:{cx:160,cy:158,dir:-1},L:{cx:160,cy:236,dir:1}}, AX=94, AY=84, DEG=Math.PI/180, SPAN=86;
+function ap(arch,phi,k){ var A=ARCH[arch]; return {x:A.cx+(AX+k)*Math.sin(phi), y:A.cy+A.dir*(AY+k)*Math.cos(phi)}; }
+function tang(arch,phi){ var a=ap(arch,phi-0.01,0), b=ap(arch,phi+0.01,0); return Math.atan2(b.y-a.y,b.x-a.x); }
+function arcPath(arch,p0,p1,k){ var d='',n=28; for(var i=0;i<=n;i++){ var q=ap(arch,(p0+(p1-p0)*i/n)*DEG,k); d+=(i?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1); } return d; }
+function teethList(){
+  var tot=UNITS.reduce(function(a,b){return a+b;},0), per=SPAN/tot, out=[];
+  [1,-1].forEach(function(sg){ var cum=0.06; UNITS.forEach(function(u,i){ var c=(cum+u/2)*per*sg; out.push({phi:c, len:u*per*DEG*AX*0.92, depth:[18,18,21,29,31][i], molar:i>=3, i:i, sg:sg}); cum+=u; }); });
+  return out;
+}
+function buildFb(){
+  var svg=$('fbSvg'), h='';
+  h+='<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E7F4F1"/></linearGradient>'
+    +'<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    +'<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#0E8C7E" flood-opacity=".18"/></filter>'
+    +'<linearGradient id="bh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FD3C1"/><stop offset="1" stop-color="#0C7F72"/></linearGradient></defs>';
+  ['U','L'].forEach(function(a){
+    h+='<g id="arch'+a+'" class="arch">';
+    h+='<path d="'+arcPath(a,-90,90,0)+'" fill="none" stroke="#F6C6CE" stroke-width="50" stroke-linecap="round"/>';
+    h+='<path d="'+arcPath(a,-89,89,0)+'" fill="none" stroke="#FAD9DE" stroke-width="36" stroke-linecap="round"/>';
+    h+='<path id="hi'+a+'" d="" fill="none" stroke="#18B9A6" stroke-width="10" stroke-linecap="round" filter="url(#glow)" opacity=".95"/>';
+    teethList().forEach(function(t,j){
+      var c=ap(a,t.phi*DEG,0), r=tang(a,t.phi*DEG)/DEG;
+      h+='<g transform="translate('+c.x.toFixed(1)+' '+c.y.toFixed(1)+') rotate('+r.toFixed(1)+')" filter="url(#sh)">'
+        +'<rect class="tooth" data-a="'+a+'" data-m="'+(t.molar?1:0)+'" data-sg="'+t.sg+'" x="'+(-t.len/2).toFixed(1)+'" y="'+(-t.depth/2)+'" width="'+t.len.toFixed(1)+'" height="'+t.depth+'" rx="'+(t.molar?8:7)+'" fill="url(#tg)" stroke="#CFE3DF" stroke-width="1.2"/>'
+        +(t.molar?'<path d="M'+(-t.len/2+6).toFixed(1)+' 0 Q 0 '+(-3)+' '+(t.len/2-6).toFixed(1)+' 0" fill="none" stroke="#D6E9E5" stroke-width="1.4" stroke-linecap="round"/>':'')
+        +'</g>';
+    });
+    h+='</g>';
+  });
+  h+='<text x="160" y="'+(ARCH.U.cy+22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#5B7470">윗니</text>';
+  h+='<text x="160" y="'+(ARCH.L.cy-12)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#5B7470">아랫니</text>';
+  h+='<g font-size="12" font-weight="800" fill="#0E8C7E"><text x="8" y="16">← 내 왼쪽</text><text x="312" y="16" text-anchor="end">내 오른쪽 →</text></g>';
+  h+='<g id="fbBrush"><g id="fbBrushIn">'
+    +'<rect x="14" y="-4.5" width="84" height="9" rx="4.5" fill="url(#bh)"/>'
+    +'<rect x="22" y="-2.6" width="60" height="2" rx="1" fill="#fff" opacity=".45"/>'
+    +'<rect x="-20" y="-7" width="36" height="14" rx="7" fill="#2CC3B1" stroke="#fff" stroke-width="1.6"/>'
+    +'<g fill="#FBFFFE" stroke="#A9E6DC" stroke-width=".8">'
+    +'<rect x="-18" y="-15" width="5" height="9" rx="2"/><rect x="-11" y="-15" width="5" height="9" rx="2"/><rect x="-4" y="-15" width="5" height="9" rx="2"/><rect x="3" y="-15" width="5" height="9" rx="2"/><rect x="10" y="-15" width="5" height="9" rx="2"/></g>'
+    +'<g fill="#fff" opacity=".9"><circle cx="-14" cy="-19" r="3"/><circle cx="-4" cy="-22" r="2.2"/><circle cx="7" cy="-19.5" r="2.6"/></g>'
+    +'</g></g>';
+  svg.innerHTML=h; FB.ready=true; FB.lastStep=-1;
+}
+function paintFb(){
+  if(!FB.ready) return;
+  var st=STEPS[S.step];
+  $('archU').setAttribute('opacity',st.arch==='U'?1:0.4); $('archL').setAttribute('opacity',st.arch==='L'?1:0.4);
+  ['U','L'].forEach(function(a){ $('hi'+a).setAttribute('d',''); });
+  var teeth=$('fbSvg').querySelectorAll('.tooth');
+  for(var i=0;i<teeth.length;i++){ var t=teeth[i]; var on=st.surf==='chew' && t.getAttribute('data-a')===st.arch && t.getAttribute('data-m')==='1';
+    t.setAttribute('fill',on?'#C9F5EE':'url(#tg)'); t.setAttribute('stroke',on?'#18B9A6':'#CFE3DF'); t.setAttribute('stroke-width',on?2:1.2); }
+  var hi=$('hi'+st.arch), rg={R:[31,92],F:[-29,29],L:[-92,-31]};
+  if(st.surf==='out'){ var r=rg[st.side]; hi.setAttribute('d',arcPath(st.arch,r[0],r[1],24)); hi.setAttribute('stroke-dasharray',''); }
+  else if(st.surf==='in'){ hi.setAttribute('d',arcPath(st.arch,-80,80,-24)); hi.setAttribute('stroke-dasharray','2 14'); }
+}
+function drawFb(now){
+  if(!FB.ready||!S) return;
+  var st=STEPS[S.step], t=now/1000, phi, k, rot, flip=1;
+  if(st.surf==='out'){ phi=st.side==='R'?62:st.side==='L'?-62:0; k=26; }
+  else if(st.surf==='in'){ phi=0; k=-30; }
+  else { phi=(S.t<st.dur/2?60:-60); k=0; }
+  var p=ap(st.arch,phi*DEG,k), tg=tang(st.arch,phi*DEG)/DEG;
+  if(st.surf==='in'){ rot=st.arch==='U'?-90:90; }
+  else { rot=tg; if(phi>0) rot+=180; }
+  /* bristles are drawn toward local -y; point them at the surface being brushed */
+  var A=ARCH[st.arch], bx=Math.sin(rot*DEG), by=-Math.cos(rot*DEG), inx=A.cx-p.x, iny=A.cy-p.y, dot=bx*inx+by*iny;
+  var fy=(st.surf==='out'&&dot<0)||(st.surf==='in'&&dot>0)?-1:1;
+  var du=0,dn=0,sc=1;
+  if(st.surf==='chew') du=7*Math.sin(t*2*Math.PI*2.2);
+  else { var q=(t*1.3)%1, e=q<0.7?q/0.7:1-(q-0.7)/0.3; e=e*e*(3-2*e); dn=(e-0.5)*7; sc=1-0.12*Math.abs(e-0.5); }
+  var outward=(st.surf==='in')?1:(k>0?1:-1);
+  $('fbBrush').setAttribute('transform','translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+') rotate('+rot.toFixed(1)+')');
+  $('fbBrushIn').setAttribute('transform','translate('+du.toFixed(1)+' '+(dn*outward).toFixed(1)+') scale(1 '+(sc*fy).toFixed(3)+')');
+}
+
+/* ---------- end screen ---------- */
+function renderEnd(){
+  show('s-end');
+  var cam=S.mode==='cam', html='', full=0;
+  STEPS.forEach(function(st,i){
+    var r=S.res[i], pct=cam?Math.round(r.g*100):(r.timed?100:0);
+    if(cam?r.full:r.timed) full++;
+    html+='<li><span>'+st.zone+'</span><span class="bar"><i style="width:'+pct+'%"></i></span><span class="pc'+(pct>=100?' full':'')+'">'+(cam?pct+'%':(r.timed?'시간':'-'))+'</span></li>';
+  });
+  $('endList').innerHTML=html; $('endXp').textContent=S.xp;
+  $('endTitle').textContent=full>=STEPS.length?'다 닦았어요!':full>=STEPS.length/2?'잘했어요!':'다음엔 더 잘할 수 있어요';
+  $('endListH').textContent=cam?'구역별 따라 하기 (게이지)':'구역별 따라 하기 (시간)';
+  $('endSub').textContent=cam?(STEPS.length+'단계 중 '+full+'단계 게이지를 다 채웠어요'):(STEPS.length+'단계 중 '+full+'단계를 시간만큼 따라 했어요');
+  $('honest').innerHTML=cam
+    ?'<b>이 확인은 대략이에요</b>칫솔 든 손이 그 단계의 쪽(왼쪽·앞·오른쪽)에서 앞뒤로 움직였는지만 봐요. 안쪽·바깥쪽·씹는 면은 구분하지 못하고, 이가 실제로 깨끗해졌는지도 알 수 없어요. 마무리 닦기와 확인은 보호자가 해 주세요.'
+    :'<b>따라 하기 확인은 꺼져 있었어요</b>'+(S.reason?S.reason+'. ':'')+'카메라 인식 없이 시간으로만 진행했어요. 점수는 단계를 끝까지 따라 한 시간 기준이에요. 마무리 닦기와 확인은 보호자가 해 주세요.';
+}
+
+/* ---------- events ---------- */
+$('btnStart').addEventListener('click',startCam);
+$('btnFb').addEventListener('click',function(){ startFb('카메라 없이 시작했어요'); });
+$('btnAlignFb').addEventListener('click',function(){ stopCam(); toFallback('얼굴을 찾지 못했어요'); });
+$('btnQuit').addEventListener('click',function(){ quit(false); });
+$('btnPause').addEventListener('click',function(){
+  if(!S) return; S.paused=!S.paused; $('btnPause').textContent=S.paused?'다시 하기':'잠깐 멈춤';
+  if(S.paused){ setStat('', '멈췄어요. 다시 하기를 누르면 이어서 해요'); setHint(''); }
+});
+$('btnNext').addEventListener('click',function(){
+  if(!S||S.phase!=='run'||S.done) return;
+  if(S.mode==='cam') S.res[S.step].g=S.gauge; else if(S.t>=STEPS[S.step].dur*0.8) S.res[S.step].timed=true;
+  S.advT=0; S.intro=0; ovl('intro',false); nextStep();
+});
+$('btnAgain').addEventListener('click',function(){ var m=S&&S.mode; if(m==='fb') startFb(S.reason); else startCam(); });
+$('btnHome').addEventListener('click',function(){ show('s-start'); });
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden && S && S.phase==='run' && !S.paused && !S.done){ S.paused=true; $('btnPause').textContent='다시 하기'; }
+});
+
+/* ---------- demo params (시연·점검용) ---------- */
+var demo=Q.get('demo');
+if(demo==='end'){
+  S=newSession('cam'); var gs=[1,1,0.62,1,0.8,1,1,0.35,1,1];
+  S.res=gs.map(function(g){return {g:g,full:g>=1,timed:false};}); S.xp=118; S.done=true; renderEnd();
+} else if(demo==='fallback'){
+  startFb('시연 모드', parseInt(Q.get('step')||'0',10)||0);
+}
+})();
+</script>
+</body>
+</html>
