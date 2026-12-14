@@ -435,6 +435,7 @@ function resetRunUi(){
   lastUi={}; var simc=$('simChip'); if(simc) simc.remove(); $('xpNum').textContent='0'; setHint(''); ['align','countOv','intro','loading'].forEach(function(o){ovl(o,false);});
   $('btnPause').textContent='잠깐 멈춤'; $('btnAlignFb').style.display='none'; $('dbgBox').style.display=DEBUG?'block':'none';
   Array.prototype.slice.call(stage.querySelectorAll('.fx')).forEach(function(n){n.remove();});
+  $('btnPause').disabled=true; $('btnNext').disabled=true; lastUi.dis=true;
   paintStepSafe();
 }
 function paintStepSafe(){ if(S){ paintStep(); paintRing(); } }
