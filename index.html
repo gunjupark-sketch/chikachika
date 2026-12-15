@@ -189,6 +189,13 @@ body{
 .prepol li{margin-bottom:2px;}
 .prepol .gtag{display:inline-block; font-size:10px; font-weight:800; color:#B5631A; background:#FFF0E0; border:1px solid #F3D8A6; border-radius:10px; padding:0 6px; margin-right:4px; vertical-align:1px;}
 .followcard{display:flex; flex-direction:column; gap:10px;}
+.followmain{border:1.5px solid #9FE3D8; background:linear-gradient(160deg,#FFFFFF 0%,#E9FBF7 100%); padding:18px 16px 16px;}
+.followmain .ft b{font-size:17px;}
+.followmain .btn{font-size:16px; padding:15px 10px;}
+.followcard .fmeta{color:var(--mint-d); font-weight:800; font-size:11.5px; margin-top:6px;}
+.detailtog{width:100%; display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; font-family:inherit; font-size:14px; font-weight:800; color:var(--ink); cursor:pointer; margin-bottom:12px; box-shadow:0 6px 18px rgba(16,50,46,.05);}
+.detailtog i{font-style:normal; color:var(--mint-d); transition:transform .2s;}
+.detailtog.open i{transform:rotate(180deg);}
 .followcard .ft b{display:block; font-size:14.5px; font-weight:800; letter-spacing:-.3px;}
 .followcard .ft span{display:block; font-size:12px; line-height:1.5; font-weight:600; color:var(--ink-soft); margin-top:3px;}
 a.btn{display:block; text-align:center; text-decoration:none; box-sizing:border-box;}
@@ -1047,7 +1054,7 @@ var NAV=['home','calendar','verify','shop','menu'];
 var SCREEN_META={
   onboarding:{title:'루덴스 <b>양치 인증</b>', tag:'하루 3번, 닦고 인증하고 포인트 받기', nav:false, back:false, parent:null},
   home:{title:'루덴스 <b>양치 인증</b>', tag:'하루 3번, 닦고 인증하고 포인트 받기', nav:'home', back:false},
-  verify:{title:'양치 <b>인증</b>', tag:'닦으면서 카메라로 인증해요 (모의)', nav:'verify', back:true, parent:'home'},
+  verify:{title:'양치 <b>인증</b>', tag:'끝까지 따라 닦으면 인증 · 자기 전 2배', nav:'verify', back:true, parent:'home'},
   shop:{title:'포인트 <b>샵</b>', tag:'포인트로 구강케어 제품 교환', nav:'shop', back:true, parent:'home'},
   checkout:{title:'주문 <b>· 배송</b>', tag:'배송지 확인 · 루덴스 몰 발주 (모의)', nav:'shop', back:true, parent:'shop'},
   calendar:{title:'습관 <b>캘린더</b>', tag:'연속 기록과 양치 습관 점수', nav:'calendar', back:true, parent:'home'},
@@ -1062,7 +1069,8 @@ var SCREEN_META={
 var current=null, guideInst=null, verifyInst=null, builtClean=false, checkoutPid=null;
 function isKid(){ return !!(state.profile&&state.profile.type==='kid'); }
 function modeLabel(){ return isKid()?'어린이':'성인'; }
-function followHref(){ return './follow/?age='+(isKid()?'kid':'adult'); }
+/* 앱에서 여는 따라 닦기는 모두 from=verify: 끝까지 따라 닦으면 인증·포인트로 이어진다 */
+function followHref(){ return './follow/?age='+(isKid()?'kid':'adult')+'&from=verify'; }
 
 function setHeader(screen){
   var m=SCREEN_META[screen];
@@ -1081,7 +1089,6 @@ function go(screen){
   if(!state.profile && screen!=='onboarding'){ screen='onboarding'; }
   // leaving current
   if(guideInst){ guideInst.stop(); guideInst.stopCam(); }
-  if(verifyInst){ verifyInst.stop(); verifyInst.stopCam(); }
   cancelMock();
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   var el=document.getElementById('s-'+screen); el.classList.add('active');
@@ -1123,7 +1130,7 @@ function renderOnboarding(){
   el.innerHTML=''
     +'<div class="ob-hero"><div class="ob-emoji">🪥</div>'
       +'<div class="big">하루 3번, 닦고 인증해요</div>'
-      +'<p>애니메이션을 따라 양치하고 카메라로 인증하면 포인트가 쌓여요.<br>포인트로 구강케어 제품을 바꿀 수 있어요.</p></div>'
+      +'<p>카메라 거울로 끝까지 따라 닦으면 인증되고 포인트가 쌓여요.<br>포인트로 구강케어 제품을 바꿀 수 있어요.</p></div>'
     +'<div class="card" style="margin-top:14px">'
       +'<div class="field"><label>나이대</label><div class="opts" id="obAge">'
         +'<button class="opt" data-v="5">유아<span class="sub">3~6세</span></button>'
@@ -1201,62 +1208,35 @@ function renderHome(){
       +quickItem('🪥','칫솔 교체',brushDays()+'일차','replace')
     +'</div>'
     +'<div class="foot-note">Draft · 시연용 모의 프로토타입 · 인식/포인트/구매는 모두 모의 처리됩니다. 질병의 진단·치료 목적이 아닙니다.</div>';
-  el.querySelector('#hVerify').addEventListener('click',function(){ go('verify'); });
+  el.querySelector('#hVerify').addEventListener('click',function(){ location.href=followHref(); });
   el.addEventListener('click',homeClick);
 }
 function homeClick(e){ var mi=e.target.closest('[data-go]'); if(mi) go(mi.getAttribute('data-go')); }
 function menuItem(no,t,s,go){ return '<button class="m-item" data-go="'+go+'"><span class="m-badge">'+no+'</span><span class="mt"><b>'+t+'</b><span>'+s+'</span></span></button>'; }
 function quickItem(ic,t,s,go){ return '<button class="q-item" data-go="'+go+'"><div class="qi">'+ic+'</div><div class="qt">'+t+'</div><div class="qs">'+s+'</div></button>'; }
 
-/* ---------------- VERIFY (core) ---------------- */
+/* ---------------- VERIFY (core) ----------------
+   인증 = /follow/(카메라 거울 따라 닦기)를 끝까지 마치기. 끝나면 /follow/가 'chika_follow_done'에 기록 → consumeFollow()가 시간대 점수 적립. */
 function enterVerify(){
-  var el=document.getElementById('s-verify');
-  if(!verifyInst || verifyInst.__kid!==isKid()){
-    if(verifyInst){ verifyInst.stop(); verifyInst.stopCam(); }
-    el.innerHTML=''
-      +'<div class="g-head"><span class="gt">양치 애니메이션</span>'
-        +'<span class="pill '+(isKid()?'kid':'adult')+'" id="vVariant">'+modeLabel()+'</span></div>'
-      +'<div class="methodnote"><b>닦는 법</b>'+(isKid()?'잇몸 쪽은 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 씹는 면은 앞뒤로! 힘은 살살. 혀는 혀 클리너로.':'잇몸 경계는 가로로 짧게, 이 사이 틈은 세로로 짧게, 씹는 면은 앞뒤로. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
-      +'<div id="vGuide"></div>'
-      +'<div class="card" id="vMock">'
-        +'<div class="g-head"><span class="gt">양치 인증</span><span class="pill" style="background:#FFF3DF;color:#9A5B12;border-color:#F3D8A6">시연용 모의 인식</span></div>'
-        +'<div class="mock-note">실제 서비스는 온디바이스로 ①얼굴 추적 ②칫솔 검출 ③단계·타이머를 거칩니다. 이 데모는 인식을 모의로 재현합니다 (영상 업로드 없음).</div>'
-        +'<div class="slotpick" id="vSlots"></div>'
-        +'<div class="slotnote">🌙 <b>자기 전 양치는 점수 2배</b> · 아침 50P · 점심 50P · 저녁(자기 전) 100P · 하루 최대 200P</div>'
-        +sigRow('v1','1','라이브니스 (얼굴 추적)','실제 사람·실시간 확인')
-        +sigRow('v2','2','칫솔 검출','화면 안에 칫솔이 있는지')
-        +sigRow('v3','3','단계 + 타이머',stepsFor(isKid()).length+'단계 · 잇몸 가로 → 틈새 세로 (데모 단축)')
-        +'<button class="btn primary" id="vStart" style="margin-top:14px">인증 시작 · 빠른 데모 (~12초)</button>'
-        +'<div class="btnrow" style="margin-top:8px"><button class="btn ghost sm" id="vFull" style="width:100%">정식 가이드('+durLabel(stepsTotal(stepsFor(isKid())))+')로 인증</button></div>'
-        +'<a class="btn ghost sm" id="vFollow" href="'+followHref()+'" style="margin-top:8px">카메라 거울로 따라 닦기 (새 화면)</a>'
-        +'<div class="foot-note" style="font-size:10.5px">따라 닦기 화면은 칫솔 든 손의 움직임 방향만 대략 확인하는 시연용이에요. 그 화면의 결과는 아직 인증·포인트에 반영되지 않아요.</div>'
-        +'<div class="foot-note">카메라가 꺼져 있거나 거부돼도 데모는 진행됩니다 (graceful fallback). · Draft · 시연용 모의</div>'
-      +'</div>';
-    verifyInst=makeBrushGuide(document.getElementById('vGuide'),'v',{toothpaste:true,camera:true,kid:isKid(),onFinish:function(){
-      if(verifyInst&&verifyInst.__fullMode){ verifyInst.__fullMode=false; verifyInst.stopCam(); completeVerification(); } }});
-    verifyInst.__kid=isKid();
-    document.getElementById('vSlots').addEventListener('click',function(e){ var b=e.target.closest('[data-slot]'); if(!b||b.disabled) return; vSlot=b.getAttribute('data-slot'); paintSlots(); });
-    document.getElementById('vStart').addEventListener('click',startMock);
-    document.getElementById('vFull').addEventListener('click',function(){
-      verifyInst.reset(); verifyInst.startCam(true); verifyInst.play();
-      document.getElementById('vGuide').scrollIntoView({behavior:'smooth',block:'start'});
-      verifyInst.__fullMode=true;
-    });
-  } else {
-    // refresh variant label if profile changed
-    document.getElementById('vVariant').textContent=modeLabel();
-    resetSignals();
-  }
-  vSlot=slotNow(); paintSlots();
-  verifyInst.start();
+  var el=document.getElementById('s-verify'), kid=isKid(), now=slotNow();
+  el.innerHTML=''
+    +'<div class="g-head"><span class="gt">양치 인증</span><span class="pill '+(kid?'kid':'adult')+'" id="vVariant">'+modeLabel()+'</span></div>'
+    +'<div class="card followcard"><div class="ft"><b>'+(kid?'카메라 거울 보며 따라 닦기':'카메라로 따라 닦고 인증')+'</b>'
+      +'<span>'+(kid?'칫솔 친구를 끝까지 따라 닦으면 인증 완료! 지금 시간대 포인트가 쌓여요.':'칫솔 그림을 끝까지 따라 닦으면 인증되고, 지금 시간대 포인트가 쌓입니다.')+' 카메라가 없으면 그림만 보고 따라 해도 돼요.</span></div>'
+      +'<a class="btn primary" id="vFollow" href="'+followHref()+'">카메라로 따라 닦기 · 인증</a></div>'
+    +'<div class="card"><div class="sectitle">오늘 인증</div>'
+      +'<div class="slotpick" id="vSlots"></div>'
+      +'<div class="slotnote" style="margin-bottom:0">🌙 <b>자기 전 양치는 점수 2배</b> · 아침 50P · 점심 50P · 저녁(자기 전) 100P · 하루 최대 200P</div></div>'
+    +'<div class="mock-note">따라 닦기는 칫솔 든 손이 맞는 쪽에서 그림과 같은 방향으로 움직이는지만 대략 확인해요. 칫솔이 닿은 곳과 힘은 알 수 없어요. 영상은 기기 안에서만 처리되고 저장·전송되지 않아요.</div>'
+    +'<div class="foot-note">끝까지 마치면 인증돼요(절반 넘게 건너뛰면 적립 없음). 시간대마다 하루 한 번 적립 · Draft · 시연용</div>';
+  paintSlots();
 }
-var vSlot=null;
 function paintSlots(){
   var el=document.getElementById('vSlots'); if(!el) return; var now=slotNow();
   el.innerHTML=SLOTS.map(function(sl){ var done=state.todaySlots[sl.k];
-    return '<button class="slot'+(sl.k===vSlot?' on':'')+(done?' done':'')+'" data-slot="'+sl.k+'">'
-      +'<b>'+(sl.full||sl.n)+(done?' ✓':'')+'</b><span>'+sl.time+'</span><span class="sp">'+sl.pts+'P'+(sl.k===now?' · 지금':'')+'</span></button>'; }).join('')
-    +'<div class="slothint">'+(now?'지금 시간대로 정해져요. ':OFF_MSG+'. ')+'시연용으로 다른 시간대를 눌러 볼 수 있어요.</div>';
+    return '<div class="slot'+(sl.k===now?' on':'')+(done?' done':'')+'">'
+      +'<b>'+(sl.full||sl.n)+(done?' ✓':'')+'</b><span>'+sl.time+'</span><span class="sp">'+(done?'받음':sl.pts+'P')+(sl.k===now?' · 지금':'')+'</span></div>'; }).join('')
+    +(now?'':'<div class="slothint">'+OFF_MSG+'</div>');
 }
 function sigRow(id,n,t,s){
   return '<div class="sig" id="sig-'+id+'"><div class="sgi">'+n+'</div><div class="sgb">'
@@ -1278,46 +1258,33 @@ function animateBar(id,from,to,dur,cb){
     if(k<1){ mockRaf=requestAnimationFrame(step); } else { mockRaf=null; cb&&cb(); } }
   mockRaf=requestAnimationFrame(step);
 }
-function startMock(){
-  cancelMock(); resetSignals();
-  if(!vSlot){ completeVerification(); return; }
-  var btn=document.getElementById('vStart'); btn.disabled=true; btn.textContent='인식 중...';
-  verifyInst.__fullMode=false; verifyInst.reset(); verifyInst.startCam(true);
-  // phase 1
-  setSig('v1','run','진행');
-  animateBar('v1',0,100,2600,function(){ setSig('v1','ok','완료 ✓');
-    // phase 2
-    setSig('v2','run','진행');
-    animateBar('v2',0,100,2200,function(){ setSig('v2','ok','완료 ✓');
-      // phase 3: cycle regions
-      setSig('v3','run','진행'); runRegions(0);
-    });
-  });
-}
-function runRegions(i){
-  var n=verifyInst.count;
-  if(i>=n){ setSig('v3','ok','완료 ✓'); finishMock(); return; }
-  verifyInst.jumpTo(i);
-  var s=document.getElementById('sig-v3'); if(s) s.querySelector('.sgsub').textContent='단계 '+(i+1)+'/'+n+' 닦는 중...';
-  animateBar('v3', i/n*100, (i+1)/n*100, Math.round(7000/n), function(){ runRegions(i+1); });
-}
-function finishMock(){
-  var btn=document.getElementById('vStart'); btn.disabled=false; btn.textContent='다시 인증하기';
-  verifyInst.stopCam();
-  completeVerification();
-}
-function completeVerification(){
-  if(!vSlot){ showModal('🌙','인증 시간이 아니에요',OFF_MSG+'.<br><span style="font-size:11px">양치는 언제든 좋아요. 점수만 쌓이지 않아요.</span>','확인'); return; }
-  var sl=slotOf(vSlot), already=!!state.todaySlots[sl.k], award=0;
+function creditSlot(k){
+  if(!k){ showModal('🌙','인증 시간이 아니에요',OFF_MSG+'.<br><span style="font-size:11px">양치는 언제든 좋아요. 점수만 쌓이지 않아요.</span>','확인'); return; }
+  var sl=slotOf(k), already=!!state.todaySlots[sl.k], award=0;
   if(!already){
     state.todaySlots[sl.k]=true; award=sl.pts; state.points+=award;
     state.todayCount=todayStr().length; state.history[TODAY_KEY]=state.todayCount; state.slotHist[TODAY_KEY]=todayStr();
-    save();
   }
-  paintSlots();
+  save(); paintSlots();
   showCelebrate(award,sl,already);
 }
-
+/* /follow/ 완료 기록 읽기: 토큰마다 한 번만, 12시간 지난 기록은 버린다. 점수 시간대는 끝낸 시각 기준. */
+var FOLLOW_KEY='chika_follow_done';
+function consumeFollow(){
+  var list=[]; try{ list=JSON.parse(localStorage.getItem(FOLLOW_KEY)||'[]'); }catch(e){}
+  if(!Array.isArray(list)||!list.length) return false;
+  try{ localStorage.removeItem(FOLLOW_KEY); }catch(e){}
+  if(!state.usedTokens) state.usedTokens=[];
+  var shown=false, nowMs=Date.now();
+  list.forEach(function(r){
+    if(!r||!r.token||state.usedTokens.indexOf(r.token)>=0) return;
+    state.usedTokens.push(r.token);
+    if(!(nowMs-r.ts<12*3600*1000 && nowMs>=r.ts-60000)) return;
+    creditSlot(slotOfHour(new Date(r.ts).getHours())); shown=true;
+  });
+  state.usedTokens=state.usedTokens.slice(-50); save();
+  return shown;
+}
 /* ---------------- CELEBRATION ---------------- */
 function showCelebrate(award,sl,already){
   var ov=document.getElementById('overlay');
@@ -1552,23 +1519,32 @@ function renderReplace(){
 /* ---------------- GUIDE (올바른 양치질) ---------------- */
 function enterGuide(){
   var el=document.getElementById('s-guide'), kid=isKid();
-  if(!guideInst || guideInst.__kid!==kid){
-    if(guideInst){ guideInst.stop(); guideInst.stopCam(); }
+  if(!el.__built || el.__kid!==kid){
+    if(guideInst){ guideInst.stop(); guideInst.stopCam(); guideInst=null; }
     var steps=stepsFor(kid), tot=stepsTotal(steps);
-    el.innerHTML='<div class="g-head"><span class="gt">올바른 양치질 · '+durLabel(tot)+'</span>'
-      +'<span class="pill '+(kid?'kid':'adult')+'">'+modeLabel()+'</span></div>'
-      +'<div class="card followcard"><div class="ft"><b>'+(kid?'카메라 거울 보며 따라 닦기':'카메라 거울로 따라 닦기')+'</b>'
-        +'<span>'+(kid?'카메라를 거울처럼 켜고 칫솔 친구를 따라 쓱쓱 닦아 봐요. 영상은 이 기기 안에서만 쓰고 저장하지 않아요.':'카메라를 거울처럼 켜고 칫솔 그림을 순서대로 따라 합니다. 손 움직임 방향만 대략 확인하며, 영상은 기기 안에서만 처리되고 저장·전송되지 않습니다.')+'</span></div>'
+    el.innerHTML='<div class="g-head"><span class="gt">올바른 양치질</span><span class="pill '+(kid?'kid':'adult')+'">'+modeLabel()+'</span></div>'
+      +'<div class="card followcard followmain"><div class="ft"><b>'+(kid?'카메라 거울 보며 따라 닦기':'카메라로 따라 닦기')+'</b>'
+        +'<span>'+(kid?'카메라를 거울처럼 켜고 칫솔 친구를 따라 쓱쓱 닦아 봐요. 끝까지 하면 인증 포인트도 쌓여요!':'카메라를 거울처럼 켜고 칫솔 그림을 순서대로 따라 합니다. 끝까지 마치면 양치 인증과 포인트로 이어집니다.')+'</span>'
+        +'<span class="fmeta">'+steps.length+'단계 · '+durLabel(tot)+' · 영상은 기기 안에서만 처리, 저장·전송 없음</span></div>'
         +'<a class="btn primary" id="gFollow" href="'+followHref()+'">카메라로 따라 닦기</a></div>'
       +'<div class="methodnote"><b>닦는 법</b>'+(kid
         ?'잇몸 쪽은 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 씹는 면은 앞뒤로! 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
         :'바깥·안쪽은 잇몸 경계를 가로로 짧게 닦은 뒤 이 사이 틈을 세로로 짧게. 씹는 면은 앞뒤로, 앞니 안쪽은 칫솔을 세워서. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
-      +'<div id="gGuide"></div>'
-      +'<div class="foot-note">바깥쪽은 오른쪽·앞·왼쪽 10초씩, 안쪽·씹는 면은 30초씩, 혀 클리너 10초'+(kid?', 보호자 마무리 30초':'')+' · 모두 '+steps.length+'단계. 칩이나 그림을 눌러 단계를 바꿀 수 있어요. · Draft · 시연용 모의</div>';
-    guideInst=makeBrushGuide(document.getElementById('gGuide'),'g',{toothpaste:true,camera:true,kid:kid});
-    guideInst.__kid=kid;
-  }
-  guideInst.start();
+      +'<button class="detailtog" id="gDetailBtn" aria-expanded="false"><span>양치 순서 자세히 보기</span><i>▾</i></button>'
+      +'<div id="gDetail" style="display:none">'
+        +'<div id="gGuide"></div>'
+        +'<div class="foot-note">바깥쪽은 오른쪽·앞·왼쪽 10초씩, 안쪽·씹는 면은 30초씩, 혀 클리너 10초'+(kid?', 보호자 마무리 30초':'')+' · 모두 '+steps.length+'단계. 칩이나 그림을 눌러 단계를 바꿀 수 있어요.</div>'
+      +'</div>'
+      +'<div class="foot-note">Draft · 시연용</div>';
+    el.__built=true; el.__kid=kid;
+    document.getElementById('gDetailBtn').addEventListener('click',function(){
+      var d=document.getElementById('gDetail'), open=d.style.display==='none';
+      d.style.display=open?'':'none'; this.setAttribute('aria-expanded',open?'true':'false'); this.classList.toggle('open',open);
+      this.querySelector('span').textContent=open?'양치 순서 접기':'양치 순서 자세히 보기';
+      if(open){ if(!guideInst){ guideInst=makeBrushGuide(document.getElementById('gGuide'),'g',{toothpaste:true,camera:true,kid:kid}); guideInst.__kid=kid; } guideInst.start(); }
+      else if(guideInst){ guideInst.pause(); guideInst.stop(); guideInst.stopCam(); }
+    });
+  } else if(guideInst && document.getElementById('gDetail').style.display!=='none'){ guideInst.start(); }
 }
 
 /* ---------------- CLEAN (구강청결방법) ---------------- */
@@ -1828,7 +1804,7 @@ function renderMenu(){
   el.querySelector('.card').addEventListener('click',function(e){ var mi=e.target.closest('[data-go]'); if(mi) go(mi.getAttribute('data-go')); });
   el.querySelector('#devReset').addEventListener('click',function(){
     showModal('🔄','데모 초기화','모든 진행 상태를 지우고 가입 화면부터 다시 시작할까요?<br><span style="font-size:11px">사전 입력된 데모 기록으로 리셋돼요.</span>','초기화',function(){
-      resetDemo(); builtClean=false; guideInst=null; verifyInst=null;
+      resetDemo(); builtClean=false; if(guideInst){ guideInst.stop(); guideInst.stopCam(); } guideInst=null; verifyInst=null; document.getElementById('s-guide').__built=false;
       document.getElementById('s-guide').innerHTML=''; document.getElementById('s-verify').innerHTML=''; document.getElementById('s-clean').innerHTML='';
       go('onboarding');
     },true);
@@ -1839,7 +1815,11 @@ function renderMenu(){
    BOOT
    ======================================================================== */
 go(state.profile?'home':'onboarding');
-window.__chika={go:go, state:function(){return state;}, reset:resetDemo, slotOfHour:slotOfHour};
+if(state.profile && consumeFollow() && current==='home'){ renderHome(); }
+if(/[?&]verified=/.test(location.search)){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+window.addEventListener('pageshow',function(e){ if(e.persisted && state.profile && consumeFollow() && current==='home') renderHome(); });
+window.addEventListener('storage',function(e){ if(e.key===FOLLOW_KEY && e.newValue && state.profile){ consumeFollow(); if(current==='home') renderHome(); } });
+window.__chika={go:go, state:function(){return state;}, reset:resetDemo, slotOfHour:slotOfHour, consume:consumeFollow};
 })();
 </script>
 </body>
