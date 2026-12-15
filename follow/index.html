@@ -189,6 +189,7 @@ button{font-family:inherit;}
 .honest{margin-top:14px; background:#FFF8EC; border:1px solid #F3D8A6; border-radius:16px; padding:14px 15px; font-size:13px; line-height:1.6; color:#6E4A16; font-weight:600;}
 .honest b{display:block; font-size:14px; margin-bottom:4px; color:#7A460C;}
 .endbtns{display:grid; gap:10px; margin-top:18px;}
+.prep .grip{width:34px; height:17px; vertical-align:-4px; margin-right:5px;}
 a.btn{text-decoration:none; box-sizing:border-box;}
 .appback{display:none;}
 body.from-app .appback{display:flex;}
@@ -433,10 +434,12 @@ if(FROM_APP) document.body.classList.add('from-app'); /* 점검용: 가짜 얼�
    The real app will set the mode from the age entered at sign-up -> modeFromAge(years). Here: start-screen picker, ?age=, localStorage. */
 var GUARD_ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.6" cy="4.3" r="2.4" fill="#C2476F"/><path d="M1.6 13.6c0-2.9 1.8-4.9 4-4.9s4 2 4 4.9z" fill="#C2476F"/><circle cx="11.6" cy="7.4" r="1.8" fill="#E77C9C"/><path d="M8.9 14c0-2.2 1.2-3.6 2.7-3.6s2.7 1.4 2.7 3.6z" fill="#E77C9C"/></svg>';
 function gb(){ return '<span class="gbadge">'+GUARD_ICON+'보호자</span>'; }
+var GRIP_ICON='<svg class="grip" viewBox="0 0 44 22" aria-hidden="true"><rect x="2" y="14" width="40" height="4.4" rx="2.2" transform="rotate(-14 22 16)" fill="#18B9A6"/><rect x="31" y="6.5" width="10" height="6" rx="2" transform="rotate(-14 22 16)" fill="#BFEDE6"/><ellipse cx="15" cy="12.6" rx="5.2" ry="3.6" fill="#F3C9AE"/><ellipse cx="19.6" cy="19.2" rx="5.4" ry="3.4" fill="#EDBB9E"/><path d="M11 9.5 Q14 6.6 18.6 9" fill="none" stroke="#D9A585" stroke-width="1.1" stroke-linecap="round"/></svg>';
+function grip(t){ return GRIP_ICON+t; }
 var AGE={
   kid:{label:'어린이', tempo:1.0, guardStep:true, xpBig:true, mascot:true, sound:true,
     lead:'카메라 거울을 보면서<br>칫솔 친구를 따라 쓱쓱 닦아 봐요!',
-    prep:['칫솔 머리는 작게, 부드러운 모',gb()+'치약은 보호자가 짜 주세요 (3살 미만 쌀알, 3살부터 콩알)','짠 뒤 물은 묻히지 않아요','엄지를 칫솔대에 대고 꼭 쥐어요',gb()+'치실은 보호자가 해 주세요 (양치 전에)'],
+    prep:['부드럽고 촘촘한 미세모, 머리는 작게',gb()+'치약은 보호자가 짜 주세요 (3살 미만 쌀알, 3살부터 콩알)','짠 뒤 물은 묻히지 않아요',grip('연필 잡듯 가볍게 쥐어요'),gb()+'치실은 보호자가 해 주세요 (양치 전에)'],
     guard:gb()+'마지막에 보호자가 한 번 더 닦아 줘요',
     tip1:'힘은 살살~ 세게 누르면 이가 아파요', molarTip:'어금니는 더 꼼꼼히!',
     good:'잘하고 있어! 그림처럼 쓱쓱~',
@@ -447,7 +450,7 @@ var AGE={
     lim:'칫솔 든 손이 맞는 쪽에서, 그림과 같은 방향(가로·세로)으로 짧고 고르게 움직였는지만 봐요. 칫솔모가 잇몸 경계나 틈새에 닿았는지, 누르는 힘은 알 수 없어요. 혀 클리너·보호자 마무리 단계는 시간으로만 진행해요.'},
   adult:{label:'성인', tempo:1.0, guardStep:false, xpBig:false, mascot:false, sound:false,
     lead:'카메라를 거울처럼 켜고, 옆의 칫솔 그림을<br>순서대로 따라 합니다.',
-    prep:['칫솔 머리는 이 2~3개 크기, 부드러운 모','불소치약은 콩알만큼, 모 속까지 눌러 짜고 물은 묻히지 않아요','엄지를 칫솔대에 대고 감싸 쥐기','치실·치간칫솔은 양치 전에 먼저 (틈에 맞는 크기, 힘 빼고 2~4번, 억지로 밀어 넣지 않기)'],
+    prep:['부드럽고 촘촘한 미세모, 머리는 이 2~3개 크기','불소치약은 콩알만큼, 모 속까지 눌러 짜고 물은 묻히지 않아요',grip('연필 잡듯 가볍게 쥐기 (꽉 쥐지 않기)'),'치실·치간칫솔은 양치 전에 먼저 (틈에 맞는 크기, 힘 빼고 2~4번, 억지로 밀어 넣지 않기)'],
     guard:'',
     tip1:'힘은 가볍게 — 세게 누르면 잇몸과 이가 상해요', molarTip:'어금니는 더 꼼꼼히',
     good:'좋아요 · 그림처럼 짧게 계속',
@@ -489,9 +492,9 @@ var PHASE_BLOCK=10, GUM_SEC=6;
 /* phase: gum = 잇몸 경계 가로 / gap = 이 사이 틈 세로 / chew = 씹는 면 앞뒤 */
 function phaseAt(st,t){ if(st.surf==='chew') return 'chew'; if(st.surf==='tongue') return 'tongue'; if(st.surf==='guard') return 'guard'; return (t%PHASE_BLOCK)<GUM_SEC?'gum':'gap'; }
 var PH={
-  gum: {axis:'h', tag:'잇몸 경계 · 가로로 ↔', out:'칫솔모를 잇몸 경계에 비스듬히 대고 가로로 짧게', inn:'어금니 안쪽 잇몸 경계에 대고 가로로 짧게'},
-  gap: {axis:'v', tag:'이 사이 틈 · 세로로 ↕', out:'이 사이 틈은 세로로 짧게', inn:'앞니 안쪽은 칫솔을 세워 앞끝으로 위아래 짧게'},
-  chew:{axis:'h', tag:'씹는 면 · 앞뒤로 ↔',  out:'씹는 면을 앞뒤로 짧게 문질러요', inn:'씹는 면을 앞뒤로 짧게 문질러요'},
+  gum: {axis:'h', tag:'잇몸 경계 · 가로로 ↔', out:'칫솔모를 잇몸 경계에 밀착하고, 한 자리에서 가로로 살살 10번', inn:'어금니 안쪽 잇몸 경계에 밀착하고 가로로 살살 짧게'},
+  gap: {axis:'v', tag:'이 사이 틈 · 세로로 ↕', out:'모가 이 사이 틈에 들어가게 세로로 짧게', inn:'앞니 안쪽은 칫솔을 세워 가장자리로 위아래 짧게'},
+  chew:{axis:'h', tag:'씹는 면 · 앞뒤로 ↔',  out:'씹는 면을 한 자리씩 앞뒤로 꼼꼼히', inn:'씹는 면을 한 자리씩 앞뒤로 꼼꼼히'},
   tongue:{axis:null, tag:'혀 클리너 · 한 방향', out:'혀 안쪽에서 혀끝으로, 힘 빼고 가볍게 3~5번', inn:''},   /* time only, no stroke check */
   guard:{axis:null, tag:'보호자 마무리', out:'머리를 보호자 무릎에 기대고, 보호자가 잇몸 경계를 짧게 한 번 더', inn:''}
 };
@@ -1022,7 +1025,7 @@ function scraperSvg(p){ /* U-shaped tongue cleaner, edge at local y<0, handle to
 }
 function makeGuide(svg,p){ return {svg:svg,p:p,key:'',pose:null,tg:[],cur:null}; }
 var GUIDES=[makeGuide($('gSvg'),'gp'),makeGuide($('fbSvg'),'gf')];
-function guideKey(st){ return S.step+'|'+S.ph+'|'+(st.surf==='chew'?chewSide():''); }
+function guideKey(st){ return S.step+'|'+S.ph+'|'+(st.surf==='chew'?chewSide():'')+'|'+(v2Uses(st)?v2SpotAt(st,S.t).idx:''); }
 function buildGuardScene(G){ /* side view: child lying back with the head on the guardian's lap, guardian brushing */
   var p=G.p, h='<defs><linearGradient id="'+p+'hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient>'
     +'<linearGradient id="'+p+'hh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FD3C1"/><stop offset="1" stop-color="#109F8E"/></linearGradient></defs>';
@@ -1043,6 +1046,8 @@ function buildGuardScene(G){ /* side view: child lying back with the head on the
   G.tg=[{x:144,y:94,line:'guard'}]; G.pose={rot:-32,fy:-1,off:0,ph:'guard',sc:0.55};
 }
 function buildGuide(G,st){
+  G.v2=false;
+  if(v2Uses(st)){ buildGuideV2(G,st,v2SpotAt(st,S.t)); return; }
   if(st.surf==='guard'){ buildGuardScene(G); return; }
   var p=G.p, ph=S.ph, inner=st.surf==='in', open=st.surf!=='out', gap=st.surf==='tongue'?40:open?30:6, ry=open?64:50;
   var U=gTeeth('U',gap), Lo=gTeeth('L',gap), act=st.arch==='U'?U:Lo, cs=chewSide();
@@ -1112,9 +1117,245 @@ function buildGuide(G,st){
   G.pose={rot:rot,fy:fy,off:off,ph:ph};
 }
 var DEG=Math.PI/180;
+/* ---------- brushing guide v2 (류래춘 이사 12-16): typodont-like arch per step, numbered spots, tooth by tooth, stroke counter ----------
+   방향 규칙은 그대로: 잇몸 경계는 가로로 짧게, 이 사이 틈은 세로로 짧게, 씹는 면은 앞뒤로. 굴리거나 돌리지 않는다(제자리 작은 왕복).
+   단계 시간도 그대로(바깥 10초 = 잇몸 6초 + 틈 4초, 안쪽 30초 = 10초 x3, 씹는 면 30초 = 오른쪽 15초 + 왼쪽 15초).
+   한 자리에서 약 10번 짧게 → 다음 자리로. 그림은 거울처럼(화면 오른쪽 = 내 오른쪽). 원본 그림(영상 프레임 사용 안 함). */
+var V2_SETTLE=0.35;
+function v2Spots(st){
+  if(st.__plan) return st.__plan;
+  var P=[], up=st.arch==='U';
+  if(st.surf==='out'){
+    var num=up?{R:1,F:2,L:3}[st.side]:{L:1,F:2,R:3}[st.side], sg=st.side==='R'?1:st.side==='L'?-1:0;
+    var teeth=sg?[{sg:sg,i:4},{sg:sg,i:5}]:[{sg:-1,i:0},{sg:1,i:0}];
+    var gapAt=sg?{sg:sg,i:4}:{sg:0,i:0};  /* gap between i and i+1 on side sg; sg 0 = midline */
+    P.push({t0:0,len:6,ph:'gum',scene:'front',teeth:teeth,num:num});
+    P.push({t0:6,len:4,ph:'gap',scene:'front',teeth:teeth,gap:gapAt,num:num});
+  } else if(st.surf==='in'){
+    P.push({t0:0, len:6,ph:'gum',scene:'occ',teeth:[{sg:1,i:5},{sg:1,i:6}],num:1});
+    P.push({t0:6, len:4,ph:'gap',scene:'fin',teeth:[{sg:1,i:1}],num:1});
+    P.push({t0:10,len:6,ph:'gum',scene:'occ',teeth:[{sg:-1,i:5},{sg:-1,i:6}],num:2});
+    P.push({t0:16,len:4,ph:'gap',scene:'fin',teeth:[{sg:-1,i:0},{sg:1,i:0}],num:2});
+    P.push({t0:20,len:3,ph:'gum',scene:'occ',teeth:[{sg:1,i:3},{sg:1,i:4}],num:3});
+    P.push({t0:23,len:3,ph:'gum',scene:'occ',teeth:[{sg:-1,i:3},{sg:-1,i:4}],num:4});
+    P.push({t0:26,len:4,ph:'gap',scene:'fin',teeth:[{sg:-1,i:1}],num:3});
+  } else if(st.surf==='chew'){
+    [1,-1].forEach(function(sg,k){
+      P.push({t0:k*15,   len:5,ph:'chew',scene:'occ',teeth:[{sg:sg,i:6}],num:1});
+      P.push({t0:k*15+5, len:5,ph:'chew',scene:'occ',teeth:[{sg:sg,i:5}],num:2});
+      P.push({t0:k*15+10,len:5,ph:'chew',scene:'occ',teeth:[{sg:sg,i:3},{sg:sg,i:4}],num:3});
+    });
+  }
+  P.forEach(function(s,i){ s.idx=i; s.target=Math.min(10,Math.floor((s.len-V2_SETTLE)*TEMPO)+1); });
+  st.__plan=P; return P;
+}
+function v2SpotAt(st,t){ var P=v2Spots(st), s=P[0]; for(var i=0;i<P.length;i++){ if(t>=P[i].t0) s=P[i]; } return s; }
+function v2Uses(st){ return st.surf==='out'||st.surf==='in'||st.surf==='chew'; }
+
+/* --- occlusal arch (교합면에서 본 치아 7개 x 양쪽). 앞니가 화면 아래, 어금니가 위. --- */
+var OCC_W=[8.6,7.0,7.8,7.2,7.0,10.4,9.8], OCC_D=[6.4,6.2,7.8,8.6,8.6,10.6,10.2];
+var OCC_C={x:118,y:64,rx:76,ry:84,amax:1.86};
+function occPt(a){ return {x:OCC_C.x+OCC_C.rx*Math.sin(a), y:OCC_C.y+OCC_C.ry*Math.cos(a)}; }
+var OCC_T=null;
+function occTeeth(){
+  if(OCC_T) return OCC_T;
+  var N=600, cum=[0], i, prev=occPt(0);
+  for(i=1;i<=N;i++){ var p=occPt(OCC_C.amax*i/N); cum.push(cum[i-1]+Math.hypot(p.x-prev.x,p.y-prev.y)); prev=p; }
+  var tot=OCC_W.reduce(function(a,b){return a+b;},0), k=cum[N]*0.985/(tot+7*0.8);
+  function aAt(len){ for(var j=1;j<=N;j++){ if(cum[j]>=len){ var f=(len-cum[j-1])/(cum[j]-cum[j-1]); return OCC_C.amax*(j-1+f)/N; } } return OCC_C.amax; }
+  var out={};
+  [1,-1].forEach(function(sg){ var s=0.4*k;
+    OCC_W.forEach(function(w,ti){
+      var a=aAt(s+w*k/2)*sg, p=occPt(a), da=0.002, p2=occPt(a+da*sg);
+      var bx=p2.x-p.x, by=p2.y-p.y, bl=Math.hypot(bx,by); bx/=bl; by/=bl;   /* toward the back of the mouth */
+      var nx=-by, ny=bx; if((p.x-OCC_C.x)*nx+(p.y-OCC_C.y)*ny<0){ nx=-nx; ny=-ny; }   /* outward (cheek / lip side) */
+      out[sg+'_'+ti]={x:p.x,y:p.y,bx:bx,by:by,nx:nx,ny:ny,w:w*k,d:OCC_D[ti]*k,i:ti,sg:sg};
+      s+=w*k+0.8*k;
+    });
+  });
+  OCC_T=out; return out;
+}
+function occCrown(t){ /* local frame: x along the row (toward back), y outward */
+  var w=t.w/2, d=t.d/2, s='', det='';
+  if(t.i<=1){ s='M'+f1(-w)+' '+f1(-d*0.5)+'Q'+f1(-w)+' '+f1(d*0.9)+' 0 '+f1(d)+'Q'+f1(w)+' '+f1(d*0.9)+' '+f1(w)+' '+f1(-d*0.5)+'Q'+f1(w*0.8)+' '+f1(-d)+' 0 '+f1(-d*0.9)+'Q'+f1(-w*0.8)+' '+f1(-d)+' '+f1(-w)+' '+f1(-d*0.5)+'Z';
+    det='<path d="M'+f1(-w*0.75)+' '+f1(d*0.35)+'Q0 '+f1(d*0.62)+' '+f1(w*0.75)+' '+f1(d*0.35)+'" fill="none" stroke="#C9D9D5" stroke-width=".7"/>'; }
+  else if(t.i===2){ s='M0 '+f1(-d)+'Q'+f1(w)+' '+f1(-d*0.6)+' '+f1(w)+' 0Q'+f1(w)+' '+f1(d*0.8)+' 0 '+f1(d)+'Q'+f1(-w)+' '+f1(d*0.8)+' '+f1(-w)+' 0Q'+f1(-w)+' '+f1(-d*0.6)+' 0 '+f1(-d)+'Z';
+    det='<circle cx="0" cy="'+f1(d*0.15)+'" r="1.1" fill="#D3E2DE"/>'; }
+  else if(t.i<=4){ s='M'+f1(-w)+' 0C'+f1(-w)+' '+f1(-d*1.1)+' '+f1(w)+' '+f1(-d*1.1)+' '+f1(w)+' 0C'+f1(w)+' '+f1(d*1.1)+' '+f1(-w)+' '+f1(d*1.1)+' '+f1(-w)+' 0Z';
+    det='<path d="M'+f1(-w*0.55)+' 0L'+f1(w*0.55)+' 0" stroke="#BFD2CD" stroke-width="1" stroke-linecap="round"/>'; }
+  else { var r=Math.min(w,d)*0.42; s='M'+f1(-w+r)+' '+f1(-d)+'L'+f1(w-r)+' '+f1(-d)+'Q'+f1(w)+' '+f1(-d)+' '+f1(w)+' '+f1(-d+r)+'L'+f1(w)+' '+f1(d-r)+'Q'+f1(w)+' '+f1(d)+' '+f1(w-r)+' '+f1(d)+'L'+f1(-w+r)+' '+f1(d)+'Q'+f1(-w)+' '+f1(d)+' '+f1(-w)+' '+f1(d-r)+'L'+f1(-w)+' '+f1(-d+r)+'Q'+f1(-w)+' '+f1(-d)+' '+f1(-w+r)+' '+f1(-d)+'Z';
+    det='<path d="M'+f1(-w*0.62)+' 0L'+f1(w*0.62)+' 0M0 '+f1(-d*0.62)+'L0 '+f1(d*0.62)+'" stroke="#BFD2CD" stroke-width="1" stroke-linecap="round"/>'
+      +'<g fill="#fff" opacity=".85"><circle cx="'+f1(-w*0.45)+'" cy="'+f1(-d*0.45)+'" r="'+f1(r*0.55)+'"/><circle cx="'+f1(w*0.45)+'" cy="'+f1(-d*0.45)+'" r="'+f1(r*0.55)+'"/><circle cx="'+f1(-w*0.45)+'" cy="'+f1(d*0.45)+'" r="'+f1(r*0.55)+'"/><circle cx="'+f1(w*0.45)+'" cy="'+f1(d*0.45)+'" r="'+f1(r*0.55)+'"/></g>'; }
+  return {d:s,det:det};
+}
+function occMatrix(t){ return 'matrix('+[t.bx,t.by,t.nx,t.ny,t.x,t.y].map(function(v){return v.toFixed(4);}).join(' ')+')'; }
+
+/* --- front view (바깥에서 본 모습): 한쪽 6개(앞니→큰어금니), 원근으로 뒤로 갈수록 좁다 --- */
+var FR_W=[21,17,16,13,11.5,12.5], FR_H=[30,26,29,22,20,18], FR_GY=84;
+function frTeeth(arch,gap){
+  var d=arch==='U'?1:-1, out=[];
+  [1,-1].forEach(function(sg){ var x=0.7;
+    FR_W.forEach(function(w,i){
+      var a=120+sg*x, b=120+sg*(x+w), x0=Math.min(a,b), x1=Math.max(a,b), cx=(x0+x1)/2, q=(cx-120)/100, conv=6*q*q;
+      var tip=FR_GY-d*(gap/2)+d*conv, root=tip-d*(FR_H[i]-conv*0.4);
+      out.push({x0:x0,x1:x1,cx:cx,tip:tip,root:root,d:d,i:i,sg:sg,w:w});
+      x+=w+1.1;
+    });
+  });
+  return out.sort(function(a,b){return a.cx-b.cx;});
+}
+function frCrown(t){
+  var d=t.d, x0=t.x0, x1=t.x1, cx=t.cx, rt=t.root, tp=t.tip, w=x1-x0, r=Math.min(5.5,w/2.6);
+  if(t.i<=1) return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.6)+' '+f1(tp-d*r)+'Q'+f1(x0+0.8)+' '+f1(tp)+' '+f1(x0+r)+' '+f1(tp+d*0.3)+'Q'+f1(cx)+' '+f1(tp+d*1.2)+' '+f1(x1-r)+' '+f1(tp+d*0.3)+'Q'+f1(x1-0.8)+' '+f1(tp)+' '+f1(x1-0.6)+' '+f1(tp-d*r)+'L'+f1(x1)+' '+f1(rt)+'Z';
+  if(t.i===2) return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.5)+' '+f1(tp-d*7)+'Q'+f1(x0+w*0.22)+' '+f1(tp-d*1.5)+' '+f1(cx)+' '+f1(tp+d*0.8)+'Q'+f1(x1-w*0.22)+' '+f1(tp-d*1.5)+' '+f1(x1-0.5)+' '+f1(tp-d*7)+'L'+f1(x1)+' '+f1(rt)+'Z';
+  if(t.i<=4) return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.4)+' '+f1(tp-d*5)+'Q'+f1(x0+w*0.2)+' '+f1(tp)+' '+f1(cx)+' '+f1(tp+d*0.5)+'Q'+f1(x1-w*0.2)+' '+f1(tp)+' '+f1(x1-0.4)+' '+f1(tp-d*5)+'L'+f1(x1)+' '+f1(rt)+'Z';
+  return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.4)+' '+f1(tp-d*4)+'Q'+f1(x0+w*0.12)+' '+f1(tp+d*0.6)+' '+f1(x0+w*0.3)+' '+f1(tp)+'Q'+f1(cx)+' '+f1(tp-d*2.2)+' '+f1(x1-w*0.3)+' '+f1(tp)+'Q'+f1(x1-w*0.12)+' '+f1(tp+d*0.6)+' '+f1(x1-0.4)+' '+f1(tp-d*4)+'L'+f1(x1)+' '+f1(rt)+'Z';
+}
+function frGum(tt){
+  var d=tt[0].d, edge=FR_GY-d*130, p='M-160 '+f1(edge)+'L-160 '+f1(tt[0].root+5*d);
+  tt.forEach(function(t,k){ var n=tt[k+1];
+    p+='L'+f1(t.x0+0.8)+' '+f1(t.root+5*d)+'Q'+f1(t.cx)+' '+f1(t.root-4*d)+' '+f1(t.x1-0.8)+' '+f1(t.root+5*d);
+    if(n){ var mx=(t.x1+n.x0)/2; p+='L'+f1(mx)+' '+f1(Math.max(t.root,n.root)*0+((t.root+n.root)/2)+d*9); }   /* papilla between teeth */
+  });
+  return p+'L400 '+f1(tt[tt.length-1].root+5*d)+'L400 '+f1(edge)+'Z';
+}
+function frKey(t){ return t.sg+'_'+t.i; }
+
+function v2Defs(p){
+  return '<defs>'
+    +'<radialGradient id="'+p+'en" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F4F8F7"/><stop offset="1" stop-color="#DCE8E5"/></radialGradient>'
+    +'<linearGradient id="'+p+'gmU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9899A"/><stop offset="1" stop-color="#F5AEBA"/></linearGradient>'
+    +'<linearGradient id="'+p+'gmL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5AEBA"/><stop offset="1" stop-color="#E9899A"/></linearGradient>'
+    +'<linearGradient id="'+p+'hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient>'
+    +'<linearGradient id="'+p+'hh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FD3C1"/><stop offset="1" stop-color="#109F8E"/></linearGradient>'
+    +'<filter id="'+p+'glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    +'</defs>';
+}
+function v2Badge(x,y,n,state){ /* state: cur | done | next */
+  var cur=state==='cur', done=state==='done';
+  return '<g transform="translate('+f1(x)+' '+f1(y)+')">'
+    +(cur?'<circle r="12" fill="#F2B705" opacity=".35"/>':'')
+    +'<circle r="'+(cur?9.5:8)+'" fill="'+(cur?'#18B9A6':done?'#BFEDE6':'#FFFFFF')+'" stroke="'+(cur?'#fff':'#18B9A6')+'" stroke-width="'+(cur?2:1.4)+'"/>'
+    +'<text y="'+(cur?4.2:3.8)+'" text-anchor="middle" font-size="'+(cur?12:10.5)+'" font-weight="900" fill="'+(cur?'#fff':'#0E8C7E')+'" font-family="system-ui,sans-serif">'+(done?'✓':n)+'</text></g>';
+}
+function v2Counter(p){
+  return '<g id="'+p+'cnt" transform="translate(218 24)"><circle r="19" fill="#10322E" opacity=".88"/>'
+    +'<circle r="16" fill="none" stroke="#2F5D57" stroke-width="3"/>'
+    +'<circle id="'+p+'cntR" r="16" fill="none" stroke="#F2B705" stroke-width="3" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90)"/>'
+    +'<text id="'+p+'cntT" y="3" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">0</text>'
+    +'<text id="'+p+'cntS" y="12.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#BFEDE6" font-family="system-ui,sans-serif">/10번</text></g>';
+}
+function v2Labels(view){
+  return '<g font-size="10" font-weight="800" fill="#8A6656" font-family="system-ui,sans-serif"><text x="7" y="162">← 내 왼쪽</text><text x="120" y="162" text-anchor="middle" fill="#A88A7C">'+view+'</text><text x="233" y="162" text-anchor="end">내 오른쪽 →</text></g>';
+}
+function v2Arrow(x,y,vertical,p){ /* small yellow curved double arrow like a hand-drawn cue */
+  var s=vertical?'M'+f1(x)+' '+f1(y-13)+'Q'+f1(x+7)+' '+f1(y)+' '+f1(x)+' '+f1(y+13):'M'+f1(x-14)+' '+f1(y)+'Q'+f1(x)+' '+f1(y-7)+' '+f1(x+14)+' '+f1(y);
+  var hd=vertical?['M'+f1(x-4)+' '+f1(y-8)+'L'+f1(x)+' '+f1(y-14)+'L'+f1(x+4.5)+' '+f1(y-9),'M'+f1(x-4)+' '+f1(y+8)+'L'+f1(x)+' '+f1(y+14)+'L'+f1(x+4.5)+' '+f1(y+9)]
+    :['M'+f1(x-9)+' '+f1(y-4.5)+'L'+f1(x-15)+' '+f1(y)+'L'+f1(x-9)+' '+f1(y+4)+'','M'+f1(x+9)+' '+f1(y-4.5)+'L'+f1(x+15)+' '+f1(y)+'L'+f1(x+9)+' '+f1(y+4)];
+  return '<g id="'+p+'arw" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+s+'" stroke="#fff" stroke-width="6"/><path d="'+hd.join('')+'" stroke="#fff" stroke-width="6"/>'
+    +'<path d="'+s+'" stroke="#F2B705" stroke-width="3.2"/><path d="'+hd.join('')+'" stroke="#F2B705" stroke-width="3.2"/></g>';
+}
+
+function buildGuideV2(G,st,sp){
+  var p=G.p, h=v2Defs(p), up=st.arch==='U', d=up?1:-1, plan=v2Spots(st), body='', pose;
+  function state(s){ return s.idx===sp.idx?'cur':(s.t0<sp.t0?'done':'next'); }
+  if(sp.scene==='front'||sp.scene==='fin'){
+    var gap=sp.scene==='fin'?14:8, U=frTeeth('U',gap), L=frTeeth('L',gap), act=up?U:L, other=up?L:U;
+    var cur={}; sp.teeth.forEach(function(t){ cur[t.sg+'_'+t.i]=1; });
+    var inner=sp.scene==='fin';
+    function teethSvg(tt,dim,hl){ var s='';
+      tt.forEach(function(t){ var on=hl&&cur[frKey(t)];
+        s+='<path d="'+frCrown(t)+'" fill="'+(on?'#E9FFFA':'url(#'+p+'en)')+'" stroke="'+(on?'#18B9A6':'#C7D8D4')+'" stroke-width="'+(on?1.8:1)+'"'+(on?' filter="url(#'+p+'glow)"':'')+(dim?' opacity=".45"':'')+'/>';
+        if(t.i<=2&&!dim){ var sx=t.x0+(t.x1-t.x0)*0.3; s+='<path d="M'+f1(sx)+' '+f1(t.root+t.d*7)+'L'+f1(sx)+' '+f1(t.tip-t.d*7)+'" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>'; }
+      }); return s; }
+    /* zoom toward the spot */
+    var cx=0,cy=0,n=0; act.forEach(function(t){ if(cur[frKey(t)]){ cx+=t.cx; cy+=(t.root+t.tip)/2; n++; } }); cx/=n; cy/=n;
+    var z=sp.teeth[0].sg&&!(sp.teeth.length===2&&sp.teeth[0].sg!==sp.teeth[1].sg)?1.4:1.25, fx=120+(cx-120)*0.85, fy=up?72:96;
+    body+='<g transform="translate(120 84) scale('+z+') translate('+f1(-fx)+' '+f1(-fy)+')">';
+    if(inner) body+='<path d="'+frGum(act)+'" transform="translate(0 '+(d*-6)+')" fill="#C76A7A" opacity=".35"/>';
+    if(inner){ /* inside view: the brush stands behind the front teeth */
+      body+=teethSvg(act,false,true)+'<path d="'+frGum(act)+'" fill="url(#'+p+(up?'gmU':'gmL')+')"/>';
+    } else {
+      body+=teethSvg(act,false,true)+'<path d="'+frGum(act)+'" fill="url(#'+p+(up?'gmU':'gmL')+')"/>';
+      body+='<path d="'+frGum(act).replace(/Z$/,'')+'" fill="none" stroke="#fff" stroke-width=".9" opacity=".35"/>';
+    }
+    /* numbered spots: outside = 1·2·3 along the arch over the three outer steps; inside = this step's spots */
+    if(!inner){ var order=up?['R','F','L']:['L','F','R'], ci=order.indexOf(st.side);
+      order.forEach(function(sd,k){ var sg=sd==='R'?1:sd==='L'?-1:0, tl=sg?[[sg,4],[sg,5]]:[[-1,0],[1,0]], sx=0,sn=0,ry=0;
+        act.forEach(function(t){ tl.forEach(function(q){ if(q[0]===t.sg&&q[1]===t.i){ sx+=t.cx; ry=t.tip; sn++; } }); });
+        body+=v2Badge(sx/sn, ry+d*14, k+1, k===ci?'cur':k<ci?'done':'next'); }); }
+    plan.forEach(function(s){ if(s.scene!==sp.scene||!inner) return;
+      var sx=0,sn=0,ry=0; act.forEach(function(t){ s.teeth.forEach(function(q){ if(q.sg===t.sg&&q.i===t.i){ sx+=t.cx; ry=t.tip; sn++; } }); });
+      if(!sn) return; body+=v2Badge(sx/sn, ry+d*14, s.num, s.ph===sp.ph&&s.num===sp.num?'cur':state(s)); });
+    /* brush target */
+    var bx=cx, by, gx=cx;
+    if(sp.gap){ if(sp.gap.sg===0) gx=120; else { var a=null,b=null; act.forEach(function(t){ if(t.sg===sp.gap.sg&&t.i===sp.gap.i) a=t; if(t.sg===sp.gap.sg&&t.i===sp.gap.i+1) b=t; }); gx=(a.sg>0?(a.x1+b.x0):(a.x0+b.x1))/2; } }
+    var rootY=0; act.forEach(function(t){ if(cur[frKey(t)]) rootY=t.root; });
+    if(inner){ by=rootY+d*14; pose={x:cx,y:by,rot:up?90:-90,fy:1,variant:'F',axis:'v',amp:2.6,upright:true}; }
+    else if(sp.ph==='gum'){ by=rootY+d*5; pose={x:bx,y:by,rot:d>0?(cx<120?158:22):(cx<120?-158:-22),variant:'E',axis:'h',amp:2.4}; var want=-d, cr=Math.cos(pose.rot*DEG); pose.fy=(want<0)===(cr>0)?1:-1; }
+    else { by=rootY+d*15; pose={x:gx,y:by,rot:d>0?(gx<120?100:80):(gx<120?-100:-80),fy:1,variant:'P',axis:'v',amp:2.6}; }
+    if(!inner&&sp.ph==='gap'){ body+='<path d="M'+f1(gx)+' '+f1(rootY+d*3)+'L'+f1(gx)+' '+f1(rootY+d*16)+'" stroke="#18B9A6" stroke-width="3" stroke-linecap="round" filter="url(#'+p+'glow)"/>'; }
+    if(!inner&&sp.ph==='gum'){ var gl=''; act.forEach(function(t){ if(cur[frKey(t)]) gl+='<path d="M'+f1(t.x0+1)+' '+f1(t.root+d*5)+'Q'+f1(t.cx)+' '+f1(t.root-d*3.5)+' '+f1(t.x1-1)+' '+f1(t.root+d*5)+'"/>'; });
+      body+='<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="5" opacity=".85">'+gl+'</g><g stroke="#18B9A6" stroke-width="2.6" filter="url(#'+p+'glow)">'+gl+'</g></g>'; }
+    body+=brushSvg(p);
+    if(inner){ body+='<g opacity=".55">'+teethSvg(act,false,true)+'</g>'; body+=v2Arrow(cx+(cx<120?-17:17),by+d*2,true,p); }
+    body+='</g>';
+    h+=body+v2Labels(inner?(up?'윗니 안쪽':'아랫니 안쪽'):(up?'윗니 바깥':'아랫니 바깥'));
+  } else { /* occlusal */
+    var T=occTeeth(), key={}; sp.teeth.forEach(function(t){ key[t.sg+'_'+t.i]=1; });
+    var pts=[], i; for(i=-40;i<=40;i++){ var q=occPt(OCC_C.amax*i/40); pts.push(f1(q.x)+' '+f1(q.y)); }
+    h+='<rect x="0" y="0" width="240" height="168" fill="'+(up?'#F6C9CF':'#F1B9C0')+'" opacity=".55"/>';
+    h+='<path d="M'+pts.join('L')+'" fill="none" stroke="url(#'+p+(up?'gmU':'gmL')+')" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>';
+    h+='<path d="M'+pts.join('L')+'Z" fill="'+(up?'#F0A5B1':'#DD7486')+'" opacity=".55"/>';   /* palate / tongue */
+    if(!up) h+='<ellipse cx="120" cy="84" rx="44" ry="54" fill="#D9707F" opacity=".7"/>';
+    Object.keys(T).forEach(function(k){ var t=T[k], c=occCrown(t), on=key[k];
+      h+='<g transform="'+occMatrix(t)+'"><path d="'+c.d+'" fill="'+(on?'#E9FFFA':'url(#'+p+'en)')+'" stroke="'+(on?'#18B9A6':'#C3D5D0')+'" stroke-width="'+(on?1.7:0.9)+'"'+(on?' filter="url(#'+p+'glow)"':'')+'/>'+c.det+'</g>'; });
+    /* inner gumline cue (gum) or chewing-surface cue */
+    var mx=0,my=0,nx=0,ny=0,bx2=0,by2=0,n2=0,dep=0;
+    sp.teeth.forEach(function(q){ var t=T[q.sg+'_'+q.i]; mx+=t.x; my+=t.y; nx+=t.nx; ny+=t.ny; bx2+=t.bx; by2+=t.by; dep=Math.max(dep,t.d); n2++; });
+    mx/=n2; my/=n2; var nl=Math.hypot(nx,ny); nx/=nl; ny/=nl; var bl=Math.hypot(bx2,by2); bx2/=bl; by2/=bl;
+    plan.forEach(function(s){ if(s.scene!=='occ') return; if(st.surf==='chew'&&s.teeth[0].sg!==sp.teeth[0].sg) return;
+      var sx=0,sy=0,sn=0,ox=0,oy=0; s.teeth.forEach(function(q){ var t=T[q.sg+'_'+q.i]; sx+=t.x; sy+=t.y; ox+=t.nx; oy+=t.ny; sn++; });
+      sx/=sn; sy/=sn; ox/=sn; oy/=sn; var off=st.surf==='chew'?-21:20; h+=v2Badge(sx+ox*off, sy+oy*off, s.num, state(s)); });
+    var fxv=-bx2, fyv=-by2;   /* toward the front of the mouth = handle direction */
+    if(sp.ph==='gum'){ /* lying along the inner gumline, bristles toward the teeth */
+      var gx2=mx-nx*(dep/2+10), gy2=my-ny*(dep/2+10);
+      h+='<path d="M'+f1(mx-nx*dep/2-bx2*12)+' '+f1(my-ny*dep/2-by2*12)+'L'+f1(mx-nx*dep/2+bx2*12)+' '+f1(my-ny*dep/2+by2*12)+'" stroke="#18B9A6" stroke-width="3" stroke-linecap="round" filter="url(#'+p+'glow)"/>';
+      pose={x:gx2,y:gy2,m:[fxv,fyv,-nx,-ny],variant:'E',axis:'t',amp:2.4,tx:bx2,ty:by2};
+    } else { /* chew: on top of the chewing surfaces */
+      pose={x:mx,y:my,m:[fxv,fyv,nx,ny],variant:'none',axis:'t',amp:4,tx:bx2,ty:by2,see:true};
+    }
+    h+=brushSvg(p);
+    if(st.surf==='chew') h+=v2Arrow(mx+nx*26,my+ny*26,Math.abs(by2)>Math.abs(bx2),p);
+    h+=v2Labels(st.surf==='chew'?(up?'윗니 씹는 면':'아랫니 씹는 면'):(up?'윗니 안쪽':'아랫니 안쪽'));
+  }
+  h+=v2Counter(p);
+  G.svg.innerHTML=h; G.v2=true; G.spot=sp; G.key=guideKey(st);
+  var b=G.svg.querySelector('#'+p+'b'); G.b=b; G.cur=null; G.lines=[]; G.tg=[{}];
+  var E=G.svg.querySelector('#'+p+'bE'), PP=G.svg.querySelector('#'+p+'bP'), F=G.svg.querySelector('#'+p+'bF'), K=G.svg.querySelector('#'+p+'bK');
+  E.style.display=pose.variant==='E'?'':'none'; PP.style.display=pose.variant==='P'?'':'none'; F.style.display=pose.variant==='F'?'':'none';
+  if(K) K.style.display=A.mascot&&!pose.see?'':'none';
+  if(pose.see) b.setAttribute('opacity','.78');
+  G.cntT=G.svg.querySelector('#'+p+'cntT'); G.cntS=G.svg.querySelector('#'+p+'cntS'); G.cntR=G.svg.querySelector('#'+p+'cntR'); G.arw=G.svg.querySelector('#'+p+'arw');
+  G.pose2=pose;
+}
+function frameV2(G,st){
+  var sp=G.spot, P=G.pose2, t=Math.max(0,Math.min(S.t,st.dur)), local=t-sp.t0-V2_SETTLE, sc=GSC;
+  var running=S.phase==='run'&&!S.paused, osc=running&&local>0?Math.sin(local*2*Math.PI*TEMPO):0;
+  var n=local>0?Math.min(sp.target,Math.floor(local*TEMPO)+1):0;
+  var dx=0, dy=0;
+  if(P.axis==='h') dx=P.amp*osc; else if(P.axis==='v') dy=P.amp*osc; else { dx=P.tx*P.amp*osc; dy=P.ty*P.amp*osc; }
+  if(P.m){ var m=P.m, s2=sc; G.b.setAttribute('transform','matrix('+[m[0]*s2,m[1]*s2,m[2]*s2,m[3]*s2,P.x+dx,P.y+dy].map(function(v){return v.toFixed(3);}).join(' ')+')'); }
+  else G.b.setAttribute('transform','translate('+f1(P.x+dx)+' '+f1(P.y+dy)+') rotate('+P.rot+') scale('+(P.upright?sc*0.8:sc).toFixed(3)+' '+((P.upright?sc*0.8:sc)*P.fy).toFixed(3)+')');
+  var lbl=String(n), sub='/'+sp.target+'번';
+  if(G.cntT && G.cntT.textContent!==lbl){ G.cntT.textContent=lbl; G.cntS.textContent=sub; G.cntR.setAttribute('stroke-dashoffset',(100.5*(1-n/sp.target)).toFixed(1)); }
+  if(G.arw) G.arw.setAttribute('opacity',(0.55+0.45*Math.abs(osc)).toFixed(2));
+}
+
 function guideFrame(G,now){
   if(!S) return;
   var st=STEPS[S.step]; if(G.key!==guideKey(st)) buildGuide(G,st);
+  if(G.v2){ frameV2(G,st); return; }
   var P=G.pose, tg=G.tg; if(!P||!tg.length) return;
   var t=now/1000, n=tg.length, HOP=1.5/A.tempo, k=Math.floor(t/HOP), seq=n>1?(k%(2*n-2)):0, idx=seq<n?seq:2*n-2-seq;
   var prevSeq=n>1?((k-1+2*n-2)%(2*n-2)):0, pidx=prevSeq<n?prevSeq:2*n-2-prevSeq, fr=Math.min(1,(t-k*HOP)/0.28); fr=fr*fr*(3-2*fr);
