@@ -812,11 +812,17 @@ function buildMouthHTML(P){
 }
 
 /* 닦는 법·단계·시간은 /follow/(거울 따라 닦기, 류래춘 이사 확정 12-14)와 같다.
-   바깥쪽: 오른쪽·앞·왼쪽 13초씩 / 안쪽·씹는 면 30초 / 혀 클리너 10초. 어린이는 보호자 마무리 30초를 더한다.
-   바깥은 구역마다 ① 잇몸 밀착 짧게 6초 → ② 치아 사이 세로 4초 → ③ 회전법 쓸어내리기 3초 (류래춘 이사 12-16 12:23, /follow/와 같은 값).
-   안쪽은 10초마다 잇몸 밀착 6초 → 치아 사이 세로 4초. 씹는 면은 앞뒤로.
+   바깥쪽: 이 두 개씩 한 자리 12초 / 안쪽·씹는 면 30초 / 혀 클리너 10초. 어린이는 보호자 마무리 30초를 더한다.
+   바깥은 구역마다 ① 잇몸 밀착 짧게 5초 → ② 치아 사이 세로 4초 → ③ 회전법 쓸어내리기 3초 (류래춘 이사 12-16 12:23, /follow/와 같은 값).
+   안쪽은 한쪽 어금니 10초 → 앞니(세워서) 10초 → 반대쪽 어금니 10초. 씹는 면은 앞뒤로.
    side R/L = 사용자의 오른쪽/왼쪽 (그림은 거울처럼 보이므로 화면 오른쪽 = 사용자 오른쪽). */
-var GUM_SEC=6, GAP_SEC=4, ROLL_SEC=3, OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC, PHASE_BLOCK=10;
+/* 순서 (류래춘 이사 12-16 14:29): 맨 안쪽 어금니부터 이 두 개씩 앞니까지, 이어서 반대쪽 어금니까지. ang = 윗니 그림 각도(아랫니는 360-ang). /follow/와 같은 자리. */
+var GUM_SEC=5, GAP_SEC=4, ROLL_SEC=3, OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC;
+var OUT_STOPS={adult:{R:[['큰어금니',302],['작은어금니',291]],F:[['오른쪽 송곳니',280],['앞니',270],['왼쪽 송곳니',260]],L:[['작은어금니',249],['큰어금니',238]]},
+  kid:{R:[['어금니',298]],F:[['오른쪽 송곳니',283],['앞니',270],['왼쪽 송곳니',257]],L:[['어금니',242]]}};
+function outStops(st,kid){ var a=OUT_STOPS[kid?'kid':'adult'][st.side]; if(st.arch==='U') return a;
+  return a.slice().reverse().map(function(x){ return [x[0],360-x[1]]; }); }
+function stopAt(st,t){ return st.stops?st.stops[Math.max(0,Math.min(st.stops.length-1,Math.floor(t/OUT_DUR)))]:null; }
 var BASE_STEPS=[
   {arch:'U',surf:'out', side:'R',dur:OUT_DUR,name:'윗니 바깥 · 오른쪽',chip:'위 오른쪽',  hi:'hiUO',ang:295},
   {arch:'U',surf:'out', side:'F',dur:OUT_DUR,name:'윗니 바깥 · 앞',   chip:'위 앞니',    hi:'hiUO',ang:270},
@@ -831,12 +837,13 @@ var BASE_STEPS=[
   {arch:'T',surf:'tongue',side:null,dur:10,name:'마무리 · 혀 클리너',chip:'혀 클리너',hi:null,ang:270}
 ];
 var GUARD_STEP={arch:'U',surf:'guard',side:null,dur:30,name:'보호자 마무리',chip:'보호자 마무리',hi:null,ang:270};
-function stepsFor(kid){ return BASE_STEPS.concat(kid?[GUARD_STEP]:[]); }
+function stepsFor(kid){ return BASE_STEPS.concat(kid?[GUARD_STEP]:[]).map(function(b){ if(b.surf!=='out') return b;
+  var c={},k; for(k in b) c[k]=b[k]; c.stops=outStops(b,kid); c.dur=OUT_DUR*c.stops.length; return c; }); }
 function stepsTotal(st){ return st.reduce(function(a,s){return a+s.dur;},0); }
 function durLabel(sec){ var m=Math.floor(sec/60), r=sec%60; return m+'분'+(r?' '+r+'초':''); }
 function phaseAt(st,t){ if(st.surf==='chew'||st.surf==='tongue'||st.surf==='guard') return st.surf;
-  if(st.surf==='out') return t<GUM_SEC?'gum':t<GUM_SEC+GAP_SEC?'gap':'roll';
-  return (t%PHASE_BLOCK)<GUM_SEC?'gum':'gap'; }
+  if(st.surf==='out'){ t=t%OUT_DUR; return t<GUM_SEC?'gum':t<GUM_SEC+GAP_SEC?'gap':'roll'; }
+  return t<10||t>=20?'gum':'gap'; }
 var PH={
   gum:{tag:'① 잇몸 밀착 · 가로로 ↔',
     adult:{out:'칫솔모를 잇몸과 치아 사이에 밀착되게 붙이고 가로로 짧게 살살 10번.', inn:'어금니 안쪽 잇몸과 치아 사이에 밀착하고 가로로 짧게 움직여요.'},
@@ -858,8 +865,8 @@ function phaseText(st,ph,kid){
   return st.surf==='in'?v.inn:v.out;
 }
 /* brush pose on the drawing: outer steps follow the arch; inner/chew keep the original poses */
-function stepPose(st){
-  if(st.surf==='out'){
+function stepPose(st,t){
+  if(st.surf==='out'){ if(st.stops) st={surf:'out',arch:st.arch,ang:t==null?st.stops[Math.floor(st.stops.length/2)][1]:stopAt(st,t)[1]};
     var up=st.arch==='U', ar=up?UA:LA, base=up?-28:208, front=up?270:90, a=st.ang*Math.PI/180;
     return {x:ar.cx+196*Math.cos(a), y:ar.cy+196*Math.sin(a), r:base+(st.ang-front)};
   }
@@ -1000,8 +1007,9 @@ function makeBrushGuide(root,P,opts){
   function applyZoom(){ zoomG.setAttribute('transform','translate('+zoom.x.toFixed(2)+' '+zoom.y.toFixed(2)+') scale('+zoom.s.toFixed(4)+')'); }
   function curIndex(){ if(elapsed>=TOTAL) return LAST; for(var i=LAST;i>=0;i--){ if(elapsed>=START[i]) return i; } return 0; }
   function setInstruct(i){
-    var st=STEPS[i], ph=phaseAt(st,Math.max(0,elapsed-START[i]));
-    if(completed||(i===activeIdx&&ph===activePh)) return; activePh=ph;
+    var st=STEPS[i], lt=Math.max(0,elapsed-START[i]), ph=phaseAt(st,lt), sq=stopAt(st,lt), key=ph+(sq?sq[0]:'');
+    if(completed||(i===activeIdx&&key===activePh)) return; activePh=key;
+    if(sq){ var sp=stepPose(st,lt); tgt={x:sp.x,y:sp.y,r:sp.r}; while(tgt.r-cur.r>180) tgt.r-=360; while(tgt.r-cur.r<-180) tgt.r+=360; $('stepName').textContent=st.name+' · '+sq[0]; }
     $('instructText').innerHTML='<span class="ph">'+PH[ph].tag+'</span>'+phaseText(st,ph,KID);
   }
   function setRegion(i){
@@ -1011,11 +1019,10 @@ function makeBrushGuide(root,P,opts){
     root.querySelectorAll('.hi').forEach(function(h){h.classList.remove('active');});
     if(st.hi) document.getElementById(P+st.hi).classList.add('active');
     $('stepNo').textContent=(i+1)+' / '+N+' 단계'; $('stepName').textContent=st.name;
-    activePh=''; setInstruct(i);
-    var ps=stepPose(st); tgt={x:ps.x,y:ps.y,r:ps.r};
+    var ps=stepPose(st,Math.max(0,elapsed-START[i])); tgt={x:ps.x,y:ps.y,r:ps.r};
     while(tgt.r-cur.r>180) tgt.r-=360; while(tgt.r-cur.r<-180) tgt.r+=360;
     brushPos.style.opacity=(st.surf==='tongue')?'0':'1'; tongueG.style.opacity=(st.surf==='tongue')?'1':'0';
-    zoomT=stepFocus(i);
+    zoomT=stepFocus(i); activePh=''; setInstruct(i);
   }
   function applyBrush(dx,dy,dr){ dx=dx||0;dy=dy||0;dr=dr||0;
     brushPos.setAttribute('transform','translate('+(cur.x+dx).toFixed(2)+' '+(cur.y+dy).toFixed(2)+') rotate('+(cur.r+dr).toFixed(2)+')'); }
@@ -1038,7 +1045,7 @@ function makeBrushGuide(root,P,opts){
   function strokeOffset(ts){
     var st=STEPS[activeIdx]||STEPS[0], ph=phaseAt(st,Math.max(0,elapsed-START[activeIdx<0?0:activeIdx]));
     if(st.surf==='tongue') return [0,0];
-    var a=st.ang*Math.PI/180, w=Math.sin(ts/1000*2*Math.PI*2), amp, vx, vy;
+    var so=stopAt(st,Math.max(0,elapsed-START[activeIdx<0?0:activeIdx])), a=(so?so[1]:st.ang)*Math.PI/180, w=Math.sin(ts/1000*2*Math.PI*2), amp, vx, vy;
     if(ph==='roll'){ var e=(ts/1000*1.15)%1; e=e<0.75?e/0.75:1-(e-0.75)/0.25; return [Math.cos(a)*(5-10*e), Math.sin(a)*(5-10*e)]; }   /* 잇몸 → 치아 끝 한 방향 */
     if(ph==='gap'){ amp=4.5; vx=Math.cos(a); vy=Math.sin(a); }
     else { amp=(ph==='chew')?7:6; vx=-Math.sin(a); vy=Math.cos(a); }
@@ -1656,12 +1663,12 @@ function enterGuide(){
         +'<span class="fmeta">'+steps.length+'단계 · '+durLabel(tot)+' · 영상은 기기 안에서만 처리, 저장·전송 없음</span></div>'
         +'<a class="btn primary" id="gFollow" href="'+followHref()+'">카메라로 따라 닦기</a></div>'
       +'<div class="methodnote"><b>닦는 법</b>'+(kid
-        ?'잇몸에 꼭 붙여 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 마지막엔 잇몸에서 이 끝으로 쓱 쓸어요! 씹는 면은 앞뒤로. 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
-        :'바깥은 구역마다 ① 칫솔모를 잇몸과 치아 사이에 밀착해 가로로 짧게 10번 → ② 치아 사이를 세로로 짧게 8번 → ③ 잇몸에서 치아 끝 쪽으로 손목을 돌려 쓸어내리기 3~4번. 안쪽은 잇몸 밀착 → 앞니 안쪽은 칫솔을 세워서. 씹는 면은 앞뒤로. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
+        ?'맨 안쪽 어금니부터 앞니까지 차례차례! 잇몸에 꼭 붙여 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 마지막엔 잇몸에서 이 끝으로 쓱 쓸어요! 씹는 면은 앞뒤로. 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
+        :'맨 안쪽 어금니에서 시작해 이 두 개씩 앞니 쪽으로, 이어서 반대쪽 어금니까지 차례로 닦습니다. 자리마다 ① 칫솔모를 잇몸과 치아 사이에 밀착해 가로로 짧게 10번 → ② 치아 사이를 세로로 짧게 8번 → ③ 잇몸에서 치아 끝 쪽으로 손목을 돌려 쓸어내리기 3~4번. 안쪽은 잇몸 밀착 → 앞니 안쪽은 칫솔을 세워서. 씹는 면은 앞뒤로. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
       +'<button class="detailtog" id="gDetailBtn" aria-expanded="false"><span>양치 순서 자세히 보기</span><i>▾</i></button>'
       +'<div id="gDetail" style="display:none">'
         +'<div id="gGuide"></div>'
-        +'<div class="foot-note">바깥쪽은 오른쪽·앞·왼쪽 10초씩, 안쪽·씹는 면은 30초씩, 혀 클리너 10초'+(kid?', 보호자 마무리 30초':'')+' · 모두 '+steps.length+'단계. 칩이나 그림을 눌러 단계를 바꿀 수 있어요.</div>'
+        +'<div class="foot-note">바깥쪽은 맨 안쪽 어금니부터 이 두 개씩 12초, 안쪽·씹는 면은 30초씩, 혀 클리너 10초'+(kid?', 보호자 마무리 30초':'')+' · 모두 '+steps.length+'단계. 칩이나 그림을 눌러 단계를 바꿀 수 있어요.</div>'
       +'</div>'
       +'<div class="foot-note">Draft · 시연용</div>';
     el.__built=true; el.__kid=kid;
