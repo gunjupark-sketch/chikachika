@@ -1151,6 +1151,7 @@ function buildGuardScene(G){ /* side view: child lying back with the head on the
   G.tg=[{x:144,y:94,line:'guard'}]; G.pose={rot:-32,fy:-1,off:0,ph:'guard',sc:0.55};
 }
 function buildGuide(G,st){
+  r3Show(G,false); if(G===GUIDES[1]) G.svg.style.background='';
   G.v2=false;
   if(v2Uses(st)){ buildGuideV2(G,st,v2SpotAt(st,S.t)); return; }
   if(st.surf==='guard'){ buildGuardScene(G); return; }
@@ -1367,7 +1368,148 @@ function v2Arrow(x,y,vertical,p){ /* small yellow curved double arrow like a han
     +'<path d="'+s+'" stroke="#F2B705" stroke-width="3.2"/><path d="'+hd.join('')+'" stroke="#F2B705" stroke-width="3.2"/></g>';
 }
 
+/* ---------- ③ 회전법 마무리 3D (류래춘 이사 12-16 14:31 "입체적으로") ----------
+   WebGL 하나로 그려 각 그림판의 2D 캔버스에 옮긴다. 외부 라이브러리 없음. WebGL이 없으면 전 SVG 그림.
+   좌표: x 화면 오른쪽(=내 오른쪽), y 위, z 보는 사람 쪽(볼·입술 쪽). s=+1 윗니(잇몸 위), -1 아랫니. */
+var R3=(function(){
+  var gl=null, cvs=null, prog, loc={}, ok=null, scene=null, brush=null, sceneKey='';
+  var SW={U:{I:[1.0,0.82],C:0.92,P:0.82,M:[1.18,1.1]},L:{I:[0.66,0.72],C:0.84,P:0.84,M:[1.2,1.14]}}, H={I:1.28,C:1.36,P:1.08,M:0.95}, DZ={I:0.4,C:0.5,P:0.62,M:0.78};
+  var VS='attribute vec3 p,n,c;uniform mat4 M,V;varying vec3 vn,vc,vw;void main(){vec4 w=M*vec4(p,1.);vw=w.xyz;vn=mat3(M[0].xyz,M[1].xyz,M[2].xyz)*n;vc=c;gl_Position=V*w;}';
+  var FS='precision highp float;varying vec3 vn,vc,vw;uniform vec3 eye,ba,bb;uniform float al,sh,gloss,s;'
+    +'void main(){vec3 N=normalize(vn),E=normalize(eye-vw);if(dot(N,E)<0.)N=-N;vec3 L=normalize(vec3(-.4,.38,1.));'
+    +'float d=max(dot(N,L),0.),h=.5+.5*N.y,f=pow(1.-max(dot(N,E),0.),3.);vec3 R=normalize(L+E);float sp=pow(max(dot(N,R),0.),46.)*gloss;'
+    +'float k=1.;if(sh>.5){vec3 q=vw-ba,g=bb-ba;float t=clamp(dot(q,g)/dot(g,g),0.,1.);vec3 o=q-g*t;o.x*=.8;k=1.-.36*(1.-smoothstep(.25,.95,length(o)));}'
+    +'vec3 col=vc*(.60+.10*h+.42*d*k)*mix(1.,k,.45)+vec3(sp*k)+vec3(.10)*f;gl_FragColor=vec4(col*al,al);}';
+  function init(){
+    if(ok!==null) return ok; ok=false;
+    if(Q.get('no3d')) return false;
+    try{
+      cvs=document.createElement('canvas'); gl=cvs.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true}); if(!gl) return false;
+      cvs.addEventListener('webglcontextlost',function(){ ok=false; });
+      prog=gl.createProgram(); [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(function(a){ var x=gl.createShader(a[0]); gl.shaderSource(x,a[1]); gl.compileShader(x);
+        if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(prog,x); });
+      ['p','n','c'].forEach(function(a,i){ gl.bindAttribLocation(prog,i,a); }); gl.linkProgram(prog); if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw new Error('link');
+      ['M','V','eye','ba','bb','al','sh','gloss'].forEach(function(u){ loc[u]=gl.getUniformLocation(prog,u); });
+      ok=true;
+    }catch(e){ ok=false; if(window.console) console.warn('3d off',e&&e.message); }
+    return ok;
+  }
+  /* --- mesh helper: grid of points -> smooth normals --- */
+  function Mesh(){ this.v=[]; }
+  Mesh.prototype.grid=function(nu,nv,fn,col,wrap){ var P=[],i,j,self=this;
+    for(i=0;i<=nu;i++){ P.push([]); for(j=0;j<=nv;j++) P[i].push(fn(i/nu,j/nv)); }
+    function N(i,j){ var a=P[wrap?(i+1)%nu:Math.min(nu,i+1)][j], b=P[wrap?(i-1+nu)%nu:Math.max(0,i-1)][j], c=P[i][Math.min(nv,j+1)], d=P[i][Math.max(0,j-1)];
+      var n=cross(sub3(a,b),sub3(c,d)), l=Math.hypot(n[0],n[1],n[2]); return l<1e-7?null:[n[0]/l,n[1]/l,n[2]/l]; }
+    function put(i,j){ var p=P[i][j], n=N(i,j)||N(i,Math.max(0,j-1))||N(i,Math.min(nv,j+1))||[0,0,1], c=typeof col==='function'?col(i/nu,j/nv,p):col; self.v.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2]); }
+    for(i=0;i<nu;i++) for(j=0;j<nv;j++){ put(i,j);put(i+1,j);put(i+1,j+1);put(i,j);put(i+1,j+1);put(i,j+1); } };
+  Mesh.prototype.done=function(){ var b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.v),gl.STATIC_DRAW); return {b:b,n:this.v.length/9}; };
+  function sub3(a,b){ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; } function cross(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
+  function norm(a){ var l=Math.hypot(a[0],a[1],a[2]); return [a[0]/l,a[1]/l,a[2]/l]; } function dot3(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+  function sp(v,e){ return (v<0?-1:1)*Math.pow(Math.abs(v),e); }
+  /* tube along points with round section */
+  function tube(m,pts,rad,col){ var n=pts.length-1; m.grid(14,n,function(u,v){ var i=Math.round(v*n), a=pts[Math.max(0,i-1)], b=pts[Math.min(n,i+1)], t=norm(sub3(b,a)), x=norm(cross(t,Math.abs(t[0])<0.9?[1,0,0]:[0,1,0])), y=cross(t,x), r=rad(v), A=u*2*Math.PI, c=Math.cos(A)*r, s=Math.sin(A)*r, p=pts[i];
+      return [p[0]+x[0]*c+y[0]*s,p[1]+x[1]*c+y[1]*s,p[2]+x[2]*c+y[2]*s]; },col,true); }
+  /* --- teeth + gum around one stop --- */
+  function toothShape(k,w,h,d,u,v){ /* v 0 = root side, 1 = tip */
+    var a=u*2*Math.PI, ca=Math.cos(a), sa=Math.sin(a), close=v>0.8?Math.sqrt(Math.max(0,1-Math.pow((v-0.8)/0.2,2))):1, hy=Math.min(1,v/0.92), wx, dz, e=0.75;
+    if(k==='I'){ wx=w/2*(0.80+0.2*Math.min(1,hy*1.5)); dz=d*(1-0.68*hy); e=0.8; close=v>0.9?Math.sqrt(Math.max(0,1-Math.pow((v-0.9)/0.1,2))):1; close=0.12+0.88*close; if(v>=1) close=0; }
+    else if(k==='C'){ wx=w/2*(0.82+0.2*Math.sin(Math.min(1,hy*1.3)*Math.PI*0.6))*(hy>0.55?1-0.62*Math.pow((hy-0.55)/0.45,1.5):1); dz=d*(1-0.6*hy*hy); e=0.95; }
+    else { wx=w/2*(0.84+0.16*Math.sin(hy*Math.PI*0.75)); dz=d*(0.92+0.1*Math.sin(hy*Math.PI)-0.14*hy); e=k==='M'?0.55:0.75; }
+    var x=wx*sp(ca,e)*close, z=dz*sp(sa,e)*close, y=-h*(k==='I'?v:Math.min(1,v/0.97));
+    if(k==='M'&&v>0.6) y+=h*0.13*(v-0.6)/0.4*(1-Math.abs(Math.sin(x/w*2*Math.PI)))*(1-0.5*(1-close));
+    if(k==='P'&&v>0.6) y+=h*0.12*(v-0.6)/0.4*Math.pow(Math.abs(x)/(w/2),1.4);
+    return [x,y,z]; }
+  function build(st,sp0){
+    var s=st.arch==='U'?1:-1, T=TT(), row=[], i; for(i=T.k.length-1;i>=0;i--) row.push([1,i]); for(i=0;i<T.k.length;i++) row.push([-1,i]);
+    row.reverse();                                              /* 화면 왼쪽(내 왼쪽) → 오른쪽 */
+    var kidK=MODE==='kid', tab=SW[st.arch];
+    function info(q){ var k=T.k[q[1]], w=k==='I'?tab.I[q[1]]:k==='M'?tab.M[q[1]===T.mol[0]?0:1]:tab[k]; return {k:k,w:w*(kidK?0.95:1),h:H[k]*(kidK?0.86:1)*(st.arch==='L'&&k==='I'?0.88:1),d:DZ[k]*(st.arch==='L'&&k==='I'?0.85:1),q:q}; }
+    var L=row.map(info), x=0; L.forEach(function(t){ t.x=x+t.w/2; x+=t.w+0.035; });
+    var cur=L.filter(function(t){ return sp0.teeth.some(function(e){ return e.sg===t.q[0]&&e.i===t.q[1]; }); }), cx=(cur[0].x-cur[0].w/2+cur[1].x+cur[1].w/2)/2;
+    L.forEach(function(t){ t.x-=cx; t.z=-0.055*t.x*t.x; t.ry=Math.atan(-0.11*t.x); t.on=cur.indexOf(t)>=0; });
+    var V=L.filter(function(t){ return Math.abs(t.x)<4.6; }), m=new Mesh(), g=new Mesh();
+    V.forEach(function(t){ var c=Math.cos(t.ry), sn=Math.sin(t.ry), off=t.d*0;
+      m.grid(36,26,function(u,v){ var p=toothShape(t.k,t.w,t.h,t.d,u,v); p[1]+=0.12; var X=p[0]*c-p[2]*sn, Z=p[0]*sn+p[2]*c; return [t.x+X,s*p[1],t.z+Z+off]; },
+        function(u,v){ var b=0.06*(1-v); return t.on?[0.86-b,1.0,0.965-b*0.4]:[1.0-b*0.3,0.985-b*0.8,0.955-b*1.5]; },true); });
+    function at(x){ var a=V[0],b=V[0]; for(var i=0;i<V.length;i++){ if(V[i].x<=x) a=V[i]; } b=V[Math.min(V.length-1,V.indexOf(a)+1)]; var f=b===a?0:Math.max(0,Math.min(1,(x-a.x)/(b.x-a.x)));
+      var mid=Math.pow(Math.sin(f*Math.PI),2.2); return {d:a.d+(b.d-a.d)*f, z:-0.055*x*x, p:mid}; }
+    var x0=V[0].x-0.2, x1=V[V.length-1].x+0.2;
+    g.grid(150,20,function(u,v){ var X=x0+(x1-x0)*u, q=at(X), my=-0.36*q.p+0.02, y, z;   /* 치아 사이로 내려오는 잇몸 유두 */
+      if(v<0.12){ var e=v/0.12; y=my+0.02*e; z=q.d*(0.9-0.25*q.p)+0.10*Math.sin(e*Math.PI/2); }
+      else { var f=(v-0.12)/0.88; y=my+0.02+(2.3-my)*f; z=q.d*(0.9-0.25*q.p*(1-Math.min(1,f*3)))+0.10+0.20*Math.sin(Math.min(1,f*2.2)*Math.PI/2)*(1-0.5*q.p*(1-f))-0.35*f*f; }
+      return [X,s*y,q.z+z]; },
+      function(u,v){ var k=Math.min(1,v*3); return [0.98-0.03*k,0.66-0.10*k,0.70-0.08*k]; });
+    /* 쓸어내리는 길: 굵은 노란 화살표 (잇몸 → 치아 끝), 칫솔 머리 바깥쪽에 */
+    var a=new Mesh(), hs=cur[0].x+cur[1].x+cx*0, hs0=sp0.stop.u<0?-1:1, ax=-hs0*(Math.max(cur[0].w,cur[1].w)+0.45), pts=[], n=18, D=cur[0].d, hh=cur[0].h;
+    for(i=0;i<=n;i++){ var e=i/n; pts.push([ax,s*(0.42-(hh+0.25)*e),D-0.055*ax*ax+0.42+0.30*Math.sin(e*Math.PI)]); }
+    tube(a,pts,function(){ return 0.075; },[0.97,0.72,0.05]);
+    var tp=pts[n], dr=norm(sub3(pts[n],pts[n-2])), cone=[]; for(i=0;i<=6;i++) cone.push([tp[0]+dr[0]*0.36*i/6,tp[1]+dr[1]*0.36*i/6,tp[2]+dr[2]*0.36*i/6]); tube(a,cone,function(v){ return 0.2*(1-v)+0.001; },[0.97,0.72,0.05]);
+    if(scene) [scene.m,scene.g,scene.a].forEach(function(b){ gl.deleteBuffer(b.b); });
+    scene={m:m.done(),g:g.done(),a:a.done(),s:s,hs:hs0,d:(cur[0].d+cur[1].d)/2,h:(cur[0].h+cur[1].h)/2,k:cur[0].k};
+  }
+  /* --- brush: long axis X (손잡이 +X), bristles -Y --- */
+  function buildBrush(){
+    var b=new Mesh(), t=new Mesh(), HB=0.30;
+    function slab(m,x0,x1,hw,hy,y0,col){ m.grid(28,16,function(u,v){ var a=u*2*Math.PI, ph=(v-0.5)*Math.PI, r=sp(Math.cos(ph),0.45); return [(x0+x1)/2+(x1-x0)/2*sp(Math.cos(a),0.6)*r, y0+hy*sp(Math.sin(ph),0.8), hw*sp(Math.sin(a),0.6)*r]; },col,true); }
+    slab(b,-0.95,0.95,HB,0.13,0.13,[0.16,0.78,0.71]);
+    var pts=[],i; for(i=0;i<=30;i++){ var e=i/30; pts.push([0.8+6*e,0.13+0.10*Math.sin(Math.min(1,e*3)*Math.PI/2),0]); }
+    tube(b,pts,function(v){ return v<0.12?0.14-0.02*v/0.12:v<0.3?0.12+0.10*(v-0.12)/0.18:0.22; },function(u,v){ return v>0.3&&v<0.44?[0.96,0.73,0.06]:[0.09,0.68,0.61]; });
+    for(var r=0;r<3;r++) for(i=0;i<8;i++){ (function(x,z,c){ t.grid(8,4,function(u,v){ var a=u*2*Math.PI, k=0.092*(1+0.12*v)*(v>=1?0.001:1), y=-Math.min(v,0.75)/0.75*0.50; return [x+k*Math.cos(a),y,z+k*Math.sin(a)]; },c,true); })(-0.80+i*0.228,(r-1)*0.185,(i+r)%2?[0.98,1,1]:[0.74,0.95,0.92]); }
+    brush={b:b.done(),t:t.done()};
+  }
+  function persp(f,as,n,fr){ var t=1/Math.tan(f/2); return [t/as,0,0,0,0,t,0,0,0,0,(fr+n)/(n-fr),-1,0,0,2*fr*n/(n-fr),0]; }
+  function look(e,c){ var z=norm(sub3(e,c)), x=norm(cross([0,1,0],z)), y=cross(z,x); return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot3(x,e),-dot3(y,e),-dot3(z,e),1]; }
+  function mul(a,b){ var o=[],i,j,k; for(i=0;i<4;i++) for(j=0;j<4;j++){ var v=0; for(k=0;k<4;k++) v+=a[k*4+j]*b[i*4+k]; o[i*4+j]=v; } return o; }
+  var ID=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  function draw(buf,M,al,sh,gloss){ gl.bindBuffer(gl.ARRAY_BUFFER,buf.b); for(var i=0;i<3;i++){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12); }
+    gl.uniformMatrix4fv(loc.M,false,new Float32Array(M)); gl.uniform1f(loc.al,al); gl.uniform1f(loc.sh,sh); gl.uniform1f(loc.gloss,gloss); gl.drawArrays(gl.TRIANGLES,0,buf.n); }
+  /* ph 0..1: 0~0.72 쓸기(잇몸→치아 끝, 축으로 회전), 나머지 떼고 돌아오기 */
+  function render(st,sp0,key,ph,W,HH){
+    if(!init()) return null;
+    if(cvs.width!==W||cvs.height!==HH){ cvs.width=W; cvs.height=HH; }
+    if(!brush) buildBrush(); if(sceneKey!==key){ build(st,sp0); sceneKey=key; }
+    var s=scene.s, hs=scene.hs, sweep=ph<0.72, e=sweep?ph/0.72:1-(ph-0.72)/0.28, ee=e*e*(3-2*e), lift=sweep?0:Math.sin((ph-0.72)/0.28*Math.PI)*0.75;
+    var phi=(58-100*ee)*Math.PI/180, D=[0,s*Math.sin(phi),-Math.cos(phi)], tilt=0.16;
+    var zf=scene.d*(scene.k==='I'?1-0.62*ee:scene.k==='C'?1-0.5*ee*ee:0.98), C=[0,s*(0.16-scene.h*0.86*ee),zf+0.04], LB=0.44;
+    var X=norm([hs*Math.cos(tilt),0,Math.sin(tilt)]), Y=[-D[0],-D[1],-D[2]], k=dot3(X,Y); Y=norm([Y[0]-X[0]*k,Y[1]-X[1]*k,Y[2]-X[2]*k]); var Z=cross(X,Y);
+    var P=[C[0]+Y[0]*LB+X[0]*0.05,C[1]+Y[1]*LB,C[2]+Y[2]*LB+lift];
+    var M=[X[0],X[1],X[2],0,Y[0],Y[1],Y[2],0,Z[0],Z[1],Z[2],0,P[0],P[1],P[2],1];
+    var eye=[-hs*3.3,-s*0.35+0.5,6.1], cen=[hs*0.12,-s*0.33,0.25], VP=mul(persp(0.56,W/HH,0.5,40),look(eye,cen));
+    gl.viewport(0,0,W,HH); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.useProgram(prog);
+    gl.uniformMatrix4fv(loc.V,false,new Float32Array(VP)); gl.uniform3fv(loc.eye,eye); gl.uniform3fv(loc.ba,[P[0]-X[0]*0.8,P[1]+D[1]*0.3,P[2]+D[2]*0.3]); gl.uniform3fv(loc.bb,[P[0]+X[0]*0.8,P[1]+D[1]*0.3,P[2]+X[2]*0.8+D[2]*0.3]);
+    gl.disable(gl.BLEND); draw(scene.g,ID,1,1,0.28); draw(scene.m,ID,1,1,0.6); draw(scene.a,ID,1,0,0.3);
+    /* 칫솔은 반투명: 깊이를 먼저 그리고 맨 앞면만 한 번 섞는다 (닦는 이가 비쳐 보이게) */
+    gl.colorMask(false,false,false,false); draw(brush.t,M,1,0,0); draw(brush.b,M,1,0,0); gl.colorMask(true,true,true,true);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); draw(brush.t,M,0.78,0,0.2); draw(brush.b,M,0.74,0,0.55);
+    return cvs;
+  }
+  return {on:init,render:render};
+})();
+function r3Canvas(G){ if(G.cv) return G.cv; var c=document.createElement('canvas'); c.style.cssText='position:absolute;pointer-events:none;display:none'; c.setAttribute('aria-hidden','true');
+  G.svg.parentNode.insertBefore(c,G.svg); c.style.borderRadius=getComputedStyle(G.svg).borderRadius; G.svg.style.position=G.svg.style.position||(getComputedStyle(G.svg).position==='static'?'relative':''); if(getComputedStyle(G.svg.parentNode).position==='static') G.svg.parentNode.style.position='relative'; G.cv=c; return c; }
+function r3Show(G,on){ if(G.r3on===on) return; G.r3on=on; if(G.cv) G.cv.style.display=on?'block':'none'; }
+function r3Build(G,st,sp){ /* 글자·자리 표시만 SVG, 그림은 3D 캔버스 */
+  var p=G.p, up=st.arch==='U', L=stopsOf(st.arch), n=L.length, h=v2Defs(p), x0=120+(up?1:-1)*(n-1)/2*15;
+  h+='<rect x="'+f1(120-n*7.5-5)+'" y="136" width="'+(n*15+10)+'" height="17" rx="8.5" fill="#fff" opacity=".82"/>';
+  L.forEach(function(q,i){ h+='<g transform="translate('+f1(x0-(up?1:-1)*i*15)+' 144.5) scale(.66)">'+v2Badge(0,0,q.num,q.num===sp.num?'cur':q.num<sp.num?'done':'next')+'</g>'; });
+  h+='<g font-size="9" font-weight="800" fill="#7A5646" stroke="#FFF4EC" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" font-family="system-ui,sans-serif"><text x="7" y="163">← 내 왼쪽</text><text x="233" y="163" text-anchor="end">내 오른쪽 →</text></g>'+v2Counter(p);
+  G.svg.innerHTML=h; G.v2=true; G.r3=true; G.spot=sp; G.key=guideKey(st); G.b=null; G.arw=null; G.cur=null; G.lines=[]; G.tg=[{}]; G.pose2={axis:'roll'};
+  G.cntT=G.svg.querySelector('#'+p+'cntT'); G.cntS=G.svg.querySelector('#'+p+'cntS'); G.cntR=G.svg.querySelector('#'+p+'cntR');
+  r3Canvas(G); r3Show(G,true);
+}
+function r3Frame(G,st,local,running){
+  var c=r3Canvas(G), r=G.svg.getBoundingClientRect(), q=G.svg.parentNode.getBoundingClientRect(); if(!r.width) return;
+  var dpr=Math.min(2.5,window.devicePixelRatio||1), W=Math.round(r.width*dpr), HH=Math.round(r.height*dpr);
+  if(c.width!==W||c.height!==HH){ c.width=W; c.height=HH; }
+  var pn=G.svg.parentNode; c.style.left=(r.left-q.left-pn.clientLeft)+'px'; c.style.top=(r.top-q.top-pn.clientTop)+'px'; c.style.width=r.width+'px'; c.style.height=r.height+'px';
+  var im=R3.render(st,G.spot,MODE+st.arch+G.spot.num,local>0?(local*ROLL_RATE)%1:0,W,HH), x=c.getContext('2d');
+  if(!im){ G.r3fail=true; G.key=''; return; }
+  x.clearRect(0,0,W,HH); var g=x.createLinearGradient(0,0,0,HH), up=st.arch==='U'; g.addColorStop(up?0:1,'#F3B5BF'); g.addColorStop(up?1:0,'#FFF1E8'); x.fillStyle=g; x.fillRect(0,0,W,HH); x.drawImage(im,0,0);
+}
+
 function buildGuideV2(G,st,sp){
+  G.r3=false; if(sp.ph==='roll'&&!G.r3fail&&R3.on()){ if(G===GUIDES[1]) G.svg.style.background='transparent'; r3Build(G,st,sp); return; }
+  if(G===GUIDES[1]) G.svg.style.background=''; r3Show(G,false);
   var p=G.p, h=v2Defs(p), up=st.arch==='U', d=up?1:-1, plan=v2Spots(st), body='', pose;
   function state(s){ return s.idx===sp.idx?'cur':(s.t0<sp.t0?'done':'next'); }
   if(sp.scene==='front'||sp.scene==='fin'){
@@ -1462,13 +1604,16 @@ function frameV2(G,st){
   var sp=G.spot, P=G.pose2, t=Math.max(0,Math.min(S.t,st.dur)), local=t-sp.t0-V2_SETTLE, sc=GSC;
   var running=S.phase==='run'&&!S.paused, osc=running&&local>0?Math.sin(local*2*Math.PI*TEMPO):0;
   var rate=P.axis==='roll'?ROLL_RATE:TEMPO, n=local>0?Math.min(sp.target,Math.floor(local*rate)+1):0;
+  if(G.r3) r3Frame(G,st,running?local:0,running);
   var dx=0, dy=0, fyk=1;
-  if(P.axis==='roll'){ /* 회전법: 잇몸에 대고 손목을 돌리며 치아 끝 쪽으로 쓸어내림. 한 번 = 쓸기 75% + 제자리로 25% */
+  if(G.r3){}
+  else if(P.axis==='roll'){ /* 회전법: 잇몸에 대고 손목을 돌리며 치아 끝 쪽으로 쓸어내림. 한 번 = 쓸기 75% + 제자리로 25% */
     var ph=local>0&&running?(local*ROLL_RATE)%1:0, e=ph<0.75?ph/0.75:1-(ph-0.75)/0.25, ee=e*e*(3-2*e);
     dy=(P.y1-P.y0)*ee+(P.y0-P.y); fyk=Math.cos(ee*Math.PI*0.72); osc=ph<0.75?1:0; }
   else if(P.axis==='h') dx=P.amp*osc; else if(P.axis==='v') dy=P.amp*osc; else { dx=P.tx*P.amp*osc; dy=P.ty*P.amp*osc; }
   if(P.x2!=null&&local>0){ var gk=Math.max(0,Math.min(1,(local-sp.target/2/TEMPO)/0.25)); dx+=(P.x2-P.x)*gk*gk*(3-2*gk); }   /* 4번 뒤 다음 틈으로 */
-  if(P.m){ var m=P.m, s2=sc; G.b.setAttribute('transform','matrix('+[m[0]*s2,m[1]*s2,m[2]*s2,m[3]*s2,P.x+dx,P.y+dy].map(function(v){return v.toFixed(3);}).join(' ')+')'); }
+  if(G.r3){}
+  else if(P.m){ var m=P.m, s2=sc; G.b.setAttribute('transform','matrix('+[m[0]*s2,m[1]*s2,m[2]*s2,m[3]*s2,P.x+dx,P.y+dy].map(function(v){return v.toFixed(3);}).join(' ')+')'); }
   else G.b.setAttribute('transform','translate('+f1(P.x+dx)+' '+f1(P.y+dy)+') rotate('+P.rot+') scale('+(P.upright?sc*0.8:sc).toFixed(3)+' '+((P.upright?sc*0.8:sc)*P.fy*fyk).toFixed(3)+')');
   var lbl=String(n), sub='/'+sp.target+'번';
   if(G.cntT && G.cntT.textContent!==lbl){ G.cntT.textContent=lbl; G.cntS.textContent=sub; G.cntR.setAttribute('stroke-dashoffset',(100.5*(1-n/sp.target)).toFixed(1)); }
