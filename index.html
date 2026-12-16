@@ -1814,9 +1814,10 @@ function renderMenu(){
 /* ========================================================================
    BOOT
    ======================================================================== */
-go(state.profile?'home':'onboarding');
+var GO0=(location.search.match(/[?&]go=([a-z]+)/)||[])[1];
+go(state.profile?(['home','calendar','shop','menu','verify','guide','clean','trivia','doctor','bristle','replace'].indexOf(GO0)>=0?GO0:'home'):'onboarding');
 if(state.profile && consumeFollow() && current==='home'){ renderHome(); }
-if(/[?&]verified=/.test(location.search)){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+if(/[?&](verified|go)=/.test(location.search)){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 window.addEventListener('pageshow',function(e){ if(e.persisted && state.profile && consumeFollow() && current==='home') renderHome(); });
 window.addEventListener('storage',function(e){ if(e.key===FOLLOW_KEY && e.newValue && state.profile){ consumeFollow(); if(current==='home') renderHome(); } });
 window.__chika={go:go, state:function(){return state;}, reset:resetDemo, slotOfHour:slotOfHour, consume:consumeFollow};
