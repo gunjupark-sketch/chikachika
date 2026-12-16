@@ -102,6 +102,26 @@ body{
 /* ---------- home ---------- */
 .greet{font-size:16px; font-weight:800; margin:2px 2px 12px; letter-spacing:-.3px;}
 .greet b{color:var(--mint-d);}
+/* 가족 프로필 (류래춘 이사 12-16) */
+.whochip{display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:15px; font-weight:800; color:var(--ink); background:#fff; border:1.5px solid var(--line); border-radius:22px; padding:6px 11px 6px 13px; cursor:pointer; letter-spacing:-.3px;}
+.whochip .car{font-size:11px; color:#8AA19C;}
+.greetrow{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 2px 12px;}
+.greetrow .greet{margin:0;}
+.fam-sheet{position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:22px 22px 0 0; padding:18px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -10px 30px rgba(0,0,0,.18); max-height:82%; overflow:auto; text-align:left;}
+.fam-sheet .fs-t{font-size:17px; font-weight:900; letter-spacing:-.4px; margin:0 2px 4px;}
+.fam-sheet .fs-s{font-size:12px; color:#6B827E; margin:0 2px 12px;}
+.fam-row{display:flex; align-items:center; gap:10px; width:100%; font:inherit; text-align:left; background:#F7FCFB; border:1.5px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:8px; cursor:pointer;}
+.fam-row.cur{border-color:var(--mint); background:#E9FAF6;}
+.fam-row .fa{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; background:#fff; border:1px solid var(--line); flex:0 0 auto;}
+.fam-row .fn{flex:1; min-width:0;}
+.fam-row .fn b{font-size:14.5px; font-weight:900; letter-spacing:-.3px; margin-right:6px;}
+.fam-row .fn .sub{display:block; font-size:11.5px; color:#6B827E; margin-top:3px;}
+.fam-row .fc{font-size:11px; font-weight:900; color:var(--mint-d);}
+.fam-total{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+.fam-total span{font-size:11px; font-weight:800; color:#4F6662; background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:14px; padding:3px 8px;}
+.fam-total span.me{color:var(--mint-d); border-color:#9FE3D7;}
+.deduct{margin:8px 0 0; padding:0; list-style:none; font-size:12.5px;}
+.deduct li{display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed var(--line);}
 .today-card{text-align:center; padding:16px 14px;}
 .today-card .t-ttl{font-size:13px; font-weight:800; color:var(--mint-d); margin-bottom:12px;}
 .dots{display:flex; gap:14px; justify-content:center; margin-bottom:12px;}
@@ -556,8 +576,38 @@ function load(){
   try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var s=JSON.parse(raw); if(s&&typeof s==='object') return migrate(s); } }catch(e){}
   var f=migrate(freshState()); try{ localStorage.setItem(LS_KEY,JSON.stringify(f)); }catch(e){} return f;
 }
-function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
-function resetDemo(){ state=migrate(freshState()); save(); }
+/* 가족 프로필: 한 기기에 여러 사람. 'chika_state' = 늘 지금 사람(따라 닦기 follow가 읽는다).
+   'chika_people' = {cur, list:[{id}], store:{id: 그 사람 상태 전부}}. 전환할 때 바꿔 넣는다. */
+var PEOPLE_KEY='chika_people', people=null;
+try{ people=JSON.parse(localStorage.getItem(PEOPLE_KEY)||'null'); if(!people||!people.list||!people.store) people=null; }catch(e){ people=null; }
+function newId(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function savePeople(){ if(people){ try{ localStorage.setItem(PEOPLE_KEY,JSON.stringify(people)); }catch(e){} } }
+function save(){
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){}
+  if(people&&state.profile&&state.profile.id){ people.store[state.profile.id]=state; savePeople(); }
+}
+/* 예전 단일 사용자·둘러보기(guest)는 첫 프로필 "나"로 옮긴다. 기록은 그대로. */
+function ensurePeople(){
+  if(!state.profile) return;
+  if(!state.profile.id) state.profile.id=newId();
+  if(!state.profile.name) state.profile.name='나';
+  if(!people) people={cur:state.profile.id, list:[], store:{}};
+  if(!people.list.some(function(x){return x.id===state.profile.id;})) people.list.push({id:state.profile.id});
+  people.cur=state.profile.id; save();
+}
+function personState(id){ return (state.profile&&state.profile.id===id)?state:(people&&people.store[id]); }
+function family(){ if(!people) return state.profile?[state]:[];
+  return people.list.map(function(x){ return personState(x.id); }).filter(function(x){ return x&&x.profile; }); }
+function famTotal(){ return family().reduce(function(a,x){ return a+(x.points||0); },0); }
+function personName(s){ return (s&&s.profile&&s.profile.name)||'나'; }
+function newMemberState(prof){
+  var f=migrate(freshState());
+  f.profile=prof; f.points=0; f.history={}; f.slotHist={}; f.todaySlots={m:false,l:false,e:false}; f.todayCount=0;
+  f.brushRegisterDate=TODAY_KEY; f.regularity=0; f.purchases=[]; f.orders=[]; f.usedTokens=[];
+  if(state&&state.shipping) f.shipping=JSON.parse(JSON.stringify(state.shipping));
+  return f;
+}
+function resetDemo(){ people=null; try{ localStorage.removeItem(PEOPLE_KEY); }catch(e){} state=migrate(freshState()); save(); }
 
 function computeStreak(){
   var s=0;
@@ -762,18 +812,20 @@ function buildMouthHTML(P){
 }
 
 /* 닦는 법·단계·시간은 /follow/(거울 따라 닦기, 류래춘 이사 확정 12-14)와 같다.
-   바깥쪽: 오른쪽·앞·왼쪽 10초씩 / 안쪽·씹는 면 30초 / 혀 클리너 10초. 어린이는 보호자 마무리 30초를 더한다.
-   바깥·안쪽은 10초마다 '잇몸 경계 가로' 6초 → '이 사이 틈 세로' 4초. 씹는 면은 앞뒤로.
+   바깥쪽: 오른쪽·앞·왼쪽 13초씩 / 안쪽·씹는 면 30초 / 혀 클리너 10초. 어린이는 보호자 마무리 30초를 더한다.
+   바깥은 구역마다 ① 잇몸 밀착 짧게 6초 → ② 치아 사이 세로 4초 → ③ 회전법 쓸어내리기 3초 (류래춘 이사 12-16 12:23, /follow/와 같은 값).
+   안쪽은 10초마다 잇몸 밀착 6초 → 치아 사이 세로 4초. 씹는 면은 앞뒤로.
    side R/L = 사용자의 오른쪽/왼쪽 (그림은 거울처럼 보이므로 화면 오른쪽 = 사용자 오른쪽). */
+var GUM_SEC=6, GAP_SEC=4, ROLL_SEC=3, OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC, PHASE_BLOCK=10;
 var BASE_STEPS=[
-  {arch:'U',surf:'out', side:'R',dur:10,name:'윗니 바깥 · 오른쪽',chip:'위 오른쪽',  hi:'hiUO',ang:295},
-  {arch:'U',surf:'out', side:'F',dur:10,name:'윗니 바깥 · 앞',   chip:'위 앞니',    hi:'hiUO',ang:270},
-  {arch:'U',surf:'out', side:'L',dur:10,name:'윗니 바깥 · 왼쪽', chip:'위 왼쪽',    hi:'hiUO',ang:245},
+  {arch:'U',surf:'out', side:'R',dur:OUT_DUR,name:'윗니 바깥 · 오른쪽',chip:'위 오른쪽',  hi:'hiUO',ang:295},
+  {arch:'U',surf:'out', side:'F',dur:OUT_DUR,name:'윗니 바깥 · 앞',   chip:'위 앞니',    hi:'hiUO',ang:270},
+  {arch:'U',surf:'out', side:'L',dur:OUT_DUR,name:'윗니 바깥 · 왼쪽', chip:'위 왼쪽',    hi:'hiUO',ang:245},
   {arch:'U',surf:'in',  side:null,dur:30,name:'윗니 안쪽',       chip:'윗니 안쪽',  hi:'hiUI',ang:270},
   {arch:'U',surf:'chew',side:null,dur:30,name:'윗니 씹는 면',    chip:'윗니 씹는면',hi:'hiUC',ang:270},
-  {arch:'L',surf:'out', side:'L',dur:10,name:'아랫니 바깥 · 왼쪽',chip:'아래 왼쪽', hi:'hiLO',ang:115},
-  {arch:'L',surf:'out', side:'F',dur:10,name:'아랫니 바깥 · 앞', chip:'아래 앞니',  hi:'hiLO',ang:90},
-  {arch:'L',surf:'out', side:'R',dur:10,name:'아랫니 바깥 · 오른쪽',chip:'아래 오른쪽',hi:'hiLO',ang:65},
+  {arch:'L',surf:'out', side:'L',dur:OUT_DUR,name:'아랫니 바깥 · 왼쪽',chip:'아래 왼쪽', hi:'hiLO',ang:115},
+  {arch:'L',surf:'out', side:'F',dur:OUT_DUR,name:'아랫니 바깥 · 앞', chip:'아래 앞니',  hi:'hiLO',ang:90},
+  {arch:'L',surf:'out', side:'R',dur:OUT_DUR,name:'아랫니 바깥 · 오른쪽',chip:'아래 오른쪽',hi:'hiLO',ang:65},
   {arch:'L',surf:'in',  side:null,dur:30,name:'아랫니 안쪽',      chip:'아랫니 안쪽',hi:'hiLI',ang:90},
   {arch:'L',surf:'chew',side:null,dur:30,name:'아랫니 씹는 면',   chip:'아랫니 씹는면',hi:'hiLC',ang:90},
   {arch:'T',surf:'tongue',side:null,dur:10,name:'마무리 · 혀 클리너',chip:'혀 클리너',hi:null,ang:270}
@@ -782,15 +834,19 @@ var GUARD_STEP={arch:'U',surf:'guard',side:null,dur:30,name:'보호자 마무리
 function stepsFor(kid){ return BASE_STEPS.concat(kid?[GUARD_STEP]:[]); }
 function stepsTotal(st){ return st.reduce(function(a,s){return a+s.dur;},0); }
 function durLabel(sec){ var m=Math.floor(sec/60), r=sec%60; return m+'분'+(r?' '+r+'초':''); }
-var PHASE_BLOCK=10, GUM_SEC=6;
-function phaseAt(st,t){ if(st.surf==='chew'||st.surf==='tongue'||st.surf==='guard') return st.surf; return (t%PHASE_BLOCK)<GUM_SEC?'gum':'gap'; }
+function phaseAt(st,t){ if(st.surf==='chew'||st.surf==='tongue'||st.surf==='guard') return st.surf;
+  if(st.surf==='out') return t<GUM_SEC?'gum':t<GUM_SEC+GAP_SEC?'gap':'roll';
+  return (t%PHASE_BLOCK)<GUM_SEC?'gum':'gap'; }
 var PH={
-  gum:{tag:'잇몸 경계 · 가로로 ↔',
-    adult:{out:'칫솔모를 잇몸 경계에 비스듬히 대고 가로로 짧게 움직여요.', inn:'어금니 안쪽 잇몸 경계에 대고 가로로 짧게 움직여요.'},
-    kid:{out:'칫솔을 이와 잇몸 사이 선에 대고 옆으로 살살 쓱쓱!', inn:'안쪽 잇몸 선에 대고 옆으로 살살 쓱쓱!'}},
-  gap:{tag:'이 사이 틈 · 세로로 ↕',
-    adult:{out:'이 사이 틈은 세로로 짧게 움직여요.', inn:'앞니 안쪽은 칫솔을 세워 앞끝으로 위아래 짧게 닦아요.'},
-    kid:{out:'이 사이 틈은 위아래로 콕콕 짧게!', inn:'앞니 안쪽은 칫솔을 세워서 위아래로 콕콕!'}},
+  gum:{tag:'① 잇몸 밀착 · 가로로 ↔',
+    adult:{out:'칫솔모를 잇몸과 치아 사이에 밀착되게 붙이고 가로로 짧게 살살 10번.', inn:'어금니 안쪽 잇몸과 치아 사이에 밀착하고 가로로 짧게 움직여요.'},
+    kid:{out:'칫솔을 이와 잇몸 사이에 꼭 붙이고 옆으로 살살 쓱쓱!', inn:'안쪽 잇몸 선에 꼭 붙이고 옆으로 살살 쓱쓱!'}},
+  gap:{tag:'② 치아 사이 · 세로로 ↕',
+    adult:{out:'치아 사이에 모를 넣고 세로로 살살 짧게 왔다 갔다 8번.', inn:'앞니 안쪽은 칫솔을 세워 앞끝으로 위아래 짧게 닦아요.'},
+    kid:{out:'이 사이는 위아래로 콕콕 짧게!', inn:'앞니 안쪽은 칫솔을 세워서 위아래로 콕콕!'}},
+  roll:{tag:'③ 마무리 · 쓸어내리기',
+    adult:{out:'잇몸에 칫솔을 대고 손목을 돌려 치아 끝 쪽으로 쓸어내려요 3~4번 (윗니는 아래로, 아랫니는 위로).', inn:''},
+    kid:{out:'마지막엔 잇몸에서 이 끝 쪽으로 손목을 돌려 쓱~ 3~4번!', inn:''}},
   chew:{tag:'씹는 면 · 앞뒤로 ↔', adult:'씹는 면을 앞뒤로 짧게 문질러요.', kid:'씹는 면은 앞뒤로 쓱쓱!'},
   tongue:{tag:'혀 클리너 · 한 방향', adult:'혀 클리너를 혀 안쪽에 가볍게 대고 혀끝 쪽으로 한 방향으로 3~5번 당겨요. 앞뒤로 문지르지 않아요.',
     kid:'혀 클리너로 혀 안쪽에서 혀끝으로 살살 3~5번! 칫솔로는 닦지 않아요.'},
@@ -983,6 +1039,7 @@ function makeBrushGuide(root,P,opts){
     var st=STEPS[activeIdx]||STEPS[0], ph=phaseAt(st,Math.max(0,elapsed-START[activeIdx<0?0:activeIdx]));
     if(st.surf==='tongue') return [0,0];
     var a=st.ang*Math.PI/180, w=Math.sin(ts/1000*2*Math.PI*2), amp, vx, vy;
+    if(ph==='roll'){ var e=(ts/1000*1.15)%1; e=e<0.75?e/0.75:1-(e-0.75)/0.25; return [Math.cos(a)*(5-10*e), Math.sin(a)*(5-10*e)]; }   /* 잇몸 → 치아 끝 한 방향 */
     if(ph==='gap'){ amp=4.5; vx=Math.cos(a); vy=Math.sin(a); }
     else { amp=(ph==='chew')?7:6; vx=-Math.sin(a); vy=Math.cos(a); }
     return [vx*amp*w, vy*amp*w];
@@ -1060,7 +1117,7 @@ var SCREEN_META={
   calendar:{title:'습관 <b>캘린더</b>', tag:'연속 기록과 양치 습관 점수', nav:'calendar', back:true, parent:'home'},
   replace:{title:'칫솔 <b>교체</b>', tag:'칫솔 사용 기간 체크', nav:false, back:true, parent:'home'},
   menu:{title:'전체 <b>메뉴</b>', tag:'모든 기능 모아보기', nav:'menu', back:true, parent:'home'},
-  guide:{title:'올바른 <b>양치질</b>', tag:'잇몸 경계 가로 · 이 사이 세로', nav:false, back:true, parent:'menu'},
+  guide:{title:'올바른 <b>양치질</b>', tag:'잇몸 밀착 → 치아 사이 세로 → 쓸어내리기', nav:false, back:true, parent:'menu'},
   clean:{title:'구강청결 <b>방법</b>', tag:'치실·치간칫솔 · 혀 클리너 · 가글', nav:false, back:true, parent:'menu'},
   trivia:{title:'치과 <b>상식</b>', tag:'치과 감수 전제 · 초안', nav:false, back:true, parent:'menu'},
   doctor:{title:'맞춤 <b>구강주치의</b>', tag:'파트너 치과 검진 연계 (모의)', nav:false, back:true, parent:'menu'},
@@ -1068,6 +1125,41 @@ var SCREEN_META={
 };
 var current=null, guideInst=null, verifyInst=null, builtClean=false, checkoutPid=null;
 function isKid(){ return !!(state.profile&&state.profile.type==='kid'); }
+/* 사람이 바뀌면 어린이/성인에 따라 만든 화면을 다시 만든다 */
+function resetViews(){
+  builtClean=false; if(guideInst){ guideInst.stop(); guideInst.stopCam(); } guideInst=null; verifyInst=null;
+  var g=document.getElementById('s-guide'); g.__built=false; g.innerHTML=''; document.getElementById('s-verify').innerHTML=''; document.getElementById('s-clean').innerHTML='';
+}
+function switchPerson(id){
+  if(!people||!people.store[id]) return;
+  save(); state=migrate(JSON.parse(JSON.stringify(people.store[id]))); people.cur=id; save(); resetViews(); closeOverlay(); go('home');
+}
+function addPerson(prof){
+  ensurePeople(); prof.id=newId(); var f=newMemberState(prof);
+  people.list.push({id:prof.id}); people.store[prof.id]=f; save();
+  state=f; people.cur=prof.id; save(); resetViews(); go('home');
+}
+function closeOverlay(){ var ov=document.getElementById('overlay'); ov.classList.remove('show'); ov.innerHTML=''; }
+function famSub(x){ var ts=SLOTS.filter(function(sl){return x.todaySlots&&x.todaySlots[sl.k];}).map(function(sl){return sl.n;});
+  return (x.points||0)+'P · 오늘 '+(ts.length?ts.join('·'):'인증 전'); }
+function openFamily(){
+  ensurePeople();
+  var rows=''; family().forEach(function(x){ var cur=x===state, kid=x.profile.type==='kid';
+    rows+='<button class="fam-row'+(cur?' cur':'')+'" data-pid="'+x.profile.id+'"><span class="fa">'+(kid?'🧒':'🧑')+'</span>'
+      +'<span class="fn"><b>'+esc(personName(x))+'</b><span class="pill '+(kid?'kid':'adult')+'">'+(kid?'어린이':'성인')+'</span><span class="sub">'+famSub(x)+'</span></span>'
+      +'<span class="fc">'+(cur?'지금':'바꾸기 ›')+'</span></button>'; });
+  var ov=document.getElementById('overlay');
+  ov.innerHTML='<div class="fam-sheet" id="famSheet"><div class="fs-t">누가 쓰나요?</div>'
+    +'<div class="fs-s">가족마다 인증·포인트·기록이 따로 쌓여요. 포인트샵에서는 가족 포인트를 합쳐 쓸 수 있어요.</div>'
+    +rows
+    +'<button class="btn primary" id="famAdd" style="margin-top:6px">+ 가족 추가</button>'
+    +'<button class="btn ghost" id="famClose" style="margin-top:8px">닫기</button></div>';
+  ov.classList.add('show');
+  ov.querySelector('#famSheet').addEventListener('click',function(e){ var r=e.target.closest('[data-pid]'); if(!r) return;
+    var id=r.getAttribute('data-pid'); if(id===state.profile.id){ closeOverlay(); return; } switchPerson(id); });
+  ov.querySelector('#famAdd').addEventListener('click',function(){ closeOverlay(); obAdd=true; go('onboarding'); });
+  ov.querySelector('#famClose').addEventListener('click',closeOverlay);
+}
 function modeLabel(){ return isKid()?'어린이':'성인'; }
 /* 앱에서 여는 따라 닦기는 모두 from=verify: 끝까지 따라 닦으면 인증·포인트로 이어진다 */
 function followHref(){ return './follow/?age='+(isKid()?'kid':'adult')+'&from=verify'; }
@@ -1087,6 +1179,8 @@ function root_nav_highlight(nav){
 }
 function go(screen){
   if(!state.profile && screen!=='onboarding'){ screen='onboarding'; }
+  if(screen!=='onboarding') obAdd=false;
+  if(screen==='onboarding' && state.profile && !obAdd) screen='home';
   // leaving current
   if(guideInst){ guideInst.stop(); guideInst.stopCam(); }
   cancelMock();
@@ -1123,15 +1217,19 @@ function ringSVG(size,frac,color,track,w){
 }
 
 /* ---------------- ONBOARDING ---------------- */
-var obTmp={age:'', sex:'', type:'', consent:false};
+var obTmp={age:'', sex:'', type:'', consent:false}, obAdd=false;
 function renderOnboarding(){
   obTmp={age:'', sex:'', type:'', consent:false};
+  var add=obAdd&&!!state.profile;
   var el=document.getElementById('s-onboarding');
   el.innerHTML=''
-    +'<div class="ob-hero"><div class="ob-emoji">🪥</div>'
+    +(add?'<div class="ob-hero"><div class="ob-emoji">👨‍👩‍👧</div><div class="big">가족 추가</div>'
+      +'<p>한 휴대폰으로 가족 양치를 따로 인증해요.<br>사람마다 포인트와 기록이 따로 쌓여요.</p></div>'
+    :'<div class="ob-hero"><div class="ob-emoji">🪥</div>'
       +'<div class="big">하루 3번, 닦고 인증해요</div>'
-      +'<p>카메라 거울로 끝까지 따라 닦으면 인증되고 포인트가 쌓여요.<br>포인트로 구강케어 제품을 바꿀 수 있어요.</p></div>'
+      +'<p>카메라 거울로 끝까지 따라 닦으면 인증되고 포인트가 쌓여요.<br>포인트로 구강케어 제품을 바꿀 수 있어요.</p></div>')
     +'<div class="card" style="margin-top:14px">'
+      +'<div class="form-field"><label>이름 (짧은 별칭)</label><input id="obName" type="text" maxlength="8" value="'+(add?'':'나')+'" placeholder="예: 엄마, 민준"></div>'
       +'<div class="field"><label>나이대</label><div class="opts" id="obAge">'
         +'<button class="opt" data-v="5">유아<span class="sub">3~6세</span></button>'
         +'<button class="opt" data-v="9">어린이<span class="sub">7~12세</span></button>'
@@ -1147,8 +1245,8 @@ function renderOnboarding(){
         +'<div class="foot-note" style="margin:7px 2px 0;text-align:left;font-size:11px">나이대를 고르면 자동으로 정해져요. 닦는 순서와 방법은 같고, 말투와 보호자 안내만 달라요.</div></div>'
       +'<div class="consent hide" id="obConsent"><input type="checkbox" id="obConsentChk">'
         +'<p><b>법정대리인 동의</b> — 어린이 모드는 보호자(법정대리인)의 동의가 필요해요. 보호자가 함께 확인했고, 구강 사진 등 민감정보 수집·이용에 동의합니다. (시연용 예시 문구)</p></div>'
-      +'<button class="btn primary" id="obStart" disabled>시작하기</button>'
-      +'<button class="btn ghost" id="obPeek" style="margin-top:9px">가입 없이 먼저 둘러보기</button>'
+      +'<button class="btn primary" id="obStart" disabled>'+(add?'가족 추가하기':'시작하기')+'</button>'
+      +(add?'<button class="btn ghost" id="obCancel" style="margin-top:9px">취소</button>':'<button class="btn ghost" id="obPeek" style="margin-top:9px">가입 없이 먼저 둘러보기</button>')
       +'<div class="foot-note">만 14세 미만은 법정대리인 동의가 필요합니다. 수집 항목은 어린이/성인 분기와 맞춤에 필요한 최소 항목(나이·성별)입니다. · Draft · 시연용 모의</div>'
     +'</div>';
   function pick(group,key,val){ obTmp[key]=val;
@@ -1166,14 +1264,19 @@ function renderOnboarding(){
     pick('obType','type',v); });
   el.querySelector('#obConsentChk').addEventListener('change',function(){ obTmp.consent=this.checked; refreshStart(); });
   function refreshStart(){
-    var ok=obTmp.age && obTmp.sex && obTmp.type && (obTmp.type!=='kid' || obTmp.consent);
+    var ok=obName() && obTmp.age && obTmp.sex && obTmp.type && (obTmp.type!=='kid' || obTmp.consent);
     document.getElementById('obStart').disabled=!ok;
   }
-  el.querySelector('#obPeek').addEventListener('click',function(){
-    state.profile={age:'30', sex:'무응답', type:'adult', consent:false, guest:true}; save(); go(['calendar','shop','menu'].indexOf(GO0)>=0?GO0:'home');
+  function obName(){ var i=document.getElementById('obName'); return i?(i.value||'').trim().slice(0,8):''; }
+  el.querySelector('#obName').addEventListener('input',refreshStart);
+  if(add){ el.querySelector('#obCancel').addEventListener('click',function(){ obAdd=false; go('home'); }); }
+  else el.querySelector('#obPeek').addEventListener('click',function(){
+    state.profile={age:'30', sex:'무응답', type:'adult', consent:false, guest:true, name:obName()||'나'}; ensurePeople(); go(['calendar','shop','menu'].indexOf(GO0)>=0?GO0:'home');
   });
   el.querySelector('#obStart').addEventListener('click',function(){
-    state.profile={age:obTmp.age, sex:obTmp.sex, type:obTmp.type, consent:obTmp.consent}; save(); go('home');
+    var prof={age:obTmp.age, sex:obTmp.sex, type:obTmp.type, consent:obTmp.consent, name:obName()};
+    if(add){ obAdd=false; addPerson(prof); return; }
+    state.profile=prof; ensurePeople(); go('home');
   });
 }
 
@@ -1188,7 +1291,8 @@ function renderHome(){
   var award = tc>=3?'오늘 적립 완료':'🌙 자기 전 양치는 점수 2배';
   var el=document.getElementById('s-home');
   el.innerHTML=''
-    +'<div class="greet">반가워요! <span class="pill '+(p.type==='kid'?'kid':'adult')+'">'+typeLabel+'</span></div>'
+    +'<div class="greetrow"><div class="greet"><b>'+esc(personName(state))+'</b>님, 반가워요!</div>'
+      +'<button class="whochip" id="hWho" aria-label="사람 바꾸기">'+esc(personName(state))+' <span class="pill '+(p.type==='kid'?'kid':'adult')+'">'+typeLabel+'</span><span class="car">▼</span></button></div>'
     +'<div class="card today-card"><div class="t-ttl">오늘의 양치 인증</div>'
       +'<div class="dots">'+dots+'</div>'
       +'<div class="today-sub">오늘 <b>'+dp+'/'+DAY_MAX+'P</b> · '+tc+'/3회 · '+award+'</div>'
@@ -1213,6 +1317,7 @@ function renderHome(){
     +'</div>'
     +'<div class="foot-note">Draft · 시연용 모의 프로토타입 · 인식/포인트/구매는 모두 모의 처리됩니다. 질병의 진단·치료 목적이 아닙니다.</div>';
   el.querySelector('#hVerify').addEventListener('click',function(){ location.href=followHref(); });
+  el.querySelector('#hWho').addEventListener('click',openFamily);
   el.addEventListener('click',homeClick);
 }
 function homeClick(e){ var mi=e.target.closest('[data-go]'); if(mi) go(mi.getAttribute('data-go')); }
@@ -1252,7 +1357,7 @@ function cancelMock(){ mockTimers.forEach(function(t){clearTimeout(t);}); mockTi
 function resetSignals(){
   ['v1','v2','v3'].forEach(function(id){ var s=document.getElementById('sig-'+id); if(!s)return;
     s.classList.remove('run','ok'); s.querySelector('.st').textContent='대기'; s.querySelector('.sgbar>i').style.width='0%';
-    if(id==='v3') s.querySelector('.sgsub').textContent=(verifyInst?verifyInst.count:stepsFor(isKid()).length)+'단계 · 잇몸 가로 → 틈새 세로 (데모 단축)'; });
+    if(id==='v3') s.querySelector('.sgsub').textContent=(verifyInst?verifyInst.count:stepsFor(isKid()).length)+'단계 · 잇몸 밀착 → 치아 사이 세로 → 쓸어내리기 (데모 단축)'; });
 }
 function setSig(id,cls,txt){ var s=document.getElementById('sig-'+id); if(!s)return; s.classList.remove('run','ok'); if(cls)s.classList.add(cls); if(txt)s.querySelector('.st').textContent=txt; }
 function animateBar(id,from,to,dur,cb){
@@ -1262,15 +1367,21 @@ function animateBar(id,from,to,dur,cb){
     if(k<1){ mockRaf=requestAnimationFrame(step); } else { mockRaf=null; cb&&cb(); } }
   mockRaf=requestAnimationFrame(step);
 }
-function creditSlot(k){
+function creditInto(x,k){ var sl=slotOf(k), already=!!x.todaySlots[sl.k], award=0;
+  if(!already){ x.todaySlots[sl.k]=true; award=sl.pts; x.points+=award;
+    var str=SLOTS.map(function(q){return x.todaySlots[q.k]?q.k:'';}).join('');
+    x.todayCount=str.length; x.history[TODAY_KEY]=x.todayCount; x.slotHist[TODAY_KEY]=str; }
+  return {sl:sl, award:award, already:already};
+}
+function creditSlot(k,who){
   if(!k){ showModal('🌙','인증 시간이 아니에요',OFF_MSG+'.<br><span style="font-size:11px">양치는 언제든 좋아요. 점수만 쌓이지 않아요.</span>','확인'); return; }
-  var sl=slotOf(k), already=!!state.todaySlots[sl.k], award=0;
-  if(!already){
-    state.todaySlots[sl.k]=true; award=sl.pts; state.points+=award;
-    state.todayCount=todayStr().length; state.history[TODAY_KEY]=state.todayCount; state.slotHist[TODAY_KEY]=todayStr();
+  if(who && who!==state){ /* 따라 닦은 뒤 앱에서 다른 사람으로 바뀌어 있으면, 닦은 사람에게 적립 */
+    var o=creditInto(who,k); savePeople();
+    showModal('🪙',esc(personName(who))+'님 '+o.sl.n+' 인증'+(o.already?'은 이미 했어요':' +'+o.award+'P'),o.already?'시간대마다 하루 한 번만 적립돼요.':esc(personName(who))+'님 포인트에 적립했어요. 지금 화면은 '+esc(personName(state))+'님이에요.','확인'); return;
   }
+  var r=creditInto(state,k);
   save(); paintSlots();
-  showCelebrate(award,sl,already);
+  showCelebrate(r.award,r.sl,r.already);
 }
 /* /follow/ 완료 기록 읽기: 토큰마다 한 번만, 12시간 지난 기록은 버린다. 점수 시간대는 끝낸 시각 기준. */
 var FOLLOW_KEY='chika_follow_done';
@@ -1280,11 +1391,13 @@ function consumeFollow(){
   try{ localStorage.removeItem(FOLLOW_KEY); }catch(e){}
   if(!state.usedTokens) state.usedTokens=[];
   var shown=false, nowMs=Date.now();
+  function used(t){ return family().some(function(x){ return (x.usedTokens||[]).indexOf(t)>=0; }); }   /* 가족 누구에게든 한 번만 */
   list.forEach(function(r){
-    if(!r||!r.token||state.usedTokens.indexOf(r.token)>=0) return;
+    if(!r||!r.token||used(r.token)) return;
     state.usedTokens.push(r.token);
     if(!(nowMs-r.ts<12*3600*1000 && nowMs>=r.ts-60000)) return;
-    creditSlot(slotOfHour(new Date(r.ts).getHours())); shown=true;
+    var who=(r.pid&&people&&people.store[r.pid]&&r.pid!==state.profile.id)?people.store[r.pid]:null;
+    creditSlot(slotOfHour(new Date(r.ts).getHours()),who); shown=true;
   });
   state.usedTokens=state.usedTokens.slice(-50); save();
   return shown;
@@ -1336,14 +1449,16 @@ function renderShop(){
       +'<button class="btn primary" data-buy="'+p.id+'">포인트로 교환</button></div>';
   });
   el.innerHTML=''
-    +'<div class="pt-top"><div class="l"><div class="k">보유 포인트</div><div class="v">'+state.points+'<small>P</small></div></div><div class="coin">🪙</div></div>'
+    +'<div class="pt-top"><div class="l"><div class="k">'+(family().length>1?'가족 합계':'보유 포인트')+'</div><div class="v">'+famTotal()+'<small>P</small></div>'
+      +(family().length>1?'<div class="fam-total">'+family().map(function(x){ return '<span'+(x===state?' class="me"':'')+'>'+esc(personName(x))+' '+(x.points||0)+'P</span>'; }).join('')+'</div>':'')
+      +'</div><div class="coin">🪙</div></div>'
     +'<div class="mock-note">인증으로 모은 포인트를 구강케어 제품으로 교환해요. 금액(원)·가격은 표시하지 않고 포인트로만 교환합니다. (시연용 모의 · 실제 결제 없음)</div>'
     +'<div class="shop-grid">'+grid+'</div>'
     +'<div class="foot-note">포인트 earn(인증) → spend(샵 교환) → 재원(샵 운영)으로 순환하는 구조입니다. · Draft · 시연용 모의</div>';
   el.querySelector('.shop-grid').addEventListener('click',function(e){
     var b=e.target.closest('[data-buy]'); if(!b) return;
     var pid=b.getAttribute('data-buy'); var prod=PRODUCTS.filter(function(x){return x.id===pid;})[0];
-    if(state.points<prod.cost){ showModal('😅','포인트가 부족해요', '<b>'+prod.n+'</b> 교환에는 '+prod.cost+'P가 필요해요.<br>현재 '+state.points+'P 보유 중이에요. 양치 인증으로 포인트를 더 모아보세요!','확인',null,false); return; }
+    if(famTotal()<prod.cost){ showModal('😅','포인트가 부족해요', '<b>'+prod.n+'</b> 교환에는 '+prod.cost+'P가 필요해요.<br>지금 '+(family().length>1?'가족 합계 ':'')+famTotal()+'P예요. 양치 인증으로 포인트를 더 모아보세요!','확인',null,false); return; }
     checkoutPid=pid; go('checkout');
   });
 }
@@ -1351,6 +1466,12 @@ function renderShop(){
 /* ---------------- CHECKOUT (배송지 확인 → 루덴스 몰 발주 모의) ---------------- */
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function orderNo(){ return 'RD-20261125-'+(1001+(state.orders?state.orders.length:0)); }
+/* 차감 순서: 지금 사람 먼저, 모자라면 다른 가족 중 포인트 많은 순 (류래춘 이사 12-16 "합쳐서 쓸수있게") */
+function deductPlan(cost){
+  var left=cost, out=[], others=family().filter(function(x){ return x!==state; }).sort(function(a,b){ return (b.points||0)-(a.points||0); });
+  [state].concat(others).forEach(function(x){ if(left<=0) return; var a=Math.min(left,Math.max(0,x.points||0)); if(a>0){ out.push({who:x, amt:a}); left-=a; } });
+  return out;
+}
 function renderCheckout(){
   if(!state.orders) state.orders=[];
   var el=document.getElementById('s-checkout');
@@ -1376,11 +1497,14 @@ function renderCheckout(){
     var addr=(el.querySelector('#ckAddr').value||'').trim();
     var addr2=(el.querySelector('#ckAddr2').value||'').trim();
     if(!name||!phone||!addr){ showModal('✍️','배송지를 확인하세요','받는 사람 · 연락처 · 배송 주소를 입력해 주세요. (시연용)','확인',null,false); return; }
-    if(state.points<prod.cost){ showModal('😅','포인트가 부족해요','<b>'+prod.n+'</b> 교환에는 '+prod.cost+'P가 필요해요. 현재 '+state.points+'P.','확인',function(){ go('shop'); },false); return; }
+    if(famTotal()<prod.cost){ showModal('😅','포인트가 부족해요','<b>'+prod.n+'</b> 교환에는 '+prod.cost+'P가 필요해요. 지금 '+famTotal()+'P.','확인',function(){ go('shop'); },false); return; }
+    var plan=deductPlan(prod.cost), multi=family().length>1;
     state.shipping={name:name,phone:phone,addr:addr,addr2:addr2}; save();
-    showModal('📦','이 배송지로 발주할까요?', '<b>'+esc(name)+'</b> · '+esc(phone)+'<br>'+esc(addr)+(addr2?' '+esc(addr2):'')+'<br><br><b>'+prod.n+'</b> · '+prod.cost+'P 사용 (교환 후 '+(state.points-prod.cost)+'P)<br><span style="font-size:11px">주문이 루덴스 몰로 전달돼 발주됩니다. (모의)</span>','교환·발주하기',function(){
-      state.points-=prod.cost;
-      var ord={id:orderNo(), pid:prod.id, name:prod.n, cost:prod.cost, to:name, at:TODAY_KEY};
+    showModal('📦','이 배송지로 발주할까요?', '<b>'+esc(name)+'</b> · '+esc(phone)+'<br>'+esc(addr)+(addr2?' '+esc(addr2):'')+'<br><br><b>'+prod.n+'</b> · '+prod.cost+'P 사용'+(multi?' (가족 합계 '+famTotal()+'P → '+(famTotal()-prod.cost)+'P)':' (교환 후 '+(state.points-prod.cost)+'P)')
+      +(multi?'<ul class="deduct">'+plan.map(function(d){ return '<li><span>'+esc(personName(d.who))+'</span><b>-'+d.amt+'P</b></li>'; }).join('')+'</ul>':'')
+      +'<br><span style="font-size:11px">주문이 루덴스 몰로 전달돼 발주됩니다. (모의)</span>','교환·발주하기',function(){
+      plan.forEach(function(d){ d.who.points-=d.amt; }); savePeople();
+      var ord={id:orderNo(), pid:prod.id, name:prod.n, cost:prod.cost, to:name, at:TODAY_KEY, paid:plan.map(function(d){ return {id:d.who.profile.id, name:personName(d.who), amt:d.amt}; })};
       state.purchases.push({id:prod.id,at:TODAY_KEY}); state.orders.push(ord); save();
       renderOrderDone(prod,ord);
     },true);
@@ -1397,7 +1521,7 @@ function renderOrderDone(prod,ord){
       +'<div class="order-badge" style="margin:4px auto 2px">주문번호 '+esc(ord.id)+'</div></div>'
     +'<div class="card"><div class="sectitle">주문 처리 상태 (모의)</div>'
       +'<ul class="order-steps">'
-        +'<li><span class="os-dot">✓</span><div><div class="os-t">주문 접수</div><div class="os-s">'+prod.cost+'P 차감 · 남은 포인트 '+state.points+'P</div></div></li>'
+        +'<li><span class="os-dot">✓</span><div><div class="os-t">주문 접수</div><div class="os-s">'+prod.cost+'P 차감'+((ord.paid&&ord.paid.length>1)?' ('+ord.paid.map(function(d){return esc(d.name)+' '+d.amt+'P';}).join(' · ')+')':'')+' · 남은 포인트 '+(family().length>1?'가족 합계 '+famTotal():state.points)+'P</div></div></li>'
         +'<li><span class="os-dot">✓</span><div><div class="os-t">루덴스 몰로 발주 전달됨</div><div class="os-s">주문이 루덴스 몰로 전달되어 발주됐어요. (실제 몰 연동은 2단계)</div></div></li>'
         +'<li class="pending"><span class="os-dot">3</span><div><div class="os-t">배송 준비 중</div><div class="os-s">받는 사람 '+esc(sh.name)+' · '+esc(sh.phone)+'<br>'+esc(sh.addr)+(sh.addr2?' '+esc(sh.addr2):'')+'</div></div></li>'
       +'</ul>'
@@ -1532,8 +1656,8 @@ function enterGuide(){
         +'<span class="fmeta">'+steps.length+'단계 · '+durLabel(tot)+' · 영상은 기기 안에서만 처리, 저장·전송 없음</span></div>'
         +'<a class="btn primary" id="gFollow" href="'+followHref()+'">카메라로 따라 닦기</a></div>'
       +'<div class="methodnote"><b>닦는 법</b>'+(kid
-        ?'잇몸 쪽은 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 씹는 면은 앞뒤로! 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
-        :'바깥·안쪽은 잇몸 경계를 가로로 짧게 닦은 뒤 이 사이 틈을 세로로 짧게. 씹는 면은 앞뒤로, 앞니 안쪽은 칫솔을 세워서. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
+        ?'잇몸에 꼭 붙여 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 마지막엔 잇몸에서 이 끝으로 쓱 쓸어요! 씹는 면은 앞뒤로. 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
+        :'바깥은 구역마다 ① 칫솔모를 잇몸과 치아 사이에 밀착해 가로로 짧게 10번 → ② 치아 사이를 세로로 짧게 8번 → ③ 잇몸에서 치아 끝 쪽으로 손목을 돌려 쓸어내리기 3~4번. 안쪽은 잇몸 밀착 → 앞니 안쪽은 칫솔을 세워서. 씹는 면은 앞뒤로. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
       +'<button class="detailtog" id="gDetailBtn" aria-expanded="false"><span>양치 순서 자세히 보기</span><i>▾</i></button>'
       +'<div id="gDetail" style="display:none">'
         +'<div id="gGuide"></div>'
@@ -1655,7 +1779,8 @@ function enterClean(){
 function renderTrivia(){
   var facts=[
     '하루 2번 이상·한 번에 2분 이상(특히 자기 전).',
-    '잇몸 경계는 가로로 짧게, 이 사이 틈은 세로로 짧게, 씹는 면은 앞뒤로. 힘은 가볍게, 세게 박박 문지르지 않기.',
+    '잇몸과 치아 사이에 밀착해 가로로 짧게 → 치아 사이는 세로로 짧게 → 잇몸에서 치아 끝 쪽으로 쓸어내려 마무리(3~4번). 씹는 면은 앞뒤로. 힘은 가볍게, 세게 박박 문지르지 않기.',
+    '치아 수: 어린이 젖니 20개, 어른 28개(사랑니까지 32개). 구역을 나눠 한 자리씩 닦아요.',
     '칫솔은 머리가 이 2~3개 크기인 부드럽고 촘촘한 미세모로, 연필 잡듯 가볍게 쥐기. 어린이는 더 작은 머리로.',
     '불소치약은 콩알만큼(3세 미만은 쌀알만큼), 모 속까지 눌러 짜기.',
     '치약에 물 묻히지 않기 — 연마제·불소가 묽어지고, 거품만 많아져 덜 닦였는데도 다 닦은 느낌이 들고, 흘러내려요. 모가 뻣뻣하면 치약 짜기 전에 모만 살짝 적셔요.',
@@ -1792,24 +1917,24 @@ function renderMenu(){
     ['④','하루 3회 인증','닦고 카메라로 인증 (핵심)','verify'],
     ['①','치과상식','알아두면 좋은 구강 상식','trivia'],
     ['②','구강청결방법','치실·치간칫솔·혀 클리너·가글','clean'],
-    ['③','올바른 양치질','잇몸 경계 가로 · 이 사이 세로 · 따라 닦기','guide'],
+    ['③','올바른 양치질','잇몸 밀착 · 치아 사이 세로 · 쓸어내리기','guide'],
     ['⑤','맞춤 구강주치의','치과 검진 연계','doctor'],
     ['🪥','칫솔 교체','사용 기간 체크·재구매','replace'],
     ['🛍️','포인트 샵','포인트로 제품 교환','shop'],
     ['📅','습관 캘린더','연속 기록·습관 점수','calendar']
   ];
+  items.unshift(['👨‍👩‍👧','가족 관리','지금: '+esc(personName(state))+' · 사람 바꾸기·가족 추가','family']);
   var list=''; items.forEach(function(it){
     list+='<div class="ml-item" data-go="'+it[3]+'"><span class="mli">'+it[0]+'</span><span class="mlt"><b>'+it[1]+'</b><span>'+it[2]+'</span></span><span class="chev">›</span></div>';
   });
   var el=document.getElementById('s-menu');
   el.innerHTML='<div class="card" style="padding:4px 14px">'+list+'</div>'
-    +'<div class="dev-reset"><button id="devReset">데모 초기화 (가입부터 다시)</button></div>'
+    +'<div class="dev-reset"><button id="devReset">데모 초기화 (가족 모두 지우고 가입부터)</button></div>'
     +'<div class="foot-note">Draft · 시연용 모의 프로토타입 · 데이터는 이 기기 localStorage에만 저장됩니다.</div>';
-  el.querySelector('.card').addEventListener('click',function(e){ var mi=e.target.closest('[data-go]'); if(mi) go(mi.getAttribute('data-go')); });
+  el.querySelector('.card').addEventListener('click',function(e){ var mi=e.target.closest('[data-go]'); if(!mi) return; var g=mi.getAttribute('data-go'); if(g==='family') openFamily(); else go(g); });
   el.querySelector('#devReset').addEventListener('click',function(){
-    showModal('🔄','데모 초기화','모든 진행 상태를 지우고 가입 화면부터 다시 시작할까요?<br><span style="font-size:11px">사전 입력된 데모 기록으로 리셋돼요.</span>','초기화',function(){
-      resetDemo(); builtClean=false; if(guideInst){ guideInst.stop(); guideInst.stopCam(); } guideInst=null; verifyInst=null; document.getElementById('s-guide').__built=false;
-      document.getElementById('s-guide').innerHTML=''; document.getElementById('s-verify').innerHTML=''; document.getElementById('s-clean').innerHTML='';
+    showModal('🔄','데모 초기화','가족 모두의 진행 상태를 지우고 가입 화면부터 다시 시작할까요?<br><span style="font-size:11px">사전 입력된 데모 기록으로 리셋돼요.</span>','초기화',function(){
+      resetDemo(); resetViews();
       go('onboarding');
     },true);
   });
@@ -1819,12 +1944,16 @@ function renderMenu(){
    BOOT
    ======================================================================== */
 var GO0=(location.search.match(/[?&]go=([a-z]+)/)||[])[1];
+ensurePeople();
 go(state.profile?(['home','calendar','shop','menu','verify','guide','clean','trivia','doctor','bristle','replace'].indexOf(GO0)>=0?GO0:'home'):'onboarding');
+if(state.profile && GO0==='family') openFamily();
 if(state.profile && consumeFollow() && current==='home'){ renderHome(); }
 if(/[?&](verified|go)=/.test(location.search)){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 window.addEventListener('pageshow',function(e){ if(e.persisted && state.profile && consumeFollow() && current==='home') renderHome(); });
 window.addEventListener('storage',function(e){ if(e.key===FOLLOW_KEY && e.newValue && state.profile){ consumeFollow(); if(current==='home') renderHome(); } });
-window.__chika={go:go, state:function(){return state;}, reset:resetDemo, slotOfHour:slotOfHour, consume:consumeFollow};
+window.__chika={go:go, state:function(){return state;}, reset:resetDemo, slotOfHour:slotOfHour, consume:consumeFollow,
+  family:function(){ return family().map(function(x){ return {id:x.profile.id, name:personName(x), type:x.profile.type, points:x.points, slots:x.todaySlots, cur:x===state}; }); },
+  famTotal:famTotal, switchTo:function(name){ var t=family().filter(function(x){return personName(x)===name;})[0]; if(t) switchPerson(t.profile.id); }};
 })();
 </script>
 </body>
