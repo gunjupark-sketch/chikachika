@@ -1148,6 +1148,7 @@ function renderOnboarding(){
       +'<div class="consent hide" id="obConsent"><input type="checkbox" id="obConsentChk">'
         +'<p><b>법정대리인 동의</b> — 어린이 모드는 보호자(법정대리인)의 동의가 필요해요. 보호자가 함께 확인했고, 구강 사진 등 민감정보 수집·이용에 동의합니다. (시연용 예시 문구)</p></div>'
       +'<button class="btn primary" id="obStart" disabled>시작하기</button>'
+      +'<button class="btn ghost" id="obPeek" style="margin-top:9px">가입 없이 먼저 둘러보기</button>'
       +'<div class="foot-note">만 14세 미만은 법정대리인 동의가 필요합니다. 수집 항목은 어린이/성인 분기와 맞춤에 필요한 최소 항목(나이·성별)입니다. · Draft · 시연용 모의</div>'
     +'</div>';
   function pick(group,key,val){ obTmp[key]=val;
@@ -1168,6 +1169,9 @@ function renderOnboarding(){
     var ok=obTmp.age && obTmp.sex && obTmp.type && (obTmp.type!=='kid' || obTmp.consent);
     document.getElementById('obStart').disabled=!ok;
   }
+  el.querySelector('#obPeek').addEventListener('click',function(){
+    state.profile={age:'30', sex:'무응답', type:'adult', consent:false, guest:true}; save(); go(['calendar','shop','menu'].indexOf(GO0)>=0?GO0:'home');
+  });
   el.querySelector('#obStart').addEventListener('click',function(){
     state.profile={age:obTmp.age, sex:obTmp.sex, type:obTmp.type, consent:obTmp.consent}; save(); go('home');
   });
