@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#18B9A6">
+<title>루덴스 양치 인증 · 시연용 모의 프로토타입</title>
+<style>
+:root{
+  --mint:#18B9A6; --mint-d:#0E8C7E; --mint-l:#5FE3D1;
+  --ink:#10322E; --ink-soft:#5B7470; --paper:#F2FBF9;
+  --card:#FFFFFF; --line:#D8EEEA; --danger:#E4573C; --warn:#E8923B;
+  --gold:#F2B705; --pt:#0E8C7E;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; height:100%;}
+body{
+  background:#CFE7E2;
+  font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+#app{
+  max-width:440px; margin:0 auto; height:100dvh;
+  display:flex; flex-direction:column;
+  background:radial-gradient(130% 70% at 50% -10%, #ffffff 0%, var(--paper) 46%, #E9F7F4 100%);
+  position:relative; overflow:hidden;
+}
+/* ---------- header ---------- */
+#appHeader{
+  padding:11px 14px 9px; display:flex; align-items:center; gap:10px; flex:0 0 auto;
+  border-bottom:1px solid var(--line); background:rgba(242,251,249,.86); backdrop-filter:blur(4px); z-index:5;
+}
+.logo{
+  width:36px; height:36px; border-radius:11px; flex:0 0 auto;
+  background:linear-gradient(145deg,var(--mint-l),var(--mint));
+  box-shadow:0 5px 12px rgba(24,185,166,.33);
+  display:flex; align-items:center; justify-content:center;
+}
+.hbtn-back{
+  width:34px; height:34px; border-radius:11px; flex:0 0 auto; border:1px solid var(--line);
+  background:var(--card); display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.hbtn-back svg{width:18px;height:18px;}
+.brand{line-height:1.12; min-width:0;}
+.brand h1{font-size:18px; margin:0; font-weight:800; letter-spacing:-.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.brand h1 b{color:var(--mint-d);}
+.brand .tag{font-size:10.5px; color:var(--ink-soft); font-weight:600; margin-top:1px;}
+.draft-badge{
+  margin-left:auto; font-size:10px; font-weight:800; color:#9A5B12;
+  background:#FFF3DF; border:1px solid #F3D8A6; padding:5px 9px; border-radius:20px; white-space:nowrap;
+}
+/* ---------- screens ---------- */
+#screens{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; position:relative;}
+.screen{display:none; padding:14px 14px 20px; animation:fade .28s ease;}
+.screen.active{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:18px;
+  box-shadow:0 6px 18px rgba(16,50,46,.06); padding:14px; margin-bottom:12px;
+}
+.sectitle{font-size:15px; font-weight:800; letter-spacing:-.4px; margin:0 2px 8px;}
+.muted{color:var(--ink-soft);}
+.lead{font-size:13.5px; line-height:1.55; font-weight:600; color:var(--ink); margin:2px 2px 0;}
+/* ---------- buttons ---------- */
+.btn{
+  border:0; font-family:inherit; font-weight:800; font-size:14.5px;
+  padding:13px 10px; border-radius:14px; cursor:pointer; transition:.18s; touch-action:manipulation; width:100%;
+}
+.btn.primary{background:var(--mint); color:#fff; box-shadow:0 6px 14px rgba(24,185,166,.34);}
+.btn.primary:active{transform:translateY(1px);}
+.btn.ghost{background:#EAF4F2; color:var(--ink-soft);}
+.btn.warn{background:var(--warn); color:#fff; box-shadow:0 6px 14px rgba(232,146,59,.3);}
+.btn.sm{font-size:13px; padding:10px 12px; width:auto;}
+.btn:disabled{opacity:.5; cursor:default;}
+.btnrow{display:flex; gap:8px; margin-top:4px;}
+.pill{display:inline-block; font-size:10.5px; font-weight:800; padding:4px 9px; border-radius:20px; background:#E4F7F3; color:var(--mint-d); border:1px solid var(--line);}
+.pill.kid{background:#FFF0E0; color:#B5631A; border-color:#F3D8A6;}
+.pill.adult{background:#E7EEFF; color:#3A5BB0; border-color:#CBD8F5;}
+/* ---------- onboarding ---------- */
+.ob-hero{text-align:center; padding:12px 6px 4px;}
+.ob-hero .big{font-size:22px; font-weight:800; letter-spacing:-.6px; margin:10px 0 6px;}
+.ob-hero p{font-size:13.5px; color:var(--ink-soft); line-height:1.55; font-weight:600; margin:0;}
+.ob-emoji{font-size:46px;}
+.field{margin-bottom:14px;}
+.field > label{display:block; font-size:13px; font-weight:800; margin:0 2px 8px; color:var(--ink);}
+.opts{display:flex; gap:8px; flex-wrap:wrap;}
+.opt{
+  flex:1 1 0; min-width:62px; text-align:center; border:1.6px solid var(--line); background:var(--card);
+  font-family:inherit; font-size:13.5px; font-weight:700; color:var(--ink-soft);
+  padding:12px 4px; border-radius:13px; cursor:pointer; transition:.18s;
+}
+.opt.active{background:var(--mint); border-color:var(--mint); color:#fff; box-shadow:0 5px 12px rgba(24,185,166,.3);}
+.opt .sub{display:block; font-size:10px; font-weight:700; margin-top:3px; opacity:.85;}
+.consent{
+  display:flex; gap:10px; align-items:flex-start; background:#FFF8EE; border:1px solid #F3D8A6;
+  border-radius:14px; padding:12px 13px; margin-bottom:14px;
+}
+.consent input{width:20px; height:20px; margin-top:1px; accent-color:var(--mint); flex:0 0 auto;}
+.consent p{margin:0; font-size:12px; line-height:1.5; font-weight:600; color:#8A5A1C;}
+.consent.hide{display:none;}
+/* ---------- home ---------- */
+.greet{font-size:16px; font-weight:800; margin:2px 2px 12px; letter-spacing:-.3px;}
+.greet b{color:var(--mint-d);}
+.today-card{text-align:center; padding:16px 14px;}
+.today-card .t-ttl{font-size:13px; font-weight:800; color:var(--mint-d); margin-bottom:12px;}
+.dots{display:flex; gap:14px; justify-content:center; margin-bottom:12px;}
+.dot3{width:54px; height:54px; position:relative;}
+.dot3 .lab{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--ink-soft);}
+.dot3.on .lab{color:var(--mint-d);}
+.dot3s{display:flex; flex-direction:column; align-items:center; gap:5px;}
+.dot3s .dlab{font-size:11px; font-weight:700; color:var(--ink-soft); white-space:nowrap;}
+.dot3s .dlab b{color:var(--mint-d);}
+.slotpick{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:4px 0 8px;}
+.slot{border:1.5px solid var(--line); background:var(--card); border-radius:13px; padding:9px 4px; font-family:inherit; cursor:pointer; color:var(--ink-soft);}
+.slot b{display:block; font-size:12.5px; font-weight:800;}
+.slot span{display:block; font-size:10px; font-weight:700; margin-top:2px; white-space:nowrap;}
+.slot .sp{font-size:11.5px; font-weight:800;}
+.slot.on{background:var(--mint); border-color:var(--mint); color:#fff; box-shadow:0 5px 12px rgba(24,185,166,.3);}
+.slot.done:not(.on){background:#EAF8F5;}
+.slothint{grid-column:1/-1; font-size:10.5px; font-weight:600; color:var(--ink-soft); text-align:center;}
+.slotnote{background:#FFF8E1; border:1px solid #F3E2BE; color:#7A5A0C; font-size:11.5px; font-weight:700; line-height:1.5; padding:8px 11px; border-radius:12px; margin-bottom:10px;}
+.slotnote b{color:#9A5B12;}
+.cal .cell .moon{position:absolute; top:1px; right:2px; font-size:7px; line-height:1;}
+.today-sub{font-size:12.5px; color:var(--ink-soft); font-weight:600; line-height:1.5;}
+.today-sub b{color:var(--mint-d);}
+.stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:12px;}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:15px; padding:12px 8px; text-align:center; box-shadow:0 5px 14px rgba(16,50,46,.05);}
+.stat .v{font-size:20px; font-weight:800; letter-spacing:-.5px; color:var(--mint-d); font-variant-numeric:tabular-nums;}
+.stat .v small{font-size:12px; font-weight:800;}
+.stat .k{font-size:10.8px; font-weight:700; color:var(--ink-soft); margin-top:3px;}
+.menu-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.menu-grid.five .m-item:first-child{grid-column:span 2;}
+.m-item{
+  display:flex; gap:11px; align-items:center; background:var(--card); border:1px solid var(--line);
+  border-radius:15px; padding:13px 12px; cursor:pointer; transition:.16s; text-align:left; box-shadow:0 4px 12px rgba(16,50,46,.05);
+}
+.m-item:active{transform:translateY(1px);}
+.m-badge{width:34px; height:34px; border-radius:11px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:800; color:#fff; background:linear-gradient(145deg,var(--mint-l),var(--mint));}
+.m-item .mt{min-width:0;}
+.m-item .mt b{font-size:13.5px; font-weight:800; display:block; letter-spacing:-.3px;}
+.m-item .mt span{font-size:11px; color:var(--ink-soft); font-weight:600;}
+.quick{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:12px;}
+.q-item{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 6px; text-align:center; cursor:pointer; box-shadow:0 4px 12px rgba(16,50,46,.05);}
+.q-item .qi{font-size:20px;}
+.q-item .qt{font-size:11px; font-weight:800; margin-top:4px;}
+.q-item .qs{font-size:10px; color:var(--ink-soft); font-weight:600; margin-top:1px;}
+/* ---------- brushing guide (reused) ---------- */
+.g-head{display:flex; align-items:center; gap:8px; margin:0 2px 10px;}
+.g-head .gt{font-size:15px; font-weight:800;}
+.methodnote{
+  background:#E4F7F3; border:1px solid var(--line); color:var(--mint-d);
+  font-size:12px; font-weight:700; line-height:1.45; padding:9px 12px; border-radius:13px; margin-bottom:11px;
+}
+.methodnote b{background:var(--mint); color:#fff; font-weight:800; font-size:11px; padding:2px 8px; border-radius:20px; margin-right:6px; white-space:nowrap;}
+.pastecard{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; margin-bottom:11px;}
+.pastehead{font-size:13px; font-weight:800; color:var(--mint-d); margin-bottom:7px; display:flex; align-items:center; gap:7px;}
+.pastehead .phdot{width:7px; height:7px; border-radius:50%; background:var(--mint); flex:0 0 auto;}
+.pasterow{display:flex; gap:10px; align-items:center;}
+.pasteicon{width:116px; height:68px; flex:0 0 auto;}
+.pastetxt{flex:1; min-width:0;}
+.amt{font-size:12.5px; color:var(--ink); font-weight:600; margin-bottom:4px; display:flex; align-items:center; gap:7px;}
+.amt b{color:var(--mint-d); font-weight:800; white-space:nowrap;}
+.amt .pdot{border-radius:50%; background:#5FD6C6; flex:0 0 auto;}
+.amt .pdot.rice{width:5px; height:5px;}
+.amt .pdot.pea{width:9px; height:9px;}
+.pastetxt .note{font-size:10.8px; color:var(--ink-soft); line-height:1.5; margin-top:5px; font-weight:500;}
+.timerwrap{display:flex; align-items:center; gap:14px; padding:12px 14px;}
+.ring{position:relative; width:84px; height:84px; flex:0 0 auto;}
+.ring svg{transform:rotate(-90deg);}
+.ring .rtxt{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1;}
+.ring .rtxt b{font-size:21px; font-weight:800; letter-spacing:-.5px; font-variant-numeric:tabular-nums;}
+.ring .rtxt span{font-size:9.5px; color:var(--ink-soft); font-weight:700; margin-top:3px;}
+.tinfo{flex:1 1 auto; min-width:0;}
+.tinfo .step{font-size:12px; font-weight:700; color:var(--mint-d);}
+.tinfo .stepname{font-size:17px; font-weight:800; letter-spacing:-.4px; margin:2px 0 8px;}
+.bar{height:8px; background:#E6F4F1; border-radius:6px; overflow:hidden;}
+.bar>i{display:block; height:100%; width:0%; border-radius:6px; background:linear-gradient(90deg,var(--mint),var(--mint-l)); transition:width .25s linear;}
+.totlabel{font-size:10.5px; color:var(--ink-soft); font-weight:600; margin-top:5px;}
+.stage{position:relative; padding:4px 6px 2px; display:flex; justify-content:center;}
+.mouthSvg{width:100%; max-width:324px; height:auto; display:block; touch-action:manipulation;}
+.hi{fill:#C3F6EC; opacity:0; pointer-events:none; transition:opacity .35s ease, filter .35s ease;}
+.hi.active{opacity:.2; filter:drop-shadow(0 0 5px rgba(24,185,166,.8)) drop-shadow(0 0 10px rgba(24,185,166,.4));}
+.hit{fill:transparent; pointer-events:all; cursor:pointer;}
+.brushSweep{} /* stroke motion is driven in JS per phase (gum: 가로 / gap: 세로 / chew: 앞뒤) */
+.instruct .ph{display:block; font-size:11.5px; font-weight:800; color:var(--mint-d); margin-bottom:2px; letter-spacing:-.2px;}
+.prepol{margin:9px 0 0; padding:9px 0 0 18px; border-top:1px dashed var(--line); font-size:12.5px; line-height:1.55; font-weight:600; color:var(--ink);}
+.prepol li{margin-bottom:2px;}
+.prepol .gtag{display:inline-block; font-size:10px; font-weight:800; color:#B5631A; background:#FFF0E0; border:1px solid #F3D8A6; border-radius:10px; padding:0 6px; margin-right:4px; vertical-align:1px;}
+.followcard{display:flex; flex-direction:column; gap:10px;}
+.followmain{border:1.5px solid #9FE3D8; background:linear-gradient(160deg,#FFFFFF 0%,#E9FBF7 100%); padding:18px 16px 16px;}
+.followmain .ft b{font-size:17px;}
+.followmain .btn{font-size:16px; padding:15px 10px;}
+.followcard .fmeta{color:var(--mint-d); font-weight:800; font-size:11.5px; margin-top:6px;}
+.detailtog{width:100%; display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; font-family:inherit; font-size:14px; font-weight:800; color:var(--ink); cursor:pointer; margin-bottom:12px; box-shadow:0 6px 18px rgba(16,50,46,.05);}
+.detailtog i{font-style:normal; color:var(--mint-d); transition:transform .2s;}
+.detailtog.open i{transform:rotate(180deg);}
+.followcard .ft b{display:block; font-size:14.5px; font-weight:800; letter-spacing:-.3px;}
+.followcard .ft span{display:block; font-size:12px; line-height:1.5; font-weight:600; color:var(--ink-soft); margin-top:3px;}
+a.btn{display:block; text-align:center; text-decoration:none; box-sizing:border-box;}
+.foam{animation:foam 1.3s ease-in-out infinite;}
+@keyframes sweep{0%,100%{transform:translateX(-13px);} 50%{transform:translateX(13px);}}
+@keyframes foam{0%,100%{opacity:.25; transform:translateY(0);} 50%{opacity:.85; transform:translateY(-3px);}}
+.chips{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:4px;}
+.chip{border:1.5px solid var(--line); background:var(--card); font-family:inherit; font-size:12.5px; font-weight:700; color:var(--ink-soft);
+  padding:9px 2px; border-radius:12px; cursor:pointer; transition:.2s; touch-action:manipulation;}
+.chip .n{display:block; font-size:9.5px; color:var(--mint); font-weight:800; margin-bottom:1px;}
+.chip.active{background:var(--mint); border-color:var(--mint); color:#fff; box-shadow:0 5px 12px rgba(24,185,166,.33);}
+.chip.active .n{color:#CFF6EF;}
+.instruct{display:flex; gap:10px; align-items:flex-start; background:#EAF8F5; border:1px solid var(--line); border-radius:14px; padding:12px 13px; margin-top:12px;}
+.instruct .ic{width:26px; height:26px; flex:0 0 auto; border-radius:9px; background:var(--mint); display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:800;}
+.instruct p{margin:0; font-size:13.5px; line-height:1.5; font-weight:600; color:var(--ink);}
+.instruct.done{background:#E4F9EE; border-color:#B9ECCF;}
+.instruct.done p{font-size:15px; font-weight:800; color:#17864E;}
+.g-controls{display:flex; gap:8px; margin-top:12px;}
+.g-controls .btn{padding:12px 6px;}
+.g-controls .btn.ghost.on{background:var(--mint-d); color:#fff;}
+.cam{margin-top:12px; display:none;}
+.cam.show{display:block;}
+.cambox{position:relative; width:100%; aspect-ratio:16/10; border-radius:16px; overflow:hidden; background:#0E2B27; border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center;}
+.cambox video{width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:none;}
+.cambox.live video{display:block;}
+.cammsg{color:#CDEFEA; font-size:12.5px; text-align:center; padding:0 22px; line-height:1.55; font-weight:600;}
+.cambox.live .cammsg{display:none;}
+.camtag{position:absolute; top:9px; left:10px; background:rgba(14,43,39,.72); color:#fff; font-size:10.5px; font-weight:700; padding:4px 9px; border-radius:20px;}
+.camscan{position:absolute; inset:0; pointer-events:none; display:none;}
+.cambox.scanning .camscan{display:block;}
+.camscan .frame{position:absolute; left:16%; right:16%; top:18%; bottom:18%; border:2px dashed rgba(95,227,209,.85); border-radius:16px;}
+.camscan .line{position:absolute; left:16%; right:16%; height:2px; background:linear-gradient(90deg,transparent,#5FE3D1,transparent); animation:scan 1.5s linear infinite;}
+@keyframes scan{0%{top:20%;}50%{top:78%;}100%{top:20%;}}
+/* ---------- verify mock panel ---------- */
+.mock-note{background:#FFF3DF; border:1px solid #F3D8A6; color:#9A5B12; font-size:11.5px; font-weight:700; line-height:1.5; padding:9px 12px; border-radius:13px; margin-bottom:11px;}
+.sig{display:flex; align-items:center; gap:11px; padding:11px 0; border-top:1px dashed var(--line);}
+.sig:first-of-type{border-top:0;}
+.sig .sgi{width:30px; height:30px; flex:0 0 auto; border-radius:10px; background:#EAF4F2; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; transition:.2s;}
+.sig.run .sgi{background:#E4F7F3; color:var(--mint-d);}
+.sig.ok .sgi{background:var(--mint); color:#fff;}
+.sig .sgb{flex:1; min-width:0;}
+.sig .sgt{font-size:13px; font-weight:800; display:flex; justify-content:space-between; gap:8px;}
+.sig .sgt .st{font-size:11px; font-weight:800; color:var(--ink-soft);}
+.sig.run .sgt .st{color:var(--mint-d);}
+.sig.ok .sgt .st{color:#17864E;}
+.sig .sgbar{height:6px; background:#E6F4F1; border-radius:5px; overflow:hidden; margin-top:6px;}
+.sig .sgbar>i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--mint),var(--mint-l)); border-radius:5px;}
+.sig .sgsub{font-size:10.5px; color:var(--ink-soft); font-weight:600; margin-top:3px;}
+/* ---------- shop ---------- */
+.pt-top{display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg,var(--mint),var(--mint-d)); color:#fff; border-radius:18px; padding:15px 17px; margin-bottom:13px; box-shadow:0 8px 20px rgba(14,140,126,.3);}
+.pt-top .l .k{font-size:11.5px; font-weight:700; opacity:.9;}
+.pt-top .l .v{font-size:27px; font-weight:800; letter-spacing:-.5px; margin-top:2px;}
+.pt-top .l .v small{font-size:14px;}
+.pt-top .coin{width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; font-size:24px;}
+.shop-grid{display:grid; grid-template-columns:1fr 1fr; gap:11px;}
+.prod{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; box-shadow:0 5px 14px rgba(16,50,46,.05); display:flex; flex-direction:column;}
+.prod .pic{height:76px; border-radius:12px; background:#EAF8F5; display:flex; align-items:center; justify-content:center; font-size:38px; margin-bottom:9px;}
+.prod .pn{font-size:13px; font-weight:800; letter-spacing:-.3px;}
+.prod .pd{font-size:10.5px; color:var(--ink-soft); font-weight:600; margin:2px 0 9px; line-height:1.4; flex:1;}
+.prod .pc{font-size:13.5px; font-weight:800; color:var(--mint-d); margin-bottom:9px;}
+.prod .pc small{font-size:11px;}
+.prod .btn{padding:10px 6px; font-size:13px;}
+/* ---------- calendar ---------- */
+.cal-head{display:flex; align-items:center; justify-content:space-between; margin:0 2px 10px;}
+.cal-head .m{font-size:16px; font-weight:800;}
+.streak-chip{font-size:12px; font-weight:800; color:#B5631A; background:#FFF0E0; border:1px solid #F3D8A6; padding:6px 11px; border-radius:20px;}
+.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:5px;}
+.cal .wd{font-size:10.5px; font-weight:800; color:var(--ink-soft); text-align:center; padding:4px 0;}
+.cal .cell{aspect-ratio:1; border-radius:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--ink-soft); background:#F1F8F6; border:1px solid transparent; position:relative;}
+.cal .cell.empty{background:transparent;}
+.cal .cell.lv1{background:#CFF0E9; color:var(--mint-d);}
+.cal .cell.lv2{background:#7FE0D1; color:#07463F;}
+.cal .cell.lv3{background:var(--mint); color:#fff;}
+.cal .cell.today{border-color:var(--warn); box-shadow:0 0 0 2px rgba(232,146,59,.25);}
+.cal .cell .cc{font-size:8px; font-weight:800; margin-top:1px;}
+.cal-legend{display:flex; gap:12px; justify-content:center; margin-top:11px; font-size:10.5px; font-weight:700; color:var(--ink-soft);}
+.cal-legend span{display:flex; align-items:center; gap:5px;}
+.cal-legend i{width:12px; height:12px; border-radius:4px; display:inline-block;}
+.score-top{display:flex; align-items:center; gap:14px;}
+.score-ring{width:92px; height:92px; position:relative; flex:0 0 auto;}
+.score-ring .s-v{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.score-ring .s-v b{font-size:26px; font-weight:800; color:var(--mint-d); letter-spacing:-.5px;}
+.score-ring .s-v span{font-size:9px; font-weight:800; color:var(--ink-soft);}
+.score-side{flex:1;}
+.score-side .st{font-size:15px; font-weight:800;}
+.score-side .sd{font-size:11.5px; color:var(--ink-soft); font-weight:600; line-height:1.5; margin-top:3px;}
+.brk{margin-top:12px;}
+.brk .row{display:flex; align-items:center; gap:10px; margin-bottom:9px;}
+.brk .row .bl{font-size:12px; font-weight:800; width:92px; flex:0 0 auto;}
+.brk .row .bbar{flex:1; height:8px; background:#E6F4F1; border-radius:5px; overflow:hidden;}
+.brk .row .bbar>i{display:block; height:100%; background:linear-gradient(90deg,var(--mint),var(--mint-l)); border-radius:5px;}
+.brk .row .bv{font-size:11.5px; font-weight:800; color:var(--mint-d); width:34px; text-align:right; flex:0 0 auto;}
+/* ---------- replace (brush) ---------- */
+.rep-top{text-align:center; padding:6px 0 2px;}
+.rep-ring{width:150px; height:150px; position:relative; margin:4px auto 8px;}
+.rep-ring .rv{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.rep-ring .rv b{font-size:34px; font-weight:800; letter-spacing:-1px;}
+.rep-ring .rv .d{font-size:12px; font-weight:800; color:var(--ink-soft); margin-top:2px;}
+.rep-ring .rv .rl{font-size:10.5px; font-weight:700; color:var(--ink-soft); margin-top:5px;}
+.rep-info{font-size:12.5px; font-weight:600; color:var(--ink-soft); line-height:1.6;}
+.rep-info b{color:var(--ink);}
+.rep-warn{background:#FDECE7; border:1px solid #F3C3B5; color:#B23A1E; font-size:12.5px; font-weight:800; padding:11px 13px; border-radius:13px; margin:11px 0; line-height:1.5;}
+.rep-ok{background:#E4F9EE; border:1px solid #B9ECCF; color:#17864E; font-size:12.5px; font-weight:800; padding:11px 13px; border-radius:13px; margin:11px 0; line-height:1.5;}
+/* ---------- brush wear comparison ---------- */
+.brush-compare{display:flex; gap:10px; margin-top:2px;}
+.bc-item{flex:1; text-align:center; border:1.5px solid var(--line); border-radius:15px; padding:12px 8px 11px; background:#F7FCFB;}
+.bc-item.bad{border-color:#F3C3B5; background:#FDF3F0;}
+.bc-item svg{width:100%; max-width:118px; height:auto; display:block; margin:0 auto 6px;}
+.bc-item .bct{font-size:12.5px; font-weight:800;}
+.bc-item.good .bct{color:var(--mint-d);}
+.bc-item.bad .bct{color:#C33B1C;}
+.bc-item .bcs{font-size:10.5px; font-weight:600; color:var(--ink-soft); margin-top:2px; line-height:1.4;}
+.bc-caption{margin-top:11px; background:#FDECE7; border:1px solid #F3C3B5; color:#B23A1E; font-size:12.5px; font-weight:800; line-height:1.5; padding:10px 12px; border-radius:13px; text-align:center;}
+.bc-caption b{color:#8F2B13;}
+/* ---------- checkout / order ---------- */
+.ck-prod{display:flex; gap:12px; align-items:center; padding:2px;}
+.ck-prod .ck-pic{width:58px; height:58px; border-radius:14px; background:#EAF8F5; display:flex; align-items:center; justify-content:center; font-size:30px; flex:0 0 auto;}
+.ck-prod .ck-pn{font-size:15px; font-weight:800;}
+.ck-prod .ck-pc{font-size:13px; font-weight:800; color:var(--mint-d); margin-top:2px;}
+.ck-prod .ck-pd{font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:1px;}
+.form-field{margin-bottom:11px;}
+.form-field label{display:block; font-size:12px; font-weight:800; margin:0 2px 6px; color:var(--ink);}
+.form-field input{width:100%; font-family:inherit; font-size:13.5px; font-weight:600; color:var(--ink); border:1.5px solid var(--line); border-radius:12px; padding:11px 12px; background:#F7FCFB; outline:none;}
+.form-field input:focus{border-color:var(--mint);}
+.ship-confirm{display:flex; gap:10px; align-items:flex-start; background:#EAF8F5; border:1px solid var(--line); border-radius:13px; padding:11px 12px; margin:4px 0 11px;}
+.ship-confirm .sc-ic{font-size:17px; flex:0 0 auto;}
+.ship-confirm p{margin:0; font-size:12px; font-weight:700; line-height:1.5; color:var(--mint-d);}
+.ship-confirm b{color:var(--ink);}
+.order-badge{display:inline-flex; align-items:center; gap:6px; background:#E4F7F3; border:1px solid var(--line); color:var(--mint-d); font-size:11.5px; font-weight:800; padding:6px 11px; border-radius:20px;}
+.order-steps{margin:6px 0 2px; padding:0; list-style:none;}
+.order-steps li{display:flex; gap:11px; align-items:flex-start; position:relative; padding:0 0 16px 0;}
+.order-steps li:last-child{padding-bottom:0;}
+.order-steps li .os-dot{width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:var(--mint); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; z-index:1;}
+.order-steps li.pending .os-dot{background:#E6F4F1; color:var(--ink-soft);}
+.order-steps li:not(:last-child)::before{content:''; position:absolute; left:12.5px; top:26px; bottom:0; width:2px; background:var(--line);}
+.order-steps .os-t{font-size:13.5px; font-weight:800;}
+.order-steps li.pending .os-t{color:var(--ink-soft);}
+.order-steps .os-s{font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:2px; line-height:1.45;}
+.photo-opt{display:flex; gap:10px; align-items:flex-start; background:#F7FCFB; border:1.5px dashed var(--line); border-radius:13px; padding:11px 12px; margin:2px 0 12px; cursor:pointer;}
+.photo-opt input{width:20px; height:20px; margin-top:1px; accent-color:var(--mint); flex:0 0 auto;}
+.photo-opt .po-t{font-size:12.5px; font-weight:800; display:block;}
+.photo-opt .po-s{font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:2px; line-height:1.45; display:block;}
+/* ---------- bristle finder ---------- */
+.q-row{padding:12px 0; border-top:1px dashed var(--line);}
+.q-row:first-child{border-top:0;}
+.q-row .qq{font-size:13px; font-weight:700; margin-bottom:8px; line-height:1.4;}
+.yn{display:flex; gap:8px;}
+.yn button{flex:1; border:1.5px solid var(--line); background:var(--card); font-family:inherit; font-size:13px; font-weight:800; color:var(--ink-soft); padding:9px 0; border-radius:11px; cursor:pointer; transition:.15s;}
+.yn button.yes.on{background:var(--warn); border-color:var(--warn); color:#fff;}
+.yn button.no.on{background:var(--mint); border-color:var(--mint); color:#fff;}
+.bristle-types{display:flex; flex-direction:column; gap:9px; margin-top:4px;}
+.bt-card{display:flex; gap:11px; align-items:flex-start; border:1.5px solid var(--line); border-radius:14px; padding:12px; background:#F7FCFB;}
+.bt-card.rec{border-color:var(--mint); background:#EAF8F5; box-shadow:0 5px 14px rgba(24,185,166,.14);}
+.bt-card .bti{width:44px; height:44px; flex:0 0 auto;}
+.bt-card .btt b{font-size:13.5px; font-weight:800;}
+.bt-card .btt .rec-badge{font-size:10px; font-weight:800; color:#fff; background:var(--mint); padding:2px 8px; border-radius:20px; margin-left:6px; white-space:nowrap;}
+.bt-card .btt p{margin:4px 0 0; font-size:11.5px; line-height:1.5; font-weight:600; color:var(--ink-soft);}
+/* ---------- content lists ---------- */
+.subtabs{display:flex; gap:6px; margin:0 0 12px; background:#E3F4F0; padding:5px; border-radius:16px; border:1px solid var(--line);}
+.subtab{flex:1; border:0; background:transparent; font-family:inherit; font-size:13px; font-weight:800; color:var(--ink-soft); padding:9px 0; border-radius:12px; cursor:pointer; transition:.2s;}
+.subtab.active{background:var(--card); color:var(--mint-d); box-shadow:0 3px 9px rgba(16,50,46,.1);}
+.subpane{display:none;} .subpane.active{display:block;}
+.ill{display:flex; justify-content:center; padding:4px 0 2px;}
+.ill svg{width:100%; max-width:300px; height:auto;}
+.steps{list-style:none; margin:12px 0 0; padding:0;}
+.steps li{display:flex; gap:11px; align-items:flex-start; padding:9px 0; border-top:1px dashed var(--line);}
+.steps li:first-child{border-top:0;}
+.steps .num{width:25px; height:25px; flex:0 0 auto; border-radius:50%; background:var(--mint); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+.steps p{margin:0; font-size:13.5px; line-height:1.48; font-weight:600;}
+.steps small{color:var(--ink-soft); font-weight:600;}
+.tipbox{margin-top:12px; background:#EAF8F5; border:1px solid var(--line); border-radius:14px; padding:11px 13px; font-size:12.8px; line-height:1.5; font-weight:700; color:var(--mint-d);}
+.fact{display:flex; gap:11px; align-items:flex-start; padding:11px 0; border-top:1px dashed var(--line);}
+.fact:first-of-type{border-top:0;}
+.fact .fn{width:24px; height:24px; flex:0 0 auto; border-radius:8px; background:var(--mint); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+.fact p{margin:0; font-size:13px; line-height:1.5; font-weight:600;}
+.info-card{display:flex; gap:12px; align-items:flex-start; margin-bottom:10px;}
+.info-card .ii{font-size:26px; flex:0 0 auto;}
+.info-card .it b{font-size:13.5px; font-weight:800; display:block; margin-bottom:3px;}
+.info-card .it p{margin:0; font-size:12.5px; line-height:1.5; font-weight:600; color:var(--ink-soft);}
+/* ---------- doctor ---------- */
+.flow{display:flex; align-items:center; justify-content:space-between; gap:4px; margin:4px 0 2px;}
+.flow .fstep{flex:1; text-align:center;}
+.flow .fstep .fc{width:46px; height:46px; border-radius:14px; background:#EAF8F5; display:flex; align-items:center; justify-content:center; font-size:22px; margin:0 auto 5px;}
+.flow .fstep .fl{font-size:10.5px; font-weight:800; color:var(--ink-soft); line-height:1.3;}
+.flow .arr{color:var(--mint); font-weight:800; font-size:16px; flex:0 0 auto; padding-bottom:16px;}
+.consent-box{background:#FFF8EE; border:1px solid #F3D8A6; border-radius:14px; padding:13px; margin:12px 0;}
+.consent-box .cb-t{font-size:13px; font-weight:800; color:#8A5A1C; margin-bottom:7px;}
+.consent-box ul{margin:0; padding-left:17px;}
+.consent-box li{font-size:12px; line-height:1.55; font-weight:600; color:#8A5A1C; margin-bottom:3px;}
+/* ---------- menu list screen ---------- */
+.ml-item{display:flex; gap:12px; align-items:center; padding:14px 2px; border-bottom:1px solid var(--line); cursor:pointer;}
+.ml-item:last-child{border-bottom:0;}
+.ml-item .mli{width:38px; height:38px; border-radius:12px; flex:0 0 auto; background:linear-gradient(145deg,var(--mint-l),var(--mint)); display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff; font-weight:800;}
+.ml-item .mlt{flex:1; min-width:0;}
+.ml-item .mlt b{font-size:14px; font-weight:800; display:block;}
+.ml-item .mlt span{font-size:11.5px; color:var(--ink-soft); font-weight:600;}
+.ml-item .chev{color:var(--ink-soft); font-size:18px; flex:0 0 auto;}
+.dev-reset{margin-top:16px; text-align:center;}
+.dev-reset button{font-family:inherit; font-size:11.5px; font-weight:700; color:var(--ink-soft); background:transparent; border:1px dashed var(--line); padding:9px 16px; border-radius:20px; cursor:pointer;}
+/* ---------- bottom nav ---------- */
+#bnav{flex:0 0 auto; display:none; border-top:1px solid var(--line); background:rgba(255,255,255,.95); backdrop-filter:blur(6px);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
+#bnav.show{display:flex;}
+.nav-i{flex:1; border:0; background:transparent; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 0; cursor:pointer; color:var(--ink-soft);}
+.nav-i svg{width:22px; height:22px;}
+.nav-i .nl{font-size:10px; font-weight:800;}
+.nav-i.active{color:var(--mint-d);}
+.nav-i.verify-cta{position:relative;}
+.nav-i.verify-cta .vc{width:46px; height:46px; margin-top:-16px; border-radius:50%; background:linear-gradient(145deg,var(--mint-l),var(--mint)); display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px rgba(24,185,166,.4); color:#fff;}
+.nav-i.verify-cta .vc svg{width:24px; height:24px;}
+/* ---------- footer note ---------- */
+.foot-note{font-size:9.5px; line-height:1.5; color:var(--ink-soft); text-align:center; font-weight:500; margin:14px 4px 0;}
+/* ---------- overlay / celebration ---------- */
+#overlay{position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:40; background:rgba(16,50,46,.45); padding:24px;}
+#overlay.show{display:flex;}
+.cele{background:#fff; border-radius:22px; padding:26px 22px 20px; text-align:center; max-width:320px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,.3); position:relative; overflow:hidden; animation:pop .4s cubic-bezier(.2,1.3,.5,1);}
+@keyframes pop{from{transform:scale(.8); opacity:0;} to{transform:scale(1); opacity:1;}}
+.cele .coin{width:84px; height:84px; margin:0 auto 10px; border-radius:50%; background:radial-gradient(circle at 36% 32%, #FFE79A, var(--gold)); display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:800; color:#8A6100; box-shadow:0 8px 18px rgba(242,183,5,.4); animation:coinspin 1.1s ease;}
+@keyframes coinspin{0%{transform:rotateY(0) scale(.5);}60%{transform:rotateY(540deg) scale(1.08);}100%{transform:rotateY(540deg) scale(1);}}
+.cele .ctitle{font-size:21px; font-weight:800; letter-spacing:-.5px; margin-bottom:5px;}
+.cele .cpts{font-size:30px; font-weight:800; color:var(--gold); letter-spacing:-1px; margin-bottom:6px;}
+.cele .cdesc{font-size:12.5px; color:var(--ink-soft); font-weight:600; line-height:1.55; margin-bottom:16px;}
+.cele .cdesc b{color:var(--mint-d);}
+.cele .btn{margin-bottom:0;}
+.confetti{position:absolute; top:-12px; width:8px; height:14px; border-radius:2px; opacity:.9; animation:fall 1.5s ease-in forwards;}
+@keyframes fall{to{transform:translateY(320px) rotate(360deg); opacity:0;}}
+.generic-modal{background:#fff; border-radius:20px; padding:22px 20px 18px; text-align:center; max-width:320px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,.3); animation:pop .3s ease;}
+.generic-modal .gm-i{font-size:40px; margin-bottom:8px;}
+.generic-modal .gm-t{font-size:18px; font-weight:800; margin-bottom:6px;}
+.generic-modal .gm-d{font-size:13px; color:var(--ink-soft); font-weight:600; line-height:1.55; margin-bottom:16px;}
+.generic-modal .gm-d b{color:var(--mint-d);}
+.generic-modal .btnrow .btn{margin:0;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="appHeader">
+    <div class="logo" id="hLogo" aria-hidden="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3.4c-2.1-1.6-5.2-1.5-6.8.6-1.5 2-1 4.4-.2 7 .6 1.9.5 3.4 1.2 4.9.5 1.1 1.3 1.9 2.1 1.9 1 0 1.1-1.3 1.3-2.6.2-1.1.5-2 1.4-2s1.2.9 1.4 2c.2 1.3.3 2.6 1.3 2.6.8 0 1.6-.8 2.1-1.9.7-1.5.6-3 1.2-4.9.8-2.6 1.3-5-.2-7-1.6-2.1-4.7-2.2-6.8-.6z" fill="#fff"/>
+      </svg>
+    </div>
+    <button class="hbtn-back" id="hBack" style="display:none" aria-label="뒤로">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#5B7470" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="brand">
+      <h1 id="hTitle">루덴스 <b>양치 인증</b></h1>
+      <div class="tag" id="hTag">하루 3번, 닦고 인증하고 포인트 받기</div>
+    </div>
+    <div class="draft-badge">Draft · 시연용 모의</div>
+  </header>
+
+  <main id="screens">
+    <section class="screen" id="s-onboarding"></section>
+    <section class="screen" id="s-home"></section>
+    <section class="screen" id="s-verify"></section>
+    <section class="screen" id="s-shop"></section>
+    <section class="screen" id="s-checkout"></section>
+    <section class="screen" id="s-calendar"></section>
+    <section class="screen" id="s-replace"></section>
+    <section class="screen" id="s-menu"></section>
+    <section class="screen" id="s-guide"></section>
+    <section class="screen" id="s-clean"></section>
+    <section class="screen" id="s-trivia"></section>
+    <section class="screen" id="s-doctor"></section>
+    <section class="screen" id="s-bristle"></section>
+  </main>
+
+  <nav id="bnav">
+    <button class="nav-i" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      <span class="nl">홈</span>
+    </button>
+    <button class="nav-i" data-nav="calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+      <span class="nl">캘린더</span>
+    </button>
+    <button class="nav-i verify-cta" data-nav="verify">
+      <span class="vc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      <span class="nl">인증</span>
+    </button>
+    <button class="nav-i" data-nav="shop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="nl">포인트샵</span>
+    </button>
+    <button class="nav-i" data-nav="menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="nl">전체메뉴</span>
+    </button>
+  </nav>
+
+  <div id="overlay"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ========================================================================
+   STATE  (simulated persistence in localStorage)
+   ======================================================================== */
+var LS_KEY='chika_state';
+var TODAY=new Date(2026,10,25);            // fixed demo "today": 2026-11-25
+function pad(n){return n<10?'0'+n:''+n;}
+function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function offsetDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x;}
+var TODAY_KEY=dateKey(TODAY);
+
+/* 하루 3회 인증 = 시간대 3칸, 칸마다 하루 1번만 적립. 자기 전(저녁) 양치는 2배 (류래춘 이사 12-15).
+   아침 03:00–10:59 · 점심 11:00–15:59 · 저녁(자기 전) 16:00–다음 날 01:59. 자정~01:59는 전날 저녁 칸으로 친다.
+   02:00–02:59는 적립 없음. 어린이·성인 같은 점수. (시연은 날짜가 TODAY로 고정이라 전날 귀속은 실서비스에서 처리) */
+var SLOTS=[{k:'m',n:'아침',pts:50,time:'03~11시'},{k:'l',n:'점심',pts:50,time:'11~16시'},{k:'e',n:'저녁',full:'저녁(자기 전)',pts:100,time:'16~다음날 02시'}];
+var OFF_MSG='지금은 인증 시간이 아니에요 (새벽 3시부터 아침 인증)';
+var DAY_MAX=200;
+function slotOf(k){ for(var i=0;i<SLOTS.length;i++) if(SLOTS[i].k===k) return SLOTS[i]; return SLOTS[0]; }
+function slotOfHour(h){ return (h>=3&&h<11)?'m':(h>=11&&h<16)?'l':(h>=16||h<2)?'e':null; }   /* 02시대 = null(적립 없음) */
+function slotNow(){ return slotOfHour(new Date().getHours()); }
+function slotsFromCount(n,i){ return n>=3?'mle':n===2?(i%2?'me':'ml'):n===1?(i%2?'m':'e'):''; }
+function slotPts(str){ var t=0; SLOTS.forEach(function(sl){ if(str&&str.indexOf(sl.k)>=0) t+=sl.pts; }); return t; }
+function todayStr(){ return SLOTS.map(function(sl){return state.todaySlots[sl.k]?sl.k:'';}).join(''); }
+function dayPts(i){ return i===0?slotPts(todayStr()):slotPts(state.slotHist[dateKey(offsetDays(TODAY,-i))]||''); }
+function seedHistory(){
+  // offset(days ago) -> brushings that day; builds an 8-day live streak + earlier fill
+  var pat=[3,2,3,3,2,3,3,2, 0, 3,2,2,3,3,2,3, 1,0,3,2,3];
+  var h={};
+  for(var i=1;i<=pat.length;i++){ if(pat[i-1]>0) h[dateKey(offsetDays(TODAY,-i))]=pat[i-1]; }
+  return h;
+}
+function freshState(){
+  return {
+    profile:null,                 // {age, sex, type:'adult'|'kid', consent}
+    points:320,
+    todayCount:0,
+    history:seedHistory(),
+    todaySlots:{m:false,l:false,e:false},
+    slotHist:null,
+    brushRegisterDate:dateKey(offsetDays(TODAY,-79)),  // ~79일 사용 → 교체 임박
+    regularity:74,                // mock 시간대 규칙성 %
+    doctorRequested:false,
+    doctorPhoto:false,
+    purchases:[],
+    shipping:{name:'홍길동', phone:'010-1234-5678', addr:'서울특별시 중구 세종대로 110', addr2:'1004호'},
+    orders:[]
+  };
+}
+function migrate(s){
+  if(!s.orders) s.orders=[];
+  if(!s.shipping) s.shipping={name:'홍길동', phone:'010-1234-5678', addr:'서울특별시 중구 세종대로 110', addr2:'1004호'};
+  if(typeof s.doctorPhoto!=='boolean') s.doctorPhoto=false;
+  if(!s.todaySlots){ var tc=s.todayCount||0; s.todaySlots={m:tc>=1,l:tc>=2,e:tc>=3}; }
+  if(!s.slotHist){ s.slotHist={}; var hk=Object.keys(s.history||{}).sort(); hk.forEach(function(k,i){ s.slotHist[k]=slotsFromCount(s.history[k],i); }); }
+  if(s.profile && s.profile.type!=='kid' && s.profile.type!=='adult'){ var ag=parseInt(s.profile.age,10); s.profile.type=(isNaN(ag)||ag<13)?'kid':'adult'; }
+  return s;
+}
+var state=load();
+function load(){
+  try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var s=JSON.parse(raw); if(s&&typeof s==='object') return migrate(s); } }catch(e){}
+  var f=migrate(freshState()); try{ localStorage.setItem(LS_KEY,JSON.stringify(f)); }catch(e){} return f;
+}
+function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
+function resetDemo(){ state=migrate(freshState()); save(); }
+
+function computeStreak(){
+  var s=0;
+  for(var i=0;i<400;i++){
+    var c = (i===0)? state.todayCount : (state.history[dateKey(offsetDays(TODAY,-i))]||0);
+    if(c>=1) s++; else { if(i===0) continue; else break; }
+  }
+  return s;
+}
+function last14(){
+  var days=[];
+  for(var i=0;i<14;i++){ var c=(i===0)?state.todayCount:(state.history[dateKey(offsetDays(TODAY,-i))]||0); days.push(c); }
+  return days;
+}
+function habit(){
+  var streak=computeStreak();
+  var d14=last14();
+  var three=0; d14.forEach(function(c){ if(c>=3) three++; });
+  var ptsSum=0; for(var i=0;i<14;i++) ptsSum+=dayPts(i);
+  var ptsRate=ptsSum/(14*DAY_MAX);   /* 14일 하루 점수 평균 / 200 — 자기 전 양치가 2배로 반영 */
+  var streakComp=Math.min(streak,14)/14*40;
+  var rate3=ptsRate*35;
+  var regComp=state.regularity/100*25;
+  var total=Math.round(streakComp+rate3+regComp);
+  return {total:total, streak:streak, streakComp:Math.round(streakComp), rate3:Math.round(rate3),
+          rate3pct:Math.round(ptsRate*100), regComp:Math.round(regComp), reg:state.regularity, three:three};
+}
+
+/* ========================================================================
+   DENTAL GEOMETRY  (reused from current app; parameterized by id-prefix)
+   ======================================================================== */
+var UA={cx:150,cy:270,a0:232,a1:308};
+var LA={cx:150,cy:30, a0:52, a1:128};
+var RO=200, RI=172;
+var B1=RI+(RO-RI)/3, B2=RI+2*(RO-RI)/3;
+function pt(cx,cy,ang,r){var a=ang*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)];}
+function f(x){return x.toFixed(1);}
+function arcSeg(ar,a0,a1,r){
+  var dir=a1>=a0?1:-1, s='';
+  for(var a=a0; dir>0?a<a1:a>a1; a+=dir*2){var p=pt(ar.cx,ar.cy,a,r); s+='L'+f(p[0])+' '+f(p[1]);}
+  var pe=pt(ar.cx,ar.cy,a1,r); return s+'L'+f(pe[0])+' '+f(pe[1]);
+}
+function annSector(ar,rIn,rOut){
+  var p0=pt(ar.cx,ar.cy,ar.a0,rOut);
+  return 'M'+f(p0[0])+' '+f(p0[1])+arcSeg(ar,ar.a0,ar.a1,rOut)+arcSeg(ar,ar.a1,ar.a0,rIn)+'Z';
+}
+function layoutTeeth(ar){
+  var tF=['incisorC','incisorL','canine','premolar','molar'];
+  var wF=[1.1,0.92,0.84,1.0,1.32];
+  var types=tF.slice().reverse().concat(tF), ws=wF.slice().reverse().concat(wF);
+  var tot=0; ws.forEach(function(w){tot+=w;});
+  var span=ar.a1-ar.a0, cum=0, out=[];
+  for(var i=0;i<types.length;i++){
+    var tw=span*ws[i]/tot;
+    out.push({type:types[i], ang:ar.a0+cum+tw/2, aw:tw});
+    cum+=tw;
+  }
+  return out;
+}
+function toothShape(type,hw,hh,P){
+  var d, det='';
+  if(type==='incisorC'||type==='incisorL'){
+    d='M'+f(-hw)+' '+f(hh*0.4)
+     +'C'+f(-hw)+' '+f(hh*0.96)+' '+f(-hw*0.46)+' '+f(hh)+' 0 '+f(hh)
+     +'C'+f(hw*0.46)+' '+f(hh)+' '+f(hw)+' '+f(hh*0.96)+' '+f(hw)+' '+f(hh*0.4)
+     +'C'+f(hw)+' '+f(-hh*0.5)+' '+f(hw*0.78)+' '+f(-hh)+' '+f(hw*0.34)+' '+f(-hh)
+     +'L'+f(-hw*0.34)+' '+f(-hh)
+     +'C'+f(-hw*0.78)+' '+f(-hh)+' '+f(-hw)+' '+f(-hh*0.5)+' '+f(-hw)+' '+f(hh*0.4)+'Z';
+    det='<ellipse cx="'+f(-hw*0.05)+'" cy="'+f(hh*0.18)+'" rx="'+f(hw*0.58)+'" ry="'+f(hh*0.64)+'" fill="url(#'+P+'sheenV)"/>'
+      +'<ellipse cx="'+f(-hw*0.22)+'" cy="'+f(-hh*0.34)+'" rx="'+f(hw*0.28)+'" ry="'+f(hh*0.26)+'" fill="#FFFFFF" opacity="0.8"/>'
+      +'<g stroke="#DBE8E3" stroke-width="0.7" stroke-opacity="0.45" stroke-linecap="round" fill="none">'
+      +'<path d="M'+f(-hw*0.34)+' '+f(hh*0.74)+'V'+f(hh*0.05)+'"/>'
+      +'<path d="M0 '+f(hh*0.8)+'V'+f(hh*0.08)+'"/>'
+      +'<path d="M'+f(hw*0.34)+' '+f(hh*0.74)+'V'+f(hh*0.05)+'"/></g>';
+  } else if(type==='canine'){
+    d='M0 '+f(hh)
+     +'Q'+f(hw*0.62)+' '+f(hh*0.9)+' '+f(hw*0.92)+' '+f(hh*0.22)
+     +'C'+f(hw)+' '+f(-hh*0.45)+' '+f(hw*0.72)+' '+f(-hh)+' '+f(hw*0.3)+' '+f(-hh)
+     +'L'+f(-hw*0.3)+' '+f(-hh)
+     +'C'+f(-hw*0.72)+' '+f(-hh)+' '+f(-hw)+' '+f(-hh*0.45)+' '+f(-hw*0.92)+' '+f(hh*0.22)
+     +'Q'+f(-hw*0.62)+' '+f(hh*0.9)+' 0 '+f(hh)+'Z';
+    det='<ellipse cx="'+f(-hw*0.08)+'" cy="'+f(hh*0.1)+'" rx="'+f(hw*0.46)+'" ry="'+f(hh*0.66)+'" fill="url(#'+P+'sheenV)"/>'
+      +'<ellipse cx="'+f(-hw*0.18)+'" cy="'+f(-hh*0.3)+'" rx="'+f(hw*0.24)+'" ry="'+f(hh*0.3)+'" fill="#FFFFFF" opacity="0.8"/>'
+      +'<path d="M0 '+f(hh*0.92)+'V'+f(-hh*0.25)+'" stroke="#DBE8E3" stroke-width="0.8" stroke-opacity="0.5" stroke-linecap="round" fill="none"/>';
+  } else if(type==='premolar'){
+    d='M'+f(-hw)+' 0'
+     +'C'+f(-hw)+' '+f(hh*0.72)+' '+f(-hw*0.5)+' '+f(hh)+' 0 '+f(hh)
+     +'C'+f(hw*0.5)+' '+f(hh)+' '+f(hw)+' '+f(hh*0.72)+' '+f(hw)+' 0'
+     +'C'+f(hw)+' '+f(-hh*0.72)+' '+f(hw*0.5)+' '+f(-hh)+' 0 '+f(-hh)
+     +'C'+f(-hw*0.5)+' '+f(-hh)+' '+f(-hw)+' '+f(-hh*0.72)+' '+f(-hw)+' 0Z';
+    var pcy=hh*0.44, prx=hw*0.66, pry=hh*0.48;
+    det='<ellipse cx="0" cy="0" rx="'+f(hw*0.78)+'" ry="'+f(hh*0.34)+'" fill="url(#'+P+'fossa)"/>'
+      +'<path d="M'+f(-hw*0.48)+' 0H'+f(hw*0.48)+'" stroke="#A8BFB9" stroke-opacity="0.28" stroke-width="'+f(hh*0.12)+'" stroke-linecap="round" fill="none"/>'
+      +'<g fill="url(#'+P+'cuspBump)">'
+      +'<ellipse cx="0" cy="'+f(-pcy)+'" rx="'+f(prx)+'" ry="'+f(pry)+'"/>'
+      +'<ellipse cx="0" cy="'+f(pcy)+'" rx="'+f(prx)+'" ry="'+f(pry)+'"/></g>'
+      +'<g fill="#FFFFFF" opacity="0.92">'
+      +'<ellipse cx="'+f(-prx*0.28)+'" cy="'+f(-pcy-pry*0.3)+'" rx="'+f(prx*0.3)+'" ry="'+f(pry*0.22)+'"/>'
+      +'<ellipse cx="'+f(-prx*0.28)+'" cy="'+f(pcy-pry*0.3)+'" rx="'+f(prx*0.3)+'" ry="'+f(pry*0.22)+'"/></g>';
+  } else {
+    d='M'+f(-hw)+' '+f(-hh*0.58)
+     +'Q'+f(-hw)+' '+f(-hh)+' '+f(-hw*0.58)+' '+f(-hh)
+     +'L'+f(hw*0.58)+' '+f(-hh)
+     +'Q'+f(hw)+' '+f(-hh)+' '+f(hw)+' '+f(-hh*0.58)
+     +'L'+f(hw)+' '+f(hh*0.58)
+     +'Q'+f(hw)+' '+f(hh)+' '+f(hw*0.58)+' '+f(hh)
+     +'L'+f(-hw*0.58)+' '+f(hh)
+     +'Q'+f(-hw)+' '+f(hh)+' '+f(-hw)+' '+f(hh*0.58)+'Z';
+    var mcx=hw*0.46, mcy=hh*0.45, mrx=hw*0.5, mry=hh*0.5;
+    det='<ellipse cx="0" cy="0" rx="'+f(hw*0.8)+'" ry="'+f(hh*0.8)+'" fill="url(#'+P+'fossa)"/>'
+      +'<g stroke="#A8BFB9" stroke-opacity="0.26" stroke-linecap="round" fill="none">'
+      +'<path d="M'+f(-hw*0.58)+' 0H'+f(hw*0.58)+'" stroke-width="'+f(hh*0.1)+'"/>'
+      +'<path d="M0 '+f(-hh*0.58)+'V'+f(hh*0.58)+'" stroke-width="'+f(hw*0.1)+'"/></g>'
+      +'<g fill="url(#'+P+'cuspBump)">'
+      +'<ellipse cx="'+f(-mcx)+'" cy="'+f(-mcy)+'" rx="'+f(mrx)+'" ry="'+f(mry)+'"/>'
+      +'<ellipse cx="'+f(mcx)+'" cy="'+f(-mcy)+'" rx="'+f(mrx)+'" ry="'+f(mry)+'"/>'
+      +'<ellipse cx="'+f(-mcx)+'" cy="'+f(mcy)+'" rx="'+f(mrx)+'" ry="'+f(mry)+'"/>'
+      +'<ellipse cx="'+f(mcx)+'" cy="'+f(mcy)+'" rx="'+f(mrx)+'" ry="'+f(mry)+'"/></g>'
+      +'<g fill="#FFFFFF" opacity="0.95">'
+      +'<ellipse cx="'+f(-mcx-mrx*0.24)+'" cy="'+f(-mcy-mry*0.3)+'" rx="'+f(mrx*0.32)+'" ry="'+f(mry*0.24)+'"/>'
+      +'<ellipse cx="'+f(mcx-mrx*0.24)+'" cy="'+f(-mcy-mry*0.3)+'" rx="'+f(mrx*0.32)+'" ry="'+f(mry*0.24)+'"/>'
+      +'<ellipse cx="'+f(-mcx-mrx*0.24)+'" cy="'+f(mcy-mry*0.3)+'" rx="'+f(mrx*0.32)+'" ry="'+f(mry*0.24)+'"/>'
+      +'<ellipse cx="'+f(mcx-mrx*0.24)+'" cy="'+f(mcy-mry*0.3)+'" rx="'+f(mrx*0.32)+'" ry="'+f(mry*0.24)+'"/></g>';
+  }
+  return {d:d, det:det};
+}
+function papilla(ar,ang,rBase,rTip){
+  var w=2.3;
+  var a=pt(ar.cx,ar.cy,ang-w,rBase), b=pt(ar.cx,ar.cy,ang,rTip), c=pt(ar.cx,ar.cy,ang+w,rBase);
+  var m1=pt(ar.cx,ar.cy,ang-w*0.45,(rBase+rTip)/2), m2=pt(ar.cx,ar.cy,ang+w*0.45,(rBase+rTip)/2);
+  return '<path d="M'+f(a[0])+' '+f(a[1])+'Q'+f(m1[0])+' '+f(m1[1])+' '+f(b[0])+' '+f(b[1])
+    +'Q'+f(m2[0])+' '+f(m2[1])+' '+f(c[0])+' '+f(c[1])+'Z" fill="#F4BBC2"/>';
+}
+function buildMouthHTML(P){
+  var defs='<defs>'
+    +'<radialGradient id="'+P+'enamel" cx="0.46" cy="0.34" r="0.74">'
+      +'<stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#F8FCFB"/>'
+      +'<stop offset="0.78" stop-color="#E7F0ED"/><stop offset="1" stop-color="#D3E0DB"/></radialGradient>'
+    +'<radialGradient id="'+P+'cuspBump" cx="0.38" cy="0.32" r="0.72">'
+      +'<stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#F5FAF8" stop-opacity="0.92"/>'
+      +'<stop offset="1" stop-color="#DCE7E3" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="'+P+'sheenV" cx="0.42" cy="0.28" r="0.72">'
+      +'<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.28"/>'
+      +'<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="'+P+'fossa" cx="0.5" cy="0.5" r="0.5">'
+      +'<stop offset="0" stop-color="#95ADA7" stop-opacity="0.55"/><stop offset="0.55" stop-color="#9FB6B0" stop-opacity="0.18"/>'
+      +'<stop offset="1" stop-color="#9FB6B0" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="'+P+'gumU" cx="150" cy="270" r="220" gradientUnits="userSpaceOnUse">'
+      +'<stop offset="0.66" stop-color="#DC8F99"/><stop offset="0.84" stop-color="#E9A6AF"/>'
+      +'<stop offset="0.93" stop-color="#F6C2C9"/><stop offset="1" stop-color="#FCD4D9"/></radialGradient>'
+    +'<radialGradient id="'+P+'gumL" cx="150" cy="30" r="220" gradientUnits="userSpaceOnUse">'
+      +'<stop offset="0.66" stop-color="#FCD4D9"/><stop offset="0.84" stop-color="#F3B6BD"/>'
+      +'<stop offset="0.93" stop-color="#E59CA5"/><stop offset="1" stop-color="#D4858F"/></radialGradient>'
+    +'<filter id="'+P+'toothShadow" x="-20%" y="-20%" width="140%" height="150%">'
+      +'<feDropShadow dx="0" dy="1.4" stdDeviation="1.4" flood-color="#415F59" flood-opacity="0.3"/></filter>'
+    +'<filter id="'+P+'gumShadow" x="-25%" y="-25%" width="150%" height="160%">'
+      +'<feDropShadow dx="0" dy="1.6" stdDeviation="2.4" flood-color="#B06A74" flood-opacity="0.4"/></filter>'
+    +'</defs>';
+  var gum='', teeth='', clipU='', clipL='';
+  [{ar:UA,key:'U'},{ar:LA,key:'L'}].forEach(function(o){
+    var ar=o.ar, row=layoutTeeth(ar), gid='url(#'+P+'gum'+o.key+')';
+    gum+='<path d="'+annSector(ar,RO-6,RO+15)+'" fill="'+gid+'"/>';
+    gum+='<path d="'+annSector(ar,RI-11,RI+3)+'" fill="'+gid+'" opacity="0.92"/>';
+    if(o.key==='U'){
+      gum+='<path d="'+annSector(ar,RO+8,RO+15)+'" fill="#FFE9EC" opacity="0.5"/>';
+      gum+='<path d="'+annSector(ar,RO-6,RO-2)+'" fill="#C27B86" opacity="0.38"/>';
+    } else {
+      gum+='<path d="'+annSector(ar,RO-6,RO+1)+'" fill="#FFE9EC" opacity="0.5"/>';
+      gum+='<path d="'+annSector(ar,RO+11,RO+15)+'" fill="#C27B86" opacity="0.38"/>';
+    }
+    for(var p=0;p<row.length-1;p++){ gum+=papilla(ar,row[p].ang+row[p].aw/2,RO+1,RO-10); }
+    teeth+='<path d="'+annSector(ar,RI-1,RO+1)+'" fill="#B4C6C1"/>';
+    var grp='';
+    row.forEach(function(t){
+      var rc=(RI+RO)/2, Pp=pt(ar.cx,ar.cy,t.ang,rc), deg=t.ang-90;
+      var depth={incisorC:0.8,incisorL:0.8,canine:0.88,premolar:0.96,molar:1.02}[t.type];
+      var hw=(t.aw*Math.PI/180)*rc*0.5, hh=(RO-RI)/2*depth;
+      var sh=toothShape(t.type,hw,hh,P);
+      var tf='translate('+f(Pp[0])+' '+f(Pp[1])+') rotate('+f(deg)+')';
+      grp+='<g transform="'+tf+'"><path d="'+sh.d+'" fill="url(#'+P+'enamel)" stroke="#C3D6D0" stroke-width="0.7"/>'+sh.det+'</g>';
+      var clip='<path transform="'+tf+'" d="'+sh.d+'"/>';
+      if(o.key==='U') clipU+=clip; else clipL+=clip;
+    });
+    teeth+='<g filter="url(#'+P+'toothShadow)">'+grp+'</g>';
+  });
+  var clips='<defs><clipPath id="'+P+'clipU">'+clipU+'</clipPath><clipPath id="'+P+'clipL">'+clipL+'</clipPath></defs>';
+  var rng=RO-RI, oO=RI+rng*0.42, cC1=RI+rng*0.24, cC2=RI+rng*0.76, iI=RI+rng*0.58;
+  var hi=''
+    +'<path class="hi" id="'+P+'hiUO" d="'+annSector(UA,oO,RO)+'" clip-path="url(#'+P+'clipU)"/>'
+    +'<path class="hi" id="'+P+'hiUI" d="'+annSector(UA,RI,iI)+'" clip-path="url(#'+P+'clipU)"/>'
+    +'<path class="hi" id="'+P+'hiUC" d="'+annSector(UA,cC1,cC2)+'" clip-path="url(#'+P+'clipU)"/>'
+    +'<path class="hi" id="'+P+'hiLO" d="'+annSector(LA,oO,RO)+'" clip-path="url(#'+P+'clipL)"/>'
+    +'<path class="hi" id="'+P+'hiLI" d="'+annSector(LA,RI,iI)+'" clip-path="url(#'+P+'clipL)"/>'
+    +'<path class="hi" id="'+P+'hiLC" d="'+annSector(LA,cC1,cC2)+'" clip-path="url(#'+P+'clipL)"/>'
+    +'<path class="hit" data-hi="hiUO" d="'+annSector(UA,B2,RO)+'"/>'
+    +'<path class="hit" data-hi="hiUI" d="'+annSector(UA,RI,B1)+'"/>'
+    +'<path class="hit" data-hi="hiUC" d="'+annSector(UA,B1,B2)+'"/>'
+    +'<path class="hit" data-hi="hiLO" d="'+annSector(LA,B2,RO)+'"/>'
+    +'<path class="hit" data-hi="hiLI" d="'+annSector(LA,RI,B1)+'"/>'
+    +'<path class="hit" data-hi="hiLC" d="'+annSector(LA,B1,B2)+'"/>';
+  return defs+clips+'<g filter="url(#'+P+'gumShadow)">'+gum+'</g>'+teeth+hi;
+}
+
+/* 닦는 법·단계·시간은 /follow/(거울 따라 닦기, 류래춘 이사 확정 12-14)와 같다.
+   바깥쪽: 오른쪽·앞·왼쪽 10초씩 / 안쪽·씹는 면 30초 / 혀 클리너 10초. 어린이는 보호자 마무리 30초를 더한다.
+   바깥·안쪽은 10초마다 '잇몸 경계 가로' 6초 → '이 사이 틈 세로' 4초. 씹는 면은 앞뒤로.
+   side R/L = 사용자의 오른쪽/왼쪽 (그림은 거울처럼 보이므로 화면 오른쪽 = 사용자 오른쪽). */
+var BASE_STEPS=[
+  {arch:'U',surf:'out', side:'R',dur:10,name:'윗니 바깥 · 오른쪽',chip:'위 오른쪽',  hi:'hiUO',ang:295},
+  {arch:'U',surf:'out', side:'F',dur:10,name:'윗니 바깥 · 앞',   chip:'위 앞니',    hi:'hiUO',ang:270},
+  {arch:'U',surf:'out', side:'L',dur:10,name:'윗니 바깥 · 왼쪽', chip:'위 왼쪽',    hi:'hiUO',ang:245},
+  {arch:'U',surf:'in',  side:null,dur:30,name:'윗니 안쪽',       chip:'윗니 안쪽',  hi:'hiUI',ang:270},
+  {arch:'U',surf:'chew',side:null,dur:30,name:'윗니 씹는 면',    chip:'윗니 씹는면',hi:'hiUC',ang:270},
+  {arch:'L',surf:'out', side:'L',dur:10,name:'아랫니 바깥 · 왼쪽',chip:'아래 왼쪽', hi:'hiLO',ang:115},
+  {arch:'L',surf:'out', side:'F',dur:10,name:'아랫니 바깥 · 앞', chip:'아래 앞니',  hi:'hiLO',ang:90},
+  {arch:'L',surf:'out', side:'R',dur:10,name:'아랫니 바깥 · 오른쪽',chip:'아래 오른쪽',hi:'hiLO',ang:65},
+  {arch:'L',surf:'in',  side:null,dur:30,name:'아랫니 안쪽',      chip:'아랫니 안쪽',hi:'hiLI',ang:90},
+  {arch:'L',surf:'chew',side:null,dur:30,name:'아랫니 씹는 면',   chip:'아랫니 씹는면',hi:'hiLC',ang:90},
+  {arch:'T',surf:'tongue',side:null,dur:10,name:'마무리 · 혀 클리너',chip:'혀 클리너',hi:null,ang:270}
+];
+var GUARD_STEP={arch:'U',surf:'guard',side:null,dur:30,name:'보호자 마무리',chip:'보호자 마무리',hi:null,ang:270};
+function stepsFor(kid){ return BASE_STEPS.concat(kid?[GUARD_STEP]:[]); }
+function stepsTotal(st){ return st.reduce(function(a,s){return a+s.dur;},0); }
+function durLabel(sec){ var m=Math.floor(sec/60), r=sec%60; return m+'분'+(r?' '+r+'초':''); }
+var PHASE_BLOCK=10, GUM_SEC=6;
+function phaseAt(st,t){ if(st.surf==='chew'||st.surf==='tongue'||st.surf==='guard') return st.surf; return (t%PHASE_BLOCK)<GUM_SEC?'gum':'gap'; }
+var PH={
+  gum:{tag:'잇몸 경계 · 가로로 ↔',
+    adult:{out:'칫솔모를 잇몸 경계에 비스듬히 대고 가로로 짧게 움직여요.', inn:'어금니 안쪽 잇몸 경계에 대고 가로로 짧게 움직여요.'},
+    kid:{out:'칫솔을 이와 잇몸 사이 선에 대고 옆으로 살살 쓱쓱!', inn:'안쪽 잇몸 선에 대고 옆으로 살살 쓱쓱!'}},
+  gap:{tag:'이 사이 틈 · 세로로 ↕',
+    adult:{out:'이 사이 틈은 세로로 짧게 움직여요.', inn:'앞니 안쪽은 칫솔을 세워 앞끝으로 위아래 짧게 닦아요.'},
+    kid:{out:'이 사이 틈은 위아래로 콕콕 짧게!', inn:'앞니 안쪽은 칫솔을 세워서 위아래로 콕콕!'}},
+  chew:{tag:'씹는 면 · 앞뒤로 ↔', adult:'씹는 면을 앞뒤로 짧게 문질러요.', kid:'씹는 면은 앞뒤로 쓱쓱!'},
+  tongue:{tag:'혀 클리너 · 한 방향', adult:'혀 클리너를 혀 안쪽에 가볍게 대고 혀끝 쪽으로 한 방향으로 3~5번 당겨요. 앞뒤로 문지르지 않아요.',
+    kid:'혀 클리너로 혀 안쪽에서 혀끝으로 살살 3~5번! 칫솔로는 닦지 않아요.'},
+  guard:{tag:'보호자 마무리', adult:'보호자가 잇몸 경계를 짧게 한 번 더 닦아 줘요.', kid:'머리를 보호자 무릎에 기대요. 보호자가 잇몸 경계를 짧게 한 번 더 닦아 줘요.'}
+};
+function phaseText(st,ph,kid){
+  var p=PH[ph], v=kid?p.kid:p.adult;
+  if(typeof v==='string') return v;
+  return st.surf==='in'?v.inn:v.out;
+}
+/* brush pose on the drawing: outer steps follow the arch; inner/chew keep the original poses */
+function stepPose(st){
+  if(st.surf==='out'){
+    var up=st.arch==='U', ar=up?UA:LA, base=up?-28:208, front=up?270:90, a=st.ang*Math.PI/180;
+    return {x:ar.cx+196*Math.cos(a), y:ar.cy+196*Math.sin(a), r:base+(st.ang-front)};
+  }
+  if(st.surf==='in') return st.arch==='U'?{x:150,y:94,r:156}:{x:150,y:206,r:28};
+  if(st.surf==='chew') return st.arch==='U'?{x:150,y:84,r:-6}:{x:150,y:216,r:186};
+  if(st.surf==='guard') return {x:150,y:74,r:-28};
+  return {x:150,y:150,r:0}; /* tongue: brush hidden */
+}
+
+/* ========================================================================
+   BRUSH GUIDE FACTORY  (reusable instance; P = unique id-prefix)
+   ======================================================================== */
+function prepBlock(P,kid){
+  var rows = kid
+    ? '<div class="amt"><span class="pdot rice"></span><b>3세 미만</b> 쌀알만큼</div>'
+      +'<div class="amt"><span class="pdot pea"></span><b>3세부터</b> 콩알만큼</div>'
+      +'<div class="note">불소치약(1,000ppm 안팎)은 보호자가 짜 주세요. 짠 뒤 물은 묻히지 않아요. 다 닦으면 뱉고, 삼키지 않게 함께해요.</div>'
+    : '<div class="amt"><span class="pdot pea"></span><b>불소치약</b> 콩알만큼</div>'
+      +'<div class="amt"><span class="pdot pea" style="width:11px;height:11px;background:#F2B705"></span><b>물은 묻히지 않기</b></div>'
+      +'<div class="note">모 속까지 눌러 짜요. 물을 묻히면 연마제·불소가 묽어지고, 거품만 많아져 덜 닦였는데도 다 닦은 느낌이 들고, 흘러내려요. 모가 뻣뻣하면 치약 짜기 전에 모만 살짝 적셔요. 헹굼은 가볍게 1~2번.</div>';
+  var GT='<span class="gtag">보호자</span>';
+  var list = kid
+    ? ['부드럽고 촘촘한 미세모, 머리는 작게','연필 잡듯 가볍게 쥐어요',GT+'치실은 보호자가 해 주세요 (양치 전에)']
+    : ['부드럽고 촘촘한 미세모, 머리는 이 2~3개 크기','연필 잡듯 가볍게 쥐기 (꽉 쥐지 않기)','치실·치간칫솔은 양치 전에 먼저 — 틈에 맞는 크기, 힘 빼고 2~4번, 억지로 밀어 넣지 않기'];
+  return '<div class="pastecard"><div class="pastehead"><span class="phdot"></span>시작 전 준비</div>'
+    +'<div class="pasterow">'
+    +'<svg class="pasteicon" viewBox="0 0 120 70" aria-label="칫솔에 치약을 콩알만큼 짜는 그림">'
+    +'<defs><linearGradient id="'+P+'pbrushG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2CC3B1"/><stop offset="1" stop-color="#0C7F72"/></linearGradient>'
+    +'<linearGradient id="'+P+'ppasteG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#8FE0D3"/></linearGradient></defs>'
+    +'<rect x="46" y="40" width="70" height="11" rx="5.5" fill="url(#'+P+'pbrushG)"/>'
+    +'<rect x="52" y="42" width="54" height="2.6" rx="1.3" fill="#fff" opacity=".4"/>'
+    +'<rect x="8" y="38.5" width="44" height="13" rx="6.5" fill="url(#'+P+'pbrushG)"/>'
+    +'<g fill="#E3F2EE"><rect x="12" y="24" width="4" height="16" rx="2"/><rect x="18" y="22" width="4" height="18" rx="2"/><rect x="24" y="23" width="4" height="17" rx="2"/><rect x="30" y="22" width="4" height="18" rx="2"/><rect x="36" y="23.5" width="4" height="16.5" rx="2"/><rect x="42" y="25" width="4" height="15" rx="2"/></g>'
+    +(kid
+      ? '<ellipse cx="29" cy="20.5" rx="5.2" ry="3.6" fill="url(#'+P+'ppasteG)" stroke="#BDEFE6" stroke-width="0.6"/><ellipse cx="27.6" cy="19.4" rx="2" ry="1" fill="#fff" opacity=".7"/>'
+      : '<path d="M22 24 Q21 16 28 15.5 Q35 15 36 21 Q36.5 25 30 25 Q25 25.5 22 24 Z" fill="url(#'+P+'ppasteG)" stroke="#BDEFE6" stroke-width="0.6"/><ellipse cx="27" cy="18.6" rx="3.2" ry="1.5" fill="#fff" opacity=".65"/>')
+    +'</svg>'
+    +'<div class="pastetxt">'+rows+'</div></div>'
+    +'<ol class="prepol">'+list.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ol></div>';
+}
+function brushTemplate(P,opts){
+  var paste=opts.toothpaste?prepBlock(P,!!opts.kid):'';
+  var steps=stepsFor(!!opts.kid), tot=stepsTotal(steps);
+  return paste
+    +'<div class="card" style="padding:0; overflow:hidden;">'
+      +'<div class="timerwrap"><div class="ring">'
+        +'<svg viewBox="0 0 84 84" width="84" height="84">'
+          +'<circle cx="42" cy="42" r="37" fill="none" stroke="#E6F4F1" stroke-width="8"/>'
+          +'<circle id="'+P+'subRing" cx="42" cy="42" r="37" fill="none" stroke="url(#'+P+'rg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="232.5" stroke-dashoffset="232.5"/>'
+          +'<defs><linearGradient id="'+P+'rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient></defs>'
+        +'</svg><div class="rtxt"><b id="'+P+'bigTime">'+Math.floor(tot/60)+':'+pad(tot%60)+'</b><span>남은 시간</span></div></div>'
+        +'<div class="tinfo"><div class="step" id="'+P+'stepNo">1 / '+steps.length+' 단계</div><div class="stepname" id="'+P+'stepName">'+steps[0].name+'</div>'
+        +'<div class="bar"><i id="'+P+'totBar"></i></div><div class="totlabel" id="'+P+'totLabel">전체 진행 0%</div></div>'
+      +'</div></div>'
+    +'<div class="card"><div class="stage">'
+      +'<svg id="'+P+'mouthSvg" class="mouthSvg" viewBox="0 0 300 300" aria-label="치아 그림"><g id="'+P+'zoomG">'
+        +'<g id="'+P+'mouthLayer"></g>'
+        +'<g id="'+P+'tongueG" style="opacity:0;transition:opacity .35s">'
+          +'<path d="M150 112 C122 112 108 130 108 152 C108 176 128 194 150 194 C172 194 192 176 192 152 C192 130 178 112 150 112 Z" fill="#F28C92"/>'
+          +'<path d="M150 118 C127 118 116 133 116 152 C116 172 132 187 150 187 C168 187 184 172 184 152 C184 133 173 118 150 118 Z" fill="#F7A6AB"/>'
+          +'<path d="M150 124 L150 182" stroke="#E07F85" stroke-width="2.4" stroke-linecap="round"/>'
+          +'<g id="'+P+'scraper"><rect x="124" y="0" width="52" height="8" rx="4" fill="#17B2A0"/><rect x="124" y="4" width="52" height="4" rx="2" fill="#0E8C7E"/><rect x="146" y="8" width="8" height="20" rx="3" fill="#0C7F72"/></g>'
+        +'</g>'
+        +'<g id="'+P+'brushPos"><g class="brushSweep"><g class="foam">'
+          +'<circle cx="-14" cy="-4" r="3.4" fill="#CFF6EF" opacity=".7"/><circle cx="13" cy="-9" r="2.6" fill="#EAFBF8" opacity=".7"/><circle cx="-6" cy="-15" r="2.2" fill="#CFF6EF" opacity=".6"/>'
+        +'</g><g>'
+          +'<defs>'
+            +'<linearGradient id="'+P+'handle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2CC3B1"/><stop offset="0.5" stop-color="#17B2A0"/><stop offset="1" stop-color="#0C7F72"/></linearGradient>'
+            +'<linearGradient id="'+P+'brushHead" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#17B2A0"/><stop offset="1" stop-color="#43D2C2"/></linearGradient>'
+            +'<linearGradient id="'+P+'tuft" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#DFF1ED"/><stop offset="1" stop-color="#FCFFFE"/></linearGradient>'
+            +'<linearGradient id="'+P+'paste" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BDEFE6"/></linearGradient>'
+          +'</defs>'
+          +'<path d="M-8.5 -56 C-13 -72 -13 -94 -9 -112 Q-8 -121 0 -121 Q8 -121 9 -112 C13 -94 13 -72 8.5 -56 Z" fill="url(#'+P+'handle)"/>'
+          +'<path d="M-4 -62 C-7 -78 -7 -96 -4.5 -110" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="3" stroke-linecap="round" fill="none"/>'
+          +'<path d="M-7 -38 Q-9 -50 -8 -58 L8 -58 Q9 -50 7 -38 Z" fill="url(#'+P+'handle)"/>'
+          +'<rect x="-25" y="-38" width="50" height="24" rx="12" fill="url(#'+P+'brushHead)" stroke="#8FDDD1" stroke-width="1.1"/>'
+          +'<rect x="-19" y="-35.5" width="38" height="6" rx="3" fill="#FFFFFF" opacity=".5"/>'
+          +'<g id="'+P+'bristleField"></g>'
+          +'<path d="M-15 -2 Q-13 -9 -7 -7 Q-4 -12 1 -8 Q5 -12 9 -7 Q15 -9 14 -1 Q7 2 0 1 Q-8 2 -15 -2 Z" fill="url(#'+P+'paste)" opacity=".95"/>'
+          +'<ellipse cx="-3" cy="-5.5" rx="5" ry="2.2" fill="#FFFFFF" opacity=".6"/>'
+        +'</g></g></g>'
+      +'</g></svg></div>'
+      +'<div class="chips" id="'+P+'chips"></div></div>'
+    +'<div class="instruct" id="'+P+'instruct"><div class="ic">!</div><p id="'+P+'instructText"><span class="ph">'+PH.gum.tag+'</span>'+phaseText(steps[0],'gum',!!opts.kid)+'</p></div>'
+    +'<div class="g-controls">'
+      +'<button class="btn primary" id="'+P+'btnPlay">시작</button>'
+      +'<button class="btn ghost sm" id="'+P+'btnReset" style="flex:0 0 auto;width:auto">처음부터</button>'
+      +(opts.camera?'<button class="btn ghost sm" id="'+P+'btnCam" style="flex:0 0 auto;width:auto">거울 보기</button>':'')
+    +'</div>'
+    +(opts.camera?('<div class="cam" id="'+P+'cam"><div class="cambox" id="'+P+'cambox"><span class="camtag">거울 보기 · 모의</span>'
+      +'<video id="'+P+'video" playsinline muted autoplay></video><div class="camscan"><div class="frame"></div><div class="line"></div></div>'
+      +'<div class="cammsg" id="'+P+'camMsg">버튼을 누르면 앞 카메라로 내 입을 비춰 볼 수 있어요.</div></div></div>'):'');
+}
+
+function makeBrushGuide(root,P,opts){
+  opts=opts||{};
+  var KID=!!opts.kid, STEPS=stepsFor(KID), TOTAL=stepsTotal(STEPS), N=STEPS.length, LAST=N-1;
+  var START=[], acc=0; STEPS.forEach(function(s){ START.push(acc); acc+=s.dur; });
+  root.innerHTML=brushTemplate(P,opts);
+  var $=function(id){return document.getElementById(P+id);};
+  $('mouthLayer').innerHTML=buildMouthHTML(P);
+  (function(){
+    var fld=$('bristleField'); if(!fld) return;
+    var s='', i, bx=[-17.5,-12.5,-7.5,-2.5,2.5,7.5,12.5,17.5], fx=[-20,-15,-10,-5,0,5,10,15,20];
+    for(i=0;i<bx.length;i++){ var tp=-2.6-((i*37)%5)*0.4;
+      s+='<rect x="'+(bx[i]-2.7).toFixed(1)+'" y="-16" width="5.4" height="'+(tp+16).toFixed(1)+'" rx="2.7" fill="url(#'+P+'tuft)" opacity="0.72"/>'; }
+    for(i=0;i<fx.length;i++){ var tq=-0.6-((i*53)%6)*0.33;
+      s+='<rect x="'+(fx[i]-2.6).toFixed(1)+'" y="-14.5" width="5.2" height="'+(tq+14.5).toFixed(1)+'" rx="2.6" fill="url(#'+P+'tuft)" opacity="0.9"/>'; }
+    s+='<g stroke="#BFE4DD" stroke-width="0.7" stroke-opacity="0.55" stroke-linecap="round">';
+    for(i=0;i<fx.length;i++){ s+='<line x1="'+fx[i].toFixed(1)+'" y1="-12.5" x2="'+fx[i].toFixed(1)+'" y2="-1.6"/>'; }
+    s+='</g>'; fld.innerHTML=s;
+  })();
+
+  var elapsed=0, running=false, completed=false, lastTs=0, rafId=null, activeIdx=-1, activePh='';
+  var p0=stepPose(STEPS[0]);
+  var cur={x:p0.x,y:p0.y,r:p0.r}, tgt={x:p0.x,y:p0.y,r:p0.r};
+  var zoom={s:1,x:0,y:0}, zoomT={s:1,x:0,y:0};
+  var brushPos=$('brushPos'), zoomG=$('zoomG'), subRing=$('subRing'), tongueG=$('tongueG'), scraper=$('scraper');
+  var RING_C=2*Math.PI*37;
+
+  (function(){
+    var c=$('chips'), html='';
+    STEPS.forEach(function(st,i){ html+='<button class="chip" data-idx="'+i+'"><span class="n">'+(i+1)+'</span>'+st.chip+'</button>'; });
+    c.innerHTML=html;
+    c.addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(!b) return; jumpTo(+b.getAttribute('data-idx')); });
+  })();
+  /* tap on the drawing: pick the step of that area; outer areas pick the nearest side */
+  $('mouthLayer').addEventListener('click',function(e){
+    var el=e.target.closest('.hit'); if(!el) return; var hi=el.getAttribute('data-hi'), best=-1, bd=1e9, pt=null;
+    try{ var svg=$('mouthSvg'), sp=svg.createSVGPoint(); sp.x=e.clientX; sp.y=e.clientY; pt=sp.matrixTransform($('mouthLayer').getScreenCTM().inverse()); }catch(err){}
+    STEPS.forEach(function(st,i){ if(st.hi!==hi) return; var ps=stepPose(st), d=pt?Math.abs(ps.x-pt.x):i; if(d<bd){bd=d;best=i;} });
+    if(best>=0) jumpTo(best);
+  });
+
+  function stepFocus(i){ var st=STEPS[i];
+    if(st.surf==='tongue') return {s:1.3, x:150-1.3*150, y:150-1.3*152};
+    var s=1.62, cy=(st.arch==='U')?96:206, fx=150+(stepPose(st).x-150)*0.6; return {s:s, x:150-s*fx, y:150-s*cy}; }
+  function applyZoom(){ zoomG.setAttribute('transform','translate('+zoom.x.toFixed(2)+' '+zoom.y.toFixed(2)+') scale('+zoom.s.toFixed(4)+')'); }
+  function curIndex(){ if(elapsed>=TOTAL) return LAST; for(var i=LAST;i>=0;i--){ if(elapsed>=START[i]) return i; } return 0; }
+  function setInstruct(i){
+    var st=STEPS[i], ph=phaseAt(st,Math.max(0,elapsed-START[i]));
+    if(completed||(i===activeIdx&&ph===activePh)) return; activePh=ph;
+    $('instructText').innerHTML='<span class="ph">'+PH[ph].tag+'</span>'+phaseText(st,ph,KID);
+  }
+  function setRegion(i){
+    setInstruct(i);
+    if(i===activeIdx) return; activeIdx=i; var st=STEPS[i];
+    var chips=root.querySelectorAll('.chip'); chips.forEach(function(c,ci){c.classList.toggle('active',ci===i);});
+    root.querySelectorAll('.hi').forEach(function(h){h.classList.remove('active');});
+    if(st.hi) document.getElementById(P+st.hi).classList.add('active');
+    $('stepNo').textContent=(i+1)+' / '+N+' 단계'; $('stepName').textContent=st.name;
+    activePh=''; setInstruct(i);
+    var ps=stepPose(st); tgt={x:ps.x,y:ps.y,r:ps.r};
+    while(tgt.r-cur.r>180) tgt.r-=360; while(tgt.r-cur.r<-180) tgt.r+=360;
+    brushPos.style.opacity=(st.surf==='tongue')?'0':'1'; tongueG.style.opacity=(st.surf==='tongue')?'1':'0';
+    zoomT=stepFocus(i);
+  }
+  function applyBrush(dx,dy,dr){ dx=dx||0;dy=dy||0;dr=dr||0;
+    brushPos.setAttribute('transform','translate('+(cur.x+dx).toFixed(2)+' '+(cur.y+dy).toFixed(2)+') rotate('+(cur.r+dr).toFixed(2)+')'); }
+  function fmt(s){s=Math.max(0,Math.ceil(s)); var m=Math.floor(s/60); var ss=s%60; return m+':'+(ss<10?'0':'')+ss;}
+  function jumpTo(i){ i=Math.max(0,Math.min(LAST,i)); completed=false; elapsed=START[i]; $('instruct').classList.remove('done'); activeIdx=-1; setRegion(i); render(); }
+  function render(){
+    var i=curIndex(); setRegion(i);
+    var remain=Math.max(0,TOTAL-elapsed);
+    $('bigTime').textContent=completed?'0:00':fmt(remain);
+    var tp=Math.min(100,elapsed/TOTAL*100);
+    $('totBar').style.width=tp.toFixed(1)+'%'; $('totLabel').textContent='전체 진행 '+Math.round(tp)+'%';
+    var sub=completed?STEPS[i].dur:(elapsed-START[i]);
+    var frac=Math.max(0,Math.min(1,sub/STEPS[i].dur));
+    subRing.setAttribute('stroke-dashoffset',(RING_C*(1-frac)).toFixed(2));
+    $('btnPlay').textContent=completed?'다시 하기':(running?'일시정지':(elapsed>0?'계속하기':'시작'));
+  }
+  function finish(){ completed=true; running=false; elapsed=TOTAL; $('instruct').classList.add('done');
+    $('instructText').textContent=KID?'다 닦았어요! 잘했어요':'모두 마쳤어요. 수고했어요'; render(); if(opts.onFinish) opts.onFinish(); }
+  /* short strokes: gum/chew = along the arch (가로·앞뒤), gap = across it (세로); 2 strokes per second like /follow/ */
+  function strokeOffset(ts){
+    var st=STEPS[activeIdx]||STEPS[0], ph=phaseAt(st,Math.max(0,elapsed-START[activeIdx<0?0:activeIdx]));
+    if(st.surf==='tongue') return [0,0];
+    var a=st.ang*Math.PI/180, w=Math.sin(ts/1000*2*Math.PI*2), amp, vx, vy;
+    if(ph==='gap'){ amp=4.5; vx=Math.cos(a); vy=Math.sin(a); }
+    else { amp=(ph==='chew')?7:6; vx=-Math.sin(a); vy=Math.cos(a); }
+    return [vx*amp*w, vy*amp*w];
+  }
+  function animTongue(ts){ /* one way: back -> tip, lift, return hidden (2 s) */
+    var t=(ts%2000)/2000, y, op;
+    if(t<0.7){ y=116+(t/0.7)*54; op=t<0.08?t/0.08:1; } else { y=170; op=Math.max(0,1-(t-0.7)/0.12); }
+    scraper.setAttribute('transform','translate(0 '+y.toFixed(1)+')'); scraper.style.opacity=op.toFixed(2);
+  }
+  function loop(ts){
+    if(lastTs===0) lastTs=ts; var dt=(ts-lastTs)/1000; lastTs=ts; if(dt>0.25) dt=0.25;
+    if(running && !completed){ elapsed+=dt; if(elapsed>=TOTAL){ finish(); } else render(); }
+    var k=0.16; cur.x+=(tgt.x-cur.x)*k; cur.y+=(tgt.y-cur.y)*k; cur.r+=(tgt.r-cur.r)*k;
+    var zk=0.11; zoom.s+=(zoomT.s-zoom.s)*zk; zoom.x+=(zoomT.x-zoom.x)*zk; zoom.y+=(zoomT.y-zoom.y)*zk; applyZoom();
+    var o=strokeOffset(ts); applyBrush(o[0],o[1],0);
+    if(STEPS[activeIdx]&&STEPS[activeIdx].surf==='tongue') animTongue(ts);
+    rafId=requestAnimationFrame(loop);
+  }
+  $('btnPlay').addEventListener('click',function(){ if(completed){ resetAll(); return; } running=!running; if(running) lastTs=0; render(); });
+  $('btnReset').addEventListener('click',resetAll);
+  function resetAll(){ running=false; completed=false; elapsed=0; lastTs=0; $('instruct').classList.remove('done'); activeIdx=-1; setRegion(0); render(); }
+
+  var camStream=null;
+  function startCam(scan){
+    if(!opts.camera) return;
+    var cam=$('cam'), box=$('cambox'), video=$('video'), msg=$('camMsg');
+    cam.classList.add('show'); if($('btnCam')){ $('btnCam').classList.add('on'); $('btnCam').textContent='거울 끄기'; }
+    if(scan) box.classList.add('scanning');
+    msg.textContent='카메라를 준비하고 있어요...';
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      msg.textContent='이 기기에서는 카메라를 쓸 수 없어요. 괜찮아요, 거울 앞에서 함께 닦아도 좋아요!'; return;
+    }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}).then(function(st){
+      camStream=st; video.srcObject=st; box.classList.add('live'); var pl=video.play(); if(pl&&pl.catch) pl.catch(function(){});
+    }).catch(function(){
+      box.classList.remove('live');
+      msg.textContent='카메라를 켤 수 없어요. 허용되지 않았거나 사용 중일 수 있어요. 거울 앞에서 함께 닦아도 좋아요!';
+    });
+  }
+  function stopCam(){
+    if(!opts.camera) return;
+    if(camStream){ camStream.getTracks().forEach(function(t){t.stop();}); camStream=null; }
+    var box=$('cambox'); if(box){ box.classList.remove('live'); box.classList.remove('scanning'); }
+    var cam=$('cam'); if(cam) cam.classList.remove('show');
+    if($('btnCam')){ $('btnCam').classList.remove('on'); $('btnCam').textContent='거울 보기'; }
+    if($('camMsg')) $('camMsg').textContent='버튼을 누르면 앞 카메라로 내 입을 비춰 볼 수 있어요.';
+  }
+  if(opts.camera && $('btnCam')){
+    $('btnCam').addEventListener('click',function(){ if(camStream || $('cam').classList.contains('show')){ stopCam(); } else { startCam(false); } });
+  }
+
+  setRegion(0); cur={x:p0.x,y:p0.y,r:p0.r};
+  zoom=stepFocus(0); zoomT=stepFocus(0); applyZoom(); applyBrush(); render();
+
+  return {
+    root:root,
+    start:function(){ if(!rafId){ lastTs=0; rafId=requestAnimationFrame(loop); } },
+    stop:function(){ if(rafId){ cancelAnimationFrame(rafId); rafId=null; } },
+    jumpTo:jumpTo, reset:resetAll, startCam:startCam, stopCam:stopCam, count:N,
+    play:function(){ if(!completed){ running=true; lastTs=0; render(); } },
+    pause:function(){ running=false; render(); }
+  };
+}
+
+/* ========================================================================
+   ROUTER + SCREEN RENDERERS
+   ======================================================================== */
+var NAV=['home','calendar','verify','shop','menu'];
+var SCREEN_META={
+  onboarding:{title:'루덴스 <b>양치 인증</b>', tag:'하루 3번, 닦고 인증하고 포인트 받기', nav:false, back:false, parent:null},
+  home:{title:'루덴스 <b>양치 인증</b>', tag:'하루 3번, 닦고 인증하고 포인트 받기', nav:'home', back:false},
+  verify:{title:'양치 <b>인증</b>', tag:'끝까지 따라 닦으면 인증 · 자기 전 2배', nav:'verify', back:true, parent:'home'},
+  shop:{title:'포인트 <b>샵</b>', tag:'포인트로 구강케어 제품 교환', nav:'shop', back:true, parent:'home'},
+  checkout:{title:'주문 <b>· 배송</b>', tag:'배송지 확인 · 루덴스 몰 발주 (모의)', nav:'shop', back:true, parent:'shop'},
+  calendar:{title:'습관 <b>캘린더</b>', tag:'연속 기록과 양치 습관 점수', nav:'calendar', back:true, parent:'home'},
+  replace:{title:'칫솔 <b>교체</b>', tag:'칫솔 사용 기간 체크', nav:false, back:true, parent:'home'},
+  menu:{title:'전체 <b>메뉴</b>', tag:'모든 기능 모아보기', nav:'menu', back:true, parent:'home'},
+  guide:{title:'올바른 <b>양치질</b>', tag:'잇몸 경계 가로 · 이 사이 세로', nav:false, back:true, parent:'menu'},
+  clean:{title:'구강청결 <b>방법</b>', tag:'치실·치간칫솔 · 혀 클리너 · 가글', nav:false, back:true, parent:'menu'},
+  trivia:{title:'치과 <b>상식</b>', tag:'치과 감수 전제 · 초안', nav:false, back:true, parent:'menu'},
+  doctor:{title:'맞춤 <b>구강주치의</b>', tag:'파트너 치과 검진 연계 (모의)', nav:false, back:true, parent:'menu'},
+  bristle:{title:'내게 맞는 <b>칫솔모</b>', tag:'간단 체크 · 참고용 추천 (모의)', nav:false, back:true, parent:'replace'}
+};
+var current=null, guideInst=null, verifyInst=null, builtClean=false, checkoutPid=null;
+function isKid(){ return !!(state.profile&&state.profile.type==='kid'); }
+function modeLabel(){ return isKid()?'어린이':'성인'; }
+/* 앱에서 여는 따라 닦기는 모두 from=verify: 끝까지 따라 닦으면 인증·포인트로 이어진다 */
+function followHref(){ return './follow/?age='+(isKid()?'kid':'adult')+'&from=verify'; }
+
+function setHeader(screen){
+  var m=SCREEN_META[screen];
+  document.getElementById('hTitle').innerHTML=m.title;
+  document.getElementById('hTag').textContent=m.tag;
+  document.getElementById('hBack').style.display=m.back?'flex':'none';
+  document.getElementById('hLogo').style.display=m.back?'none':'flex';
+  var bnav=document.getElementById('bnav');
+  if(m.nav!==false && screen!=='onboarding'){ bnav.classList.add('show'); } else { bnav.classList.remove('show'); }
+  root_nav_highlight(m.nav);
+}
+function root_nav_highlight(nav){
+  document.querySelectorAll('.nav-i').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-nav')===nav); });
+}
+function go(screen){
+  if(!state.profile && screen!=='onboarding'){ screen='onboarding'; }
+  // leaving current
+  if(guideInst){ guideInst.stop(); guideInst.stopCam(); }
+  cancelMock();
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  var el=document.getElementById('s-'+screen); el.classList.add('active');
+  document.getElementById('screens').scrollTop=0;
+  setHeader(screen); current=screen;
+  if(screen==='home') renderHome();
+  else if(screen==='verify') enterVerify();
+  else if(screen==='shop') renderShop();
+  else if(screen==='checkout') renderCheckout();
+  else if(screen==='calendar') renderCalendar();
+  else if(screen==='replace') renderReplace();
+  else if(screen==='menu') renderMenu();
+  else if(screen==='guide') enterGuide();
+  else if(screen==='clean') enterClean();
+  else if(screen==='trivia') renderTrivia();
+  else if(screen==='doctor') renderDoctor();
+  else if(screen==='bristle') renderBristle();
+  else if(screen==='onboarding') renderOnboarding();
+}
+document.getElementById('hBack').addEventListener('click',function(){
+  var m=SCREEN_META[current]; go((m&&m.parent)?m.parent:'home');
+});
+document.getElementById('bnav').addEventListener('click',function(e){
+  var b=e.target.closest('.nav-i'); if(!b) return; go(b.getAttribute('data-nav'));
+});
+
+function ringSVG(size,frac,color,track,w){
+  var r=(size-w)/2, c=2*Math.PI*r, off=c*(1-Math.max(0,Math.min(1,frac)));
+  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" style="transform:rotate(-90deg)">'
+    +'<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+track+'" stroke-width="'+w+'"/>'
+    +'<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>';
+}
+
+/* ---------------- ONBOARDING ---------------- */
+var obTmp={age:'', sex:'', type:'', consent:false};
+function renderOnboarding(){
+  obTmp={age:'', sex:'', type:'', consent:false};
+  var el=document.getElementById('s-onboarding');
+  el.innerHTML=''
+    +'<div class="ob-hero"><div class="ob-emoji">🪥</div>'
+      +'<div class="big">하루 3번, 닦고 인증해요</div>'
+      +'<p>카메라 거울로 끝까지 따라 닦으면 인증되고 포인트가 쌓여요.<br>포인트로 구강케어 제품을 바꿀 수 있어요.</p></div>'
+    +'<div class="card" style="margin-top:14px">'
+      +'<div class="field"><label>나이대</label><div class="opts" id="obAge">'
+        +'<button class="opt" data-v="5">유아<span class="sub">3~6세</span></button>'
+        +'<button class="opt" data-v="9">어린이<span class="sub">7~12세</span></button>'
+        +'<button class="opt" data-v="16">청소년<span class="sub">13~18세</span></button>'
+        +'<button class="opt" data-v="30">성인<span class="sub">19세+</span></button></div></div>'
+      +'<div class="field"><label>성별</label><div class="opts" id="obSex">'
+        +'<button class="opt" data-v="남">남아/남성</button>'
+        +'<button class="opt" data-v="여">여아/여성</button>'
+        +'<button class="opt" data-v="무응답">선택 안 함</button></div></div>'
+      +'<div class="field"><label>이용 유형</label><div class="opts" id="obType">'
+        +'<button class="opt" data-v="kid">어린이<span class="sub">12세까지 · 쉬운 말 · 보호자</span></button>'
+        +'<button class="opt" data-v="adult">성인<span class="sub">13세부터 · 표준 가이드</span></button></div>'
+        +'<div class="foot-note" style="margin:7px 2px 0;text-align:left;font-size:11px">나이대를 고르면 자동으로 정해져요. 닦는 순서와 방법은 같고, 말투와 보호자 안내만 달라요.</div></div>'
+      +'<div class="consent hide" id="obConsent"><input type="checkbox" id="obConsentChk">'
+        +'<p><b>법정대리인 동의</b> — 어린이 모드는 보호자(법정대리인)의 동의가 필요해요. 보호자가 함께 확인했고, 구강 사진 등 민감정보 수집·이용에 동의합니다. (시연용 예시 문구)</p></div>'
+      +'<button class="btn primary" id="obStart" disabled>시작하기</button>'
+      +'<div class="foot-note">만 14세 미만은 법정대리인 동의가 필요합니다. 수집 항목은 어린이/성인 분기와 맞춤에 필요한 최소 항목(나이·성별)입니다. · Draft · 시연용 모의</div>'
+    +'</div>';
+  function pick(group,key,val){ obTmp[key]=val;
+    el.querySelectorAll('#'+group+' .opt').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-v')===val); });
+    // mode follows age: 유아·어린이(12세까지) -> kid, 청소년·성인 -> adult
+    if(group==='obType'){ document.getElementById('obConsent').classList.toggle('hide', val!=='kid'); if(val!=='kid') obTmp.consent=false, document.getElementById('obConsentChk').checked=false; }
+    refreshStart();
+  }
+  function ageMode(v){ var n=parseInt(v,10); return (isNaN(n)||n<13)?'kid':'adult'; }
+  el.querySelector('#obAge').addEventListener('click',function(e){ var b=e.target.closest('.opt'); if(!b)return; pick('obAge','age',b.getAttribute('data-v'));
+    pick('obType','type',ageMode(b.getAttribute('data-v'))); });
+  el.querySelector('#obSex').addEventListener('click',function(e){ var b=e.target.closest('.opt'); if(!b)return; pick('obSex','sex',b.getAttribute('data-v')); });
+  el.querySelector('#obType').addEventListener('click',function(e){ var b=e.target.closest('.opt'); if(!b)return; var v=b.getAttribute('data-v');
+    if(obTmp.age && ageMode(obTmp.age)!==v) pick('obAge','age','');   /* keep age and mode consistent */
+    pick('obType','type',v); });
+  el.querySelector('#obConsentChk').addEventListener('change',function(){ obTmp.consent=this.checked; refreshStart(); });
+  function refreshStart(){
+    var ok=obTmp.age && obTmp.sex && obTmp.type && (obTmp.type!=='kid' || obTmp.consent);
+    document.getElementById('obStart').disabled=!ok;
+  }
+  el.querySelector('#obStart').addEventListener('click',function(){
+    state.profile={age:obTmp.age, sex:obTmp.sex, type:obTmp.type, consent:obTmp.consent}; save(); go('home');
+  });
+}
+
+/* ---------------- HOME ---------------- */
+function renderHome(){
+  var h=habit(); var p=state.profile; var tc=state.todayCount; var dp=slotPts(todayStr());
+  var typeLabel = modeLabel();
+  var dots='';
+  SLOTS.forEach(function(sl){ var on=!!state.todaySlots[sl.k];
+    dots+='<div class="dot3s"><div class="dot3 '+(on?'on':'')+'">'+ringSVG(54, on?1:0.001, sl.k==='e'?'#F2B705':'#18B9A6', '#E6F4F1', 7)+'<div class="lab">'+(on?'✓':(sl.k==='e'?'🌙':sl.pts))+'</div></div>'
+      +'<div class="dlab">'+sl.n+' <b>'+sl.pts+'P</b></div></div>'; });
+  var award = tc>=3?'오늘 적립 완료':'🌙 자기 전 양치는 점수 2배';
+  var el=document.getElementById('s-home');
+  el.innerHTML=''
+    +'<div class="greet">반가워요! <span class="pill '+(p.type==='kid'?'kid':'adult')+'">'+typeLabel+'</span></div>'
+    +'<div class="card today-card"><div class="t-ttl">오늘의 양치 인증</div>'
+      +'<div class="dots">'+dots+'</div>'
+      +'<div class="today-sub">오늘 <b>'+dp+'/'+DAY_MAX+'P</b> · '+tc+'/3회 · '+award+'</div>'
+      +'<button class="btn primary" id="hVerify" style="margin-top:14px">'+(tc>=3?'한 번 더 닦기':'지금 양치 인증하기')+'</button></div>'
+    +'<div class="stat-row">'
+      +'<div class="stat"><div class="v">'+state.points+'<small>P</small></div><div class="k">보유 포인트</div></div>'
+      +'<div class="stat"><div class="v">'+h.streak+'<small>일</small></div><div class="k">연속 스트릭</div></div>'
+      +'<div class="stat"><div class="v">'+h.total+'<small>점</small></div><div class="k">양치 습관 점수</div></div>'
+    +'</div>'
+    +'<div class="sectitle">메뉴</div>'
+    +'<div class="menu-grid five">'
+      +menuItem('④','하루 3회 인증','닦고 카메라로 인증','verify')
+      +menuItem('①','치과상식','알아두면 좋은 상식','trivia')
+      +menuItem('②','구강청결방법','치실·혀 클리너·가글','clean')
+      +menuItem('③','올바른 양치질','가로·세로 짧게 닦기','guide')
+      +menuItem('⑤','맞춤 구강주치의','치과 검진 연계','doctor')
+    +'</div>'
+    +'<div class="quick">'
+      +quickItem('🛍️','포인트 샵',state.points+'P 보유','shop')
+      +quickItem('📅','습관 캘린더',h.streak+'일 연속','calendar')
+      +quickItem('🪥','칫솔 교체',brushDays()+'일차','replace')
+    +'</div>'
+    +'<div class="foot-note">Draft · 시연용 모의 프로토타입 · 인식/포인트/구매는 모두 모의 처리됩니다. 질병의 진단·치료 목적이 아닙니다.</div>';
+  el.querySelector('#hVerify').addEventListener('click',function(){ location.href=followHref(); });
+  el.addEventListener('click',homeClick);
+}
+function homeClick(e){ var mi=e.target.closest('[data-go]'); if(mi) go(mi.getAttribute('data-go')); }
+function menuItem(no,t,s,go){ return '<button class="m-item" data-go="'+go+'"><span class="m-badge">'+no+'</span><span class="mt"><b>'+t+'</b><span>'+s+'</span></span></button>'; }
+function quickItem(ic,t,s,go){ return '<button class="q-item" data-go="'+go+'"><div class="qi">'+ic+'</div><div class="qt">'+t+'</div><div class="qs">'+s+'</div></button>'; }
+
+/* ---------------- VERIFY (core) ----------------
+   인증 = /follow/(카메라 거울 따라 닦기)를 끝까지 마치기. 끝나면 /follow/가 'chika_follow_done'에 기록 → consumeFollow()가 시간대 점수 적립. */
+function enterVerify(){
+  var el=document.getElementById('s-verify'), kid=isKid(), now=slotNow();
+  el.innerHTML=''
+    +'<div class="g-head"><span class="gt">양치 인증</span><span class="pill '+(kid?'kid':'adult')+'" id="vVariant">'+modeLabel()+'</span></div>'
+    +'<div class="card followcard"><div class="ft"><b>'+(kid?'카메라 거울 보며 따라 닦기':'카메라로 따라 닦고 인증')+'</b>'
+      +'<span>'+(kid?'칫솔 친구를 끝까지 따라 닦으면 인증 완료! 지금 시간대 포인트가 쌓여요.':'칫솔 그림을 끝까지 따라 닦으면 인증되고, 지금 시간대 포인트가 쌓입니다.')+' 카메라가 없으면 그림만 보고 따라 해도 돼요.</span></div>'
+      +'<a class="btn primary" id="vFollow" href="'+followHref()+'">카메라로 따라 닦기 · 인증</a></div>'
+    +'<div class="card"><div class="sectitle">오늘 인증</div>'
+      +'<div class="slotpick" id="vSlots"></div>'
+      +'<div class="slotnote" style="margin-bottom:0">🌙 <b>자기 전 양치는 점수 2배</b> · 아침 50P · 점심 50P · 저녁(자기 전) 100P · 하루 최대 200P</div></div>'
+    +'<div class="mock-note">따라 닦기는 칫솔 든 손이 맞는 쪽에서 그림과 같은 방향으로 움직이는지만 대략 확인해요. 칫솔이 닿은 곳과 힘은 알 수 없어요. 영상은 기기 안에서만 처리되고 저장·전송되지 않아요.</div>'
+    +'<div class="foot-note">끝까지 마치면 인증돼요(절반 넘게 건너뛰면 적립 없음). 시간대마다 하루 한 번 적립 · Draft · 시연용</div>';
+  paintSlots();
+}
+function paintSlots(){
+  var el=document.getElementById('vSlots'); if(!el) return; var now=slotNow();
+  el.innerHTML=SLOTS.map(function(sl){ var done=state.todaySlots[sl.k];
+    return '<div class="slot'+(sl.k===now?' on':'')+(done?' done':'')+'">'
+      +'<b>'+(sl.full||sl.n)+(done?' ✓':'')+'</b><span>'+sl.time+'</span><span class="sp">'+(done?'받음':sl.pts+'P')+(sl.k===now?' · 지금':'')+'</span></div>'; }).join('')
+    +(now?'':'<div class="slothint">'+OFF_MSG+'</div>');
+}
+function sigRow(id,n,t,s){
+  return '<div class="sig" id="sig-'+id+'"><div class="sgi">'+n+'</div><div class="sgb">'
+    +'<div class="sgt"><span>'+t+'</span><span class="st">대기</span></div>'
+    +'<div class="sgbar"><i></i></div><div class="sgsub">'+s+'</div></div></div>';
+}
+var mockTimers=[], mockRaf=null;
+function cancelMock(){ mockTimers.forEach(function(t){clearTimeout(t);}); mockTimers=[]; if(mockRaf){cancelAnimationFrame(mockRaf); mockRaf=null;} }
+function resetSignals(){
+  ['v1','v2','v3'].forEach(function(id){ var s=document.getElementById('sig-'+id); if(!s)return;
+    s.classList.remove('run','ok'); s.querySelector('.st').textContent='대기'; s.querySelector('.sgbar>i').style.width='0%';
+    if(id==='v3') s.querySelector('.sgsub').textContent=(verifyInst?verifyInst.count:stepsFor(isKid()).length)+'단계 · 잇몸 가로 → 틈새 세로 (데모 단축)'; });
+}
+function setSig(id,cls,txt){ var s=document.getElementById('sig-'+id); if(!s)return; s.classList.remove('run','ok'); if(cls)s.classList.add(cls); if(txt)s.querySelector('.st').textContent=txt; }
+function animateBar(id,from,to,dur,cb){
+  var s=document.getElementById('sig-'+id); if(!s){cb&&cb();return;} var bar=s.querySelector('.sgbar>i');
+  var t0=null;
+  function step(ts){ if(t0===null)t0=ts; var k=Math.min(1,(ts-t0)/dur); bar.style.width=(from+(to-from)*k).toFixed(1)+'%';
+    if(k<1){ mockRaf=requestAnimationFrame(step); } else { mockRaf=null; cb&&cb(); } }
+  mockRaf=requestAnimationFrame(step);
+}
+function creditSlot(k){
+  if(!k){ showModal('🌙','인증 시간이 아니에요',OFF_MSG+'.<br><span style="font-size:11px">양치는 언제든 좋아요. 점수만 쌓이지 않아요.</span>','확인'); return; }
+  var sl=slotOf(k), already=!!state.todaySlots[sl.k], award=0;
+  if(!already){
+    state.todaySlots[sl.k]=true; award=sl.pts; state.points+=award;
+    state.todayCount=todayStr().length; state.history[TODAY_KEY]=state.todayCount; state.slotHist[TODAY_KEY]=todayStr();
+  }
+  save(); paintSlots();
+  showCelebrate(award,sl,already);
+}
+/* /follow/ 완료 기록 읽기: 토큰마다 한 번만, 12시간 지난 기록은 버린다. 점수 시간대는 끝낸 시각 기준. */
+var FOLLOW_KEY='chika_follow_done';
+function consumeFollow(){
+  var list=[]; try{ list=JSON.parse(localStorage.getItem(FOLLOW_KEY)||'[]'); }catch(e){}
+  if(!Array.isArray(list)||!list.length) return false;
+  try{ localStorage.removeItem(FOLLOW_KEY); }catch(e){}
+  if(!state.usedTokens) state.usedTokens=[];
+  var shown=false, nowMs=Date.now();
+  list.forEach(function(r){
+    if(!r||!r.token||state.usedTokens.indexOf(r.token)>=0) return;
+    state.usedTokens.push(r.token);
+    if(!(nowMs-r.ts<12*3600*1000 && nowMs>=r.ts-60000)) return;
+    creditSlot(slotOfHour(new Date(r.ts).getHours())); shown=true;
+  });
+  state.usedTokens=state.usedTokens.slice(-50); save();
+  return shown;
+}
+/* ---------------- CELEBRATION ---------------- */
+function showCelebrate(award,sl,already){
+  var ov=document.getElementById('overlay');
+  var conf=''; var colors=['#18B9A6','#5FE3D1','#F2B705','#FF8FA3','#7FB2FF'];
+  for(var i=0;i<16;i++){ conf+='<div class="confetti" style="left:'+(6+i*5.6)+'%;background:'+colors[i%5]+';animation-delay:'+(Math.random()*0.4).toFixed(2)+'s"></div>'; }
+  var title, pts, desc;
+  var dp=slotPts(todayStr()), left=SLOTS.filter(function(x){return !state.todaySlots[x.k];});
+  if(already){ title=sl.n+' 인증은 이미 했어요'; pts=''; desc='시간대마다 하루 한 번만 적립돼요. 오늘 <b>'+dp+'/'+DAY_MAX+'P</b>.'+(left.length?' 남은 시간대: '+left.map(function(x){return x.n;}).join('·'):''); }
+  else { title=(sl.full||sl.n)+' 인증 완료!'; pts='+'+award+'P';
+    desc='<b>'+award+'P</b> 적립!'+(sl.k==='e'?' 자기 전 양치는 2배예요.':'')+' 오늘 <b>'+dp+'/'+DAY_MAX+'P</b>'
+      +(left.length?' · '+(left.some(function(x){return x.k==='e';})?'자기 전 양치(100P)도 잊지 마세요.':'남은 시간대: '+left.map(function(x){return x.n;}).join('·')):' · 오늘 목표 달성!'); }
+  ov.innerHTML='<div class="cele">'+conf
+    +'<div class="coin">🪙</div><div class="ctitle">'+title+'</div>'
+    +(pts?'<div class="cpts">'+pts+'</div>':'')
+    +'<div class="cdesc">'+desc+'</div>'
+    +'<button class="btn primary" id="celeOk">확인</button></div>';
+  ov.classList.add('show');
+  document.getElementById('celeOk').addEventListener('click',function(){ ov.classList.remove('show'); ov.innerHTML=''; });
+}
+function showModal(ic,t,d,okLabel,onOk,cancel){
+  var ov=document.getElementById('overlay');
+  ov.innerHTML='<div class="generic-modal"><div class="gm-i">'+ic+'</div><div class="gm-t">'+t+'</div><div class="gm-d">'+d+'</div>'
+    +'<div class="btnrow">'+(cancel?'<button class="btn ghost" id="mCancel">취소</button>':'')+'<button class="btn primary" id="mOk">'+okLabel+'</button></div></div>';
+  ov.classList.add('show');
+  document.getElementById('mOk').addEventListener('click',function(){ ov.classList.remove('show'); ov.innerHTML=''; onOk&&onOk(); });
+  if(cancel) document.getElementById('mCancel').addEventListener('click',function(){ ov.classList.remove('show'); ov.innerHTML=''; });
+}
+
+/* ---------------- SHOP ---------------- */
+var PRODUCTS=[
+  {id:'brush',ic:'🪥',n:'칫솔',d:'머리 이 2~3개 크기 · 부드러운 모',cost:120},
+  {id:'paste',ic:'🧴',n:'불소 치약',d:'1,000~1,500ppm',cost:150},
+  {id:'floss',ic:'🧵',n:'치실',d:'치아 사이 치태 제거',cost:80},
+  {id:'tongue',ic:'👅',n:'혀 클리너',d:'혀는 칫솔 말고 클리너로',cost:90},
+  {id:'gargle',ic:'💧',n:'가글',d:'입안 상쾌하게',cost:110},
+  {id:'interdental',ic:'🦷',n:'치간칫솔',d:'틈에 맞는 크기 · 양치 전에',cost:100},
+  {id:'kids',ic:'🧒',n:'어린이 칫솔 세트',d:'작은 머리 · 부드러운 모',cost:130},
+  {id:'timer',ic:'⏳',n:'양치 모래시계',d:'2분 타이머',cost:70}
+];
+function renderShop(){
+  var el=document.getElementById('s-shop');
+  var grid=''; PRODUCTS.forEach(function(p){
+    grid+='<div class="prod"><div class="pic">'+p.ic+'</div><div class="pn">'+p.n+'</div><div class="pd">'+p.d+'</div>'
+      +'<div class="pc">'+p.cost+'<small>P</small></div>'
+      +'<button class="btn primary" data-buy="'+p.id+'">포인트로 교환</button></div>';
+  });
+  el.innerHTML=''
+    +'<div class="pt-top"><div class="l"><div class="k">보유 포인트</div><div class="v">'+state.points+'<small>P</small></div></div><div class="coin">🪙</div></div>'
+    +'<div class="mock-note">인증으로 모은 포인트를 구강케어 제품으로 교환해요. 금액(원)·가격은 표시하지 않고 포인트로만 교환합니다. (시연용 모의 · 실제 결제 없음)</div>'
+    +'<div class="shop-grid">'+grid+'</div>'
+    +'<div class="foot-note">포인트 earn(인증) → spend(샵 교환) → 재원(샵 운영)으로 순환하는 구조입니다. · Draft · 시연용 모의</div>';
+  el.querySelector('.shop-grid').addEventListener('click',function(e){
+    var b=e.target.closest('[data-buy]'); if(!b) return;
+    var pid=b.getAttribute('data-buy'); var prod=PRODUCTS.filter(function(x){return x.id===pid;})[0];
+    if(state.points<prod.cost){ showModal('😅','포인트가 부족해요', '<b>'+prod.n+'</b> 교환에는 '+prod.cost+'P가 필요해요.<br>현재 '+state.points+'P 보유 중이에요. 양치 인증으로 포인트를 더 모아보세요!','확인',null,false); return; }
+    checkoutPid=pid; go('checkout');
+  });
+}
+
+/* ---------------- CHECKOUT (배송지 확인 → 루덴스 몰 발주 모의) ---------------- */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function orderNo(){ return 'RD-20261125-'+(1001+(state.orders?state.orders.length:0)); }
+function renderCheckout(){
+  if(!state.orders) state.orders=[];
+  var el=document.getElementById('s-checkout');
+  var prod=PRODUCTS.filter(function(x){return x.id===checkoutPid;})[0];
+  if(!prod){ go('shop'); return; }
+  var sh=state.shipping||{name:'',phone:'',addr:'',addr2:''};
+  el.innerHTML=''
+    +'<div class="card"><div class="ck-prod"><div class="ck-pic">'+prod.ic+'</div>'
+      +'<div><div class="ck-pn">'+prod.n+'</div><div class="ck-pc">'+prod.cost+'P</div><div class="ck-pd">'+prod.d+'</div></div></div></div>'
+    +'<div class="card"><div class="sectitle">받는 사람 · 배송지</div>'
+      +'<div class="mock-note" style="margin-bottom:12px">저장된 배송지·연락처를 확인하거나 수정하세요. (시연용 예시값 · 실제 발송 없음)</div>'
+      +'<div class="form-field"><label>받는 사람</label><input id="ckName" type="text" value="'+esc(sh.name)+'" placeholder="이름"></div>'
+      +'<div class="form-field"><label>연락처</label><input id="ckPhone" type="tel" value="'+esc(sh.phone)+'" placeholder="010-0000-0000"></div>'
+      +'<div class="form-field"><label>배송 주소</label><input id="ckAddr" type="text" value="'+esc(sh.addr)+'" placeholder="도로명 주소"></div>'
+      +'<div class="form-field"><label>상세 주소</label><input id="ckAddr2" type="text" value="'+esc(sh.addr2)+'" placeholder="동·호수 등"></div>'
+      +'<div class="ship-confirm"><span class="sc-ic">📦</span><p>위 <b>배송지·연락처로 발송</b>됩니다. 포인트로 교환하면 주문이 <b>루덴스 몰로 전달</b>돼 발주돼요.</p></div>'
+      +'<div class="order-badge" style="margin-bottom:12px">🔒 포인트 결제 · 실제 금액(원) 청구 없음</div>'
+      +'<button class="btn primary" id="ckSubmit">이 배송지로 '+prod.cost+'P 교환 · 발주</button>'
+      +'<div class="foot-note">Draft · 시연용 모의 · 배송지는 이 기기에만 저장됩니다.</div></div>';
+  el.querySelector('#ckSubmit').addEventListener('click',function(){
+    var name=(el.querySelector('#ckName').value||'').trim();
+    var phone=(el.querySelector('#ckPhone').value||'').trim();
+    var addr=(el.querySelector('#ckAddr').value||'').trim();
+    var addr2=(el.querySelector('#ckAddr2').value||'').trim();
+    if(!name||!phone||!addr){ showModal('✍️','배송지를 확인하세요','받는 사람 · 연락처 · 배송 주소를 입력해 주세요. (시연용)','확인',null,false); return; }
+    if(state.points<prod.cost){ showModal('😅','포인트가 부족해요','<b>'+prod.n+'</b> 교환에는 '+prod.cost+'P가 필요해요. 현재 '+state.points+'P.','확인',function(){ go('shop'); },false); return; }
+    state.shipping={name:name,phone:phone,addr:addr,addr2:addr2}; save();
+    showModal('📦','이 배송지로 발주할까요?', '<b>'+esc(name)+'</b> · '+esc(phone)+'<br>'+esc(addr)+(addr2?' '+esc(addr2):'')+'<br><br><b>'+prod.n+'</b> · '+prod.cost+'P 사용 (교환 후 '+(state.points-prod.cost)+'P)<br><span style="font-size:11px">주문이 루덴스 몰로 전달돼 발주됩니다. (모의)</span>','교환·발주하기',function(){
+      state.points-=prod.cost;
+      var ord={id:orderNo(), pid:prod.id, name:prod.n, cost:prod.cost, to:name, at:TODAY_KEY};
+      state.purchases.push({id:prod.id,at:TODAY_KEY}); state.orders.push(ord); save();
+      renderOrderDone(prod,ord);
+    },true);
+  });
+}
+function renderOrderDone(prod,ord){
+  var el=document.getElementById('s-checkout');
+  var sh=state.shipping||{name:'',phone:'',addr:'',addr2:''};
+  el.innerHTML=''
+    +'<div class="card" style="text-align:center">'
+      +'<div style="font-size:46px;margin:6px 0 2px">🎉</div>'
+      +'<div class="sectitle" style="text-align:center">교환 완료 · 발주 접수</div>'
+      +'<p class="lead" style="text-align:center;margin-bottom:6px"><b>'+prod.n+'</b> · '+prod.cost+'P 교환이 접수됐어요.</p>'
+      +'<div class="order-badge" style="margin:4px auto 2px">주문번호 '+esc(ord.id)+'</div></div>'
+    +'<div class="card"><div class="sectitle">주문 처리 상태 (모의)</div>'
+      +'<ul class="order-steps">'
+        +'<li><span class="os-dot">✓</span><div><div class="os-t">주문 접수</div><div class="os-s">'+prod.cost+'P 차감 · 남은 포인트 '+state.points+'P</div></div></li>'
+        +'<li><span class="os-dot">✓</span><div><div class="os-t">루덴스 몰로 발주 전달됨</div><div class="os-s">주문이 루덴스 몰로 전달되어 발주됐어요. (실제 몰 연동은 2단계)</div></div></li>'
+        +'<li class="pending"><span class="os-dot">3</span><div><div class="os-t">배송 준비 중</div><div class="os-s">받는 사람 '+esc(sh.name)+' · '+esc(sh.phone)+'<br>'+esc(sh.addr)+(sh.addr2?' '+esc(sh.addr2):'')+'</div></div></li>'
+      +'</ul>'
+      +'<div class="mock-note" style="margin-top:8px">실제 발송·결제·몰 연동은 없습니다. \'루덴스 몰로 발주 전달\'은 모의 표시입니다. · Draft · 시연용 모의</div></div>'
+    +'<div class="btnrow"><button class="btn ghost" id="odShop" style="flex:1">쇼핑 계속하기</button><button class="btn primary" id="odHome" style="flex:1">홈으로</button></div>';
+  el.querySelector('#odShop').addEventListener('click',function(){ go('shop'); });
+  el.querySelector('#odHome').addEventListener('click',function(){ go('home'); });
+}
+
+/* ---------------- CALENDAR + SCORE ---------------- */
+function renderCalendar(){
+  var h=habit();
+  var y=TODAY.getFullYear(), mo=TODAY.getMonth();
+  var first=new Date(y,mo,1).getDay(); var dim=new Date(y,mo+1,0).getDate();
+  var wd=['일','월','화','수','목','금','토'], cells='';
+  wd.forEach(function(d){ cells+='<div class="wd">'+d+'</div>'; });
+  for(var b=0;b<first;b++){ cells+='<div class="cell empty"></div>'; }
+  for(var d=1;d<=dim;d++){
+    var key=dateKey(new Date(y,mo,d));
+    var c = key===TODAY_KEY? state.todayCount : (state.history[key]||0);
+    var lv = c>=3?'lv3':(c===2?'lv2':(c>=1?'lv1':''));
+    var isToday = key===TODAY_KEY;
+    var sk = key===TODAY_KEY? todayStr() : (state.slotHist[key]||''), eve=sk.indexOf('e')>=0;
+    cells+='<div class="cell '+lv+(isToday?' today':'')+'">'+d+(c>0?'<span class="cc">'+slotPts(sk)+'P</span>':'')+(eve?'<span class="moon">🌙</span>':'')+'</div>';
+  }
+  var el=document.getElementById('s-calendar');
+  el.innerHTML=''
+    +'<div class="card"><div class="cal-head"><div class="m">'+(mo+1)+'월 '+y+'</div><div class="streak-chip">🔥 '+h.streak+'일 연속</div></div>'
+      +'<div class="cal">'+cells+'</div>'
+      +'<div class="cal-legend"><span><i style="background:#CFF0E9"></i>1회</span><span><i style="background:#7FE0D1"></i>2회</span><span><i style="background:#18B9A6"></i>3회</span><span><i style="background:#F1F8F6;border:1px solid #E6F4F1"></i>안함</span><span>🌙 자기 전</span></div>'
+      +'<div class="slotnote" style="margin:10px 0 0">칸 안 숫자는 그날 적립 포인트예요. <b>자기 전 양치는 2배</b>(아침·점심 50P, 저녁 100P · 하루 최대 200P).</div></div>'
+    +'<div class="card"><div class="score-top"><div class="score-ring">'+ringSVG(92,h.total/100,'#18B9A6','#E6F4F1',9)
+      +'<div class="s-v"><b>'+h.total+'</b><span>/ 100</span></div></div>'
+      +'<div class="score-side"><div class="st">양치 습관 점수</div><div class="sd">연속일·하루 점수(자기 전 2배)·시간대 규칙성으로 계산한 <b>행동(습관) 지표</b>예요. 구강 건강 상태를 나타내는 점수가 아닙니다.</div></div></div>'
+      +'<div class="brk">'
+        +scoreRow('연속 기록',h.streakComp,40,h.streak+'일')
+        +scoreRow('하루 점수',h.rate3,35,'최근 14일 평균 '+h.rate3pct+'% (하루 200P 기준 · 자기 전 2배)')
+        +scoreRow('시간대 규칙성',h.regComp,25,h.reg+'%')
+      +'</div>'
+      +'<div class="mock-note" style="margin:12px 0 0">※ \'구강 건강 점수\'가 아니라 \'양치 습관 점수\'입니다. 건강 상태의 진단·평가가 아닙니다. (계산식은 시연용 모의)</div></div>'
+    +'<div class="foot-note">Draft · 시연용 모의 · 사전 입력된 기록으로 데모를 구성했습니다.</div>';
+}
+function scoreRow(label,val,max,extra){
+  return '<div class="row"><span class="bl">'+label+'</span><span class="bbar"><i style="width:'+(val/max*100).toFixed(0)+'%"></i></span><span class="bv">'+val+'<small style="font-size:9px;color:#99b">/'+max+'</small></span></div>'
+    +'<div style="font-size:10.5px;color:#7b958f;font-weight:600;margin:-4px 0 9px 102px">'+extra+'</div>';
+}
+
+/* ---------------- BRUSH REPLACE ---------------- */
+function brushWearSVG(worn){
+  var S=worn?'B':'A';
+  var defs='<defs>'
+    +'<linearGradient id="bwhead'+S+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2CC3B1"/><stop offset="1" stop-color="#0C7F72"/></linearGradient>'
+    +'<linearGradient id="bwhand'+S+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#17B2A0"/><stop offset="1" stop-color="#0C7F72"/></linearGradient>'
+    +'<linearGradient id="bwtuft'+S+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#BFE4DD"/><stop offset="1" stop-color="#FCFFFE"/></linearGradient>'
+    +'</defs>';
+  var head='<rect x="6" y="52" width="56" height="16" rx="8" fill="url(#bwhead'+S+')"/><rect x="12" y="54.5" width="40" height="4" rx="2" fill="#fff" opacity=".35"/>';
+  var handle='<rect x="56" y="56" width="98" height="9" rx="4.5" fill="url(#bwhand'+S+')"/><rect x="60" y="58" width="84" height="2.4" rx="1.2" fill="#fff" opacity=".4"/>';
+  var bristles;
+  if(!worn){
+    var xs=[12,19,26,33,40,47,54], s='';
+    xs.forEach(function(x){ s+='<line x1="'+x+'" y1="53" x2="'+x+'" y2="19" stroke="url(#bwtuftA)" stroke-width="3.6" stroke-linecap="round"/>'; });
+    s+='<line x1="10" y1="20" x2="56" y2="20" stroke="#CFF0E9" stroke-width="2" stroke-linecap="round" opacity=".55"/>';
+    bristles=s;
+  } else {
+    bristles=''
+      +'<path d="M12 53 Q2 32 -3 21" fill="none" stroke="url(#bwtuftB)" stroke-width="3.6" stroke-linecap="round"/>'
+      +'<path d="M19 53 Q12 32 8 23" fill="none" stroke="url(#bwtuftB)" stroke-width="3.6" stroke-linecap="round"/>'
+      +'<path d="M26 53 Q23 33 21 27" fill="none" stroke="url(#bwtuftB)" stroke-width="3.6" stroke-linecap="round"/>'
+      +'<path d="M33 53 L34 31" fill="none" stroke="url(#bwtuftB)" stroke-width="3.6" stroke-linecap="round"/>'
+      +'<path d="M40 53 Q44 33 48 26" fill="none" stroke="url(#bwtuftB)" stroke-width="3.6" stroke-linecap="round"/>'
+      +'<path d="M47 53 Q54 32 60 24" fill="none" stroke="url(#bwtuftB)" stroke-width="3.6" stroke-linecap="round"/>'
+      +'<path d="M54 53 Q64 33 71 27" fill="none" stroke="url(#bwtuftB)" stroke-width="3.6" stroke-linecap="round"/>'
+      +'<g stroke="#E79A86" stroke-width="1.4" stroke-linecap="round" opacity=".85">'
+      +'<path d="M-3 21 l-4 -3"/><path d="M8 23 l-4 -4"/><path d="M60 24 l5 -3"/><path d="M71 27 l5 -2"/></g>';
+  }
+  return '<svg viewBox="-12 12 178 62" aria-label="'+(worn?'모가 바깥으로 벌어진 교체 시기 칫솔':'모가 가지런한 새 칫솔')+'">'+defs+bristles+head+handle+'</svg>';
+}
+function brushDays(){ var reg=new Date(state.brushRegisterDate); var ms=TODAY-reg; return Math.max(0,Math.floor(ms/86400000)); }
+function renderReplace(){
+  var days=brushDays(); var LIMIT=90; var frac=Math.min(1,days/LIMIT); var remain=LIMIT-days;
+  var over=days>=LIMIT, near=days>=LIMIT-15 && !over;
+  var color = over?'#E4573C':(near?'#E8923B':'#18B9A6');
+  var el=document.getElementById('s-replace');
+  var status='';
+  if(over) status='<div class="rep-warn">⚠️ 교체 권장 — 사용한 지 '+days+'일이 지났어요 (권장 90일). 새 칫솔로 바꿔요.</div>';
+  else if(near) status='<div class="rep-warn" style="background:#FFF3E6;border-color:#F3D8A6;color:#B5631A">🔔 교체 임박 — '+remain+'일 뒤면 교체 시기예요. 미리 준비해요.</div>';
+  else status='<div class="rep-ok">👍 아직 괜찮아요 — 교체까지 약 '+remain+'일 남았어요.</div>';
+  el.innerHTML=''
+    +'<div class="card rep-top">'+'<div class="rep-ring">'+ringSVG(150,frac,color,'#E6F4F1',12)
+      +'<div class="rv"><b style="color:'+color+'">'+days+'</b><div class="d">일 사용</div><div class="rl">권장 교체 '+LIMIT+'일</div></div></div>'
+      +status
+      +'<div class="rep-info" style="text-align:left;margin-top:6px">'
+        +'<div>칫솔 등록일 · <b>'+state.brushRegisterDate+'</b></div>'
+        +'<div>사용 기간 · <b>'+days+'일차</b> (권장 교체 '+LIMIT+'일)</div>'
+        +'<div>남은 기간 · <b>'+(over?'0일 (초과)':remain+'일')+'</b></div>'
+      +'</div>'
+      +'<div class="btnrow" style="margin-top:14px">'
+        +'<button class="btn warn sm" id="repShop" style="flex:1">포인트 샵에서 재구매</button>'
+        +'<button class="btn ghost sm" id="repReset" style="flex:1">새 칫솔로 교체</button>'
+      +'</div></div>'
+    +'<div class="card"><div class="sectitle">새 칫솔 vs 교체 시기 칫솔</div>'
+      +'<div class="brush-compare">'
+        +'<div class="bc-item good">'+brushWearSVG(false)+'<div class="bct">새 칫솔</div><div class="bcs">모가 가지런해요</div></div>'
+        +'<div class="bc-item bad">'+brushWearSVG(true)+'<div class="bct">교체 시기 칫솔</div><div class="bcs">모가 바깥으로 벌어졌어요</div></div>'
+      +'</div>'
+      +'<div class="bc-caption">모가 이렇게 <b>바깥으로 벌어지면 교체</b>하세요 — 벌어진 모는 세정력이 떨어져요.</div></div>'
+    +'<div class="card" style="padding:14px"><div class="m-item" id="repBristle" style="box-shadow:none;border:0;padding:0;cursor:pointer"><span class="m-badge">🔎</span><span class="mt"><b>내게 맞는 칫솔모 찾기</b><span>잇몸 상태로 칫솔모 추천 (참고용)</span></span><span class="chev" style="margin-left:auto;color:var(--ink-soft);font-size:18px">›</span></div></div>'
+    +'<div class="card"><div class="sectitle">칫솔 교체, 왜 중요할까요?</div>'
+      +'<ol class="steps"><li><span class="num">1</span><p>칫솔모가 벌어지면 세정력이 크게 떨어져요.</p></li>'
+      +'<li><span class="num">2</span><p>보통 <b>3개월(약 90일)</b>마다 교체해요. 모가 벌어지면 그 전에도.</p></li>'
+      +'<li><span class="num">3</span><p>아픈 뒤(감기·장염 등)엔 세균 번식 우려로 교체를 권장해요.</p></li></ol>'
+      +'<div class="tipbox">사진으로 모 벌어짐을 \'정상/교체권장\'으로 거칠게 봐주는 기능은 2단계에서 고도화 예정이에요.</div></div>'
+    +'<div class="foot-note">Draft · 시연용 모의 · 사용 기간 타이머는 등록일 기준으로 계산합니다.</div>';
+  document.getElementById('repShop').addEventListener('click',function(){ go('shop'); });
+  document.getElementById('repBristle').addEventListener('click',function(){ openBristle('replace'); });
+  document.getElementById('repReset').addEventListener('click',function(){
+    showModal('🪥','새 칫솔로 교체','오늘 날짜로 칫솔을 새로 등록할까요?<br><span style="font-size:11px">사용 기간이 0일부터 다시 시작돼요.</span>','교체하기',function(){
+      state.brushRegisterDate=TODAY_KEY; save(); renderReplace();
+    },true);
+  });
+}
+
+/* ---------------- GUIDE (올바른 양치질) ---------------- */
+function enterGuide(){
+  var el=document.getElementById('s-guide'), kid=isKid();
+  if(!el.__built || el.__kid!==kid){
+    if(guideInst){ guideInst.stop(); guideInst.stopCam(); guideInst=null; }
+    var steps=stepsFor(kid), tot=stepsTotal(steps);
+    el.innerHTML='<div class="g-head"><span class="gt">올바른 양치질</span><span class="pill '+(kid?'kid':'adult')+'">'+modeLabel()+'</span></div>'
+      +'<div class="card followcard followmain"><div class="ft"><b>'+(kid?'카메라 거울 보며 따라 닦기':'카메라로 따라 닦기')+'</b>'
+        +'<span>'+(kid?'카메라를 거울처럼 켜고 칫솔 친구를 따라 쓱쓱 닦아 봐요. 끝까지 하면 인증 포인트도 쌓여요!':'카메라를 거울처럼 켜고 칫솔 그림을 순서대로 따라 합니다. 끝까지 마치면 양치 인증과 포인트로 이어집니다.')+'</span>'
+        +'<span class="fmeta">'+steps.length+'단계 · '+durLabel(tot)+' · 영상은 기기 안에서만 처리, 저장·전송 없음</span></div>'
+        +'<a class="btn primary" id="gFollow" href="'+followHref()+'">카메라로 따라 닦기</a></div>'
+      +'<div class="methodnote"><b>닦는 법</b>'+(kid
+        ?'잇몸 쪽은 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 씹는 면은 앞뒤로! 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
+        :'바깥·안쪽은 잇몸 경계를 가로로 짧게 닦은 뒤 이 사이 틈을 세로로 짧게. 씹는 면은 앞뒤로, 앞니 안쪽은 칫솔을 세워서. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
+      +'<button class="detailtog" id="gDetailBtn" aria-expanded="false"><span>양치 순서 자세히 보기</span><i>▾</i></button>'
+      +'<div id="gDetail" style="display:none">'
+        +'<div id="gGuide"></div>'
+        +'<div class="foot-note">바깥쪽은 오른쪽·앞·왼쪽 10초씩, 안쪽·씹는 면은 30초씩, 혀 클리너 10초'+(kid?', 보호자 마무리 30초':'')+' · 모두 '+steps.length+'단계. 칩이나 그림을 눌러 단계를 바꿀 수 있어요.</div>'
+      +'</div>'
+      +'<div class="foot-note">Draft · 시연용</div>';
+    el.__built=true; el.__kid=kid;
+    document.getElementById('gDetailBtn').addEventListener('click',function(){
+      var d=document.getElementById('gDetail'), open=d.style.display==='none';
+      d.style.display=open?'':'none'; this.setAttribute('aria-expanded',open?'true':'false'); this.classList.toggle('open',open);
+      this.querySelector('span').textContent=open?'양치 순서 접기':'양치 순서 자세히 보기';
+      if(open){ if(!guideInst){ guideInst=makeBrushGuide(document.getElementById('gGuide'),'g',{toothpaste:true,camera:true,kid:kid}); guideInst.__kid=kid; } guideInst.start(); }
+      else if(guideInst){ guideInst.pause(); guideInst.stop(); guideInst.stopCam(); }
+    });
+  } else if(guideInst && document.getElementById('gDetail').style.display!=='none'){ guideInst.start(); }
+}
+
+/* ---------------- CLEAN (구강청결방법) ---------------- */
+function enterClean(){
+  var el=document.getElementById('s-clean'), kid=isKid(), mk=kid?'kid':'adult';
+  if(builtClean===mk) return;
+  builtClean=mk;
+  el.innerHTML=''
+    +'<div class="subtabs"><button class="subtab active" data-pane="floss">치실·치간칫솔</button><button class="subtab" data-pane="tongue">혀 클리너</button><button class="subtab" data-pane="rinse">구강청결(가글)</button></div>'
+    +'<div class="subpane active" id="pane-floss">'
+      +'<div class="card"><div class="ill"><svg viewBox="0 0 300 200" aria-label="치실 사용 그림">'
+        +'<path d="M20 58 Q150 36 280 58 L280 44 Q150 24 20 44 Z" fill="#F4C3C7"/><rect x="20" y="52" width="260" height="10" fill="#EBA9AE"/>'
+        +'<path d="M70 60 q0 -14 20 -14 q20 0 20 14 l-4 78 q-2 18 -16 18 q-14 0 -16 -18 Z" fill="#fff" stroke="#DCEFEB" stroke-width="2"/>'
+        +'<path d="M190 60 q0 -14 20 -14 q20 0 20 14 l-4 78 q-2 18 -16 18 q-14 0 -16 -18 Z" fill="#fff" stroke="#DCEFEB" stroke-width="2"/>'
+        +'<path d="M104 64 q6 40 2 86" fill="none" stroke="#EAF6F3" stroke-width="5" stroke-linecap="round"/>'
+        +'<path d="M224 64 q6 40 2 86" fill="none" stroke="#EAF6F3" stroke-width="5" stroke-linecap="round"/>'
+        +'<g id="flossG"><line x1="150" y1="6" x2="150" y2="150" stroke="#8FD9CE" stroke-width="2.4" stroke-linecap="round"/>'
+        +'<path d="M150 150 C120 150 108 128 110 104 C111 86 120 74 136 70" fill="none" stroke="#17B2A0" stroke-width="3.4" stroke-linecap="round"/>'
+        +'<circle cx="150" cy="150" r="4" fill="#0E8C7E"/></g>'
+        +'<text x="150" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#5B7470">치아 옆면을 \'C\'자로 감아 위아래로</text></svg></div></div>'
+      +'<div class="card"><h2 class="sectitle">'+(kid?'치실은 양치 전에!':'치실·치간칫솔은 양치 전에')+'</h2>'
+        +'<p class="lead">'+(kid
+          ?'칫솔이 닿지 않는 이 사이를 치실로 먼저 닦아요. 어린이는 <b>보호자가 해 주세요.</b>'
+          :'치실·치간칫솔은 칫솔이 닿지 않는 치아 사이의 치태(세균막)를 닦는 도구예요. 칫솔은 치아 면 약 60%만 닿아요. <b>양치 전에 먼저</b> 이 사이를 비우고 양치해요.')+'</p>'
+        +'<ol class="steps"><li><span class="num">1</span><p>치실을 40cm 정도 끊어 양손 가운데 손가락에 감아요.</p></li>'
+        +'<li><span class="num">2</span><p>치아 사이에 톱질하듯 부드럽게 넣어요. <small>(잇몸을 세게 찍지 마세요.)</small></p></li>'
+        +'<li><span class="num">3</span><p>한쪽 치아 옆면에 \'C\'자로 감아 붙이고 위아래로 닦아요.</p></li>'
+        +'<li><span class="num">4</span><p>반대쪽 치아 옆면도 똑같이 \'C\'자로 닦아요. <small>(한 사이에 양쪽 모두!)</small></p></li>'
+        +'<li><span class="num">5</span><p>깨끗한 부분으로 옮겨가며 모든 치아 사이를 닦아요.</p></li></ol>'
+        +'<div class="tipbox">'+(kid?'하루 한 번, 양치하기 전에 보호자가 해 주세요. 피가 나거나 아파하면 치과에서 방법을 확인하세요.':'하루 한 번, 양치 전에 양쪽 옆면을 빠짐없이. 아프거나 어려우면 치과에서 방법을 확인하세요.')+'</div></div>'
+      +(kid?'':'<div class="card"><h2 class="sectitle">치간칫솔은 이렇게</h2>'
+        +'<p class="lead">치아 사이가 넓거나 잇몸이 내려가 틈이 보이면 치간칫솔이 편해요.</p>'
+        +'<ol class="steps"><li><span class="num">1</span><p><b>틈에 맞는 크기</b>를 골라요. 살짝 저항이 느껴지는 정도면 맞아요. <small>(자리마다 크기가 다를 수 있어요.)</small></p></li>'
+        +'<li><span class="num">2</span><p>잇몸 쪽에서 틈에 맞춰 <b>힘을 빼고</b> 넣어요. <b>억지로 밀어 넣지 않아요.</b></p></li>'
+        +'<li><span class="num">3</span><p>틈마다 안팎으로 <b>2~4번</b> 왕복해요.</p></li>'
+        +'<li><span class="num">4</span><p>쓴 뒤 물로 헹궈 말려요. 솔이 벌어지거나 휘면 바꿔요.</p></li></ol>'
+        +'<div class="tipbox">처음엔 피가 조금 날 수 있어요. 1~2주 넘게 계속되거나 아프면 치과에서 크기와 방법을 확인하세요.</div></div>')
+    +'</div>'
+    +'<div class="subpane" id="pane-tongue">'
+      +'<div class="card"><div class="ill"><svg viewBox="0 0 300 200" aria-label="혀 클리너 그림">'
+        +'<path d="M40 92 Q150 44 260 92 Q150 150 40 92 Z" fill="#B9433E"/>'
+        +'<path d="M150 58 C112 58 92 82 92 112 C92 142 118 162 150 162 C182 162 208 142 208 112 C208 82 188 58 150 58 Z" fill="#F28C92"/>'
+        +'<path d="M150 64 C120 64 102 84 102 112 C102 138 124 154 150 154 C176 154 198 138 198 112 C198 84 180 64 150 64 Z" fill="#F7A6AB"/>'
+        +'<path d="M150 72 L150 150" stroke="#E07F85" stroke-width="3" stroke-linecap="round"/>'
+        +'<g stroke="#EC9398" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M128 86 q-6 26 2 54"/><path d="M172 86 q6 26 -2 54"/></g>'
+        +'<g id="scraperG"><rect x="108" y="70" width="84" height="12" rx="6" fill="#17B2A0"/><rect x="108" y="76" width="84" height="6" rx="3" fill="#0E8C7E"/><rect x="146" y="56" width="8" height="16" rx="3" fill="#0C7F72"/></g>'
+        +'<text x="150" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#5B7470">안쪽에서 혀끝으로, 한 방향</text></svg></div></div>'
+      +'<div class="card"><h2 class="sectitle">'+(kid?'혀는 혀 클리너로 닦아요':'혀는 칫솔 말고 혀 클리너로')+'</h2>'
+        +'<p class="lead">'+(kid?'혀에도 세균이 붙어 있어요. 양치 끝에 혀 클리너로 살살 닦아요.':'혀에도 세균과 설태가 쌓이고, 입냄새의 상당수가 혀 백태에서 와요. 양치를 마친 뒤 혀 클리너로 닦아요.')+'</p>'
+        +'<ol class="steps"><li><span class="num">1</span><p>혀를 쭉 내밀고 코로 천천히 숨 쉬어요.</p></li>'
+        +'<li><span class="num">2</span><p>혀 클리너를 혀 안쪽 닿는 곳에 <b>가볍게</b> 대요.</p></li>'
+        +'<li><span class="num">3</span><p>혀끝 쪽으로 <b>한 방향으로</b> 당겨요. 앞뒤로 문지르지 않아요.</p></li>'
+        +'<li><span class="num">4</span><p>한 번 당길 때마다 클리너를 헹구고, <b>3~5번</b> 해요.</p></li></ol>'
+        +'<div class="tipbox">'+(kid?'깊이 넣으면 우웩 할 수 있어요. 얕은 곳부터 살살! 어린이는 보호자와 함께해요.':'깊이 넣으면 구역질이 날 수 있어요. 얕은 곳부터, 닿는 곳까지만. 혀에 상처·두꺼운 백태·통증이 계속되면 진료를 받으세요.')+'</div></div>'
+      +'<div class="card"><h2 class="sectitle">왜 칫솔로 닦지 않나요?</h2>'
+        +'<ol class="steps">'
+        +'<li><span class="num">1</span><p>칫솔모가 혀 표면의 작은 돌기(유두)에 상처를 낼 수 있어요.</p></li>'
+        +'<li><span class="num">2</span><p>돌기가 상하면 맛을 느끼는 게 둔해질 수 있어요.</p></li>'
+        +'<li><span class="num">3</span><p>칫솔모는 설태를 밀어 붙이기만 하고 잘 걷어내지 못해요.</p></li>'
+        +'<li><span class="num">4</span><p>칫솔 머리가 두꺼워 혀 안쪽에 닿으면 구역질이 나기 쉬워요.</p></li></ol></div>'
+    +'</div>'
+    +'<div class="subpane" id="pane-rinse">'
+      +'<div class="card"><div class="ill"><svg viewBox="0 0 300 200" aria-label="가글 사용 그림">'
+        +'<g><path d="M44 66 L54 150 Q55 160 65 160 L77 160 Q87 160 88 150 L98 66 Z" fill="#EDF9F6" stroke="#BFE4DD" stroke-width="2"/>'
+        +'<clipPath id="cupClip"><path d="M44 66 L54 150 Q55 160 65 160 L77 160 Q87 160 88 150 L98 66 Z"/></clipPath>'
+        +'<g clip-path="url(#cupClip)"><rect x="40" y="100" width="64" height="70" fill="#8FE0D3"/><rect x="40" y="100" width="64" height="5" fill="#B8EDE4"/>'
+        +'<g class="bubbleUp"><circle cx="60" cy="126" r="3" fill="#D6F5EF"/><circle cx="78" cy="138" r="2.4" fill="#EAFBF8"/></g></g>'
+        +'<g stroke="#9FD6CD" stroke-width="1.6" stroke-linecap="round"><line x1="88" y1="100" x2="97" y2="100"/><line x1="90" y1="116" x2="97" y2="116"/></g>'
+        +'<text x="104" y="104" font-size="11" font-weight="800" fill="#0E8C7E">15</text><text x="104" y="120" font-size="11" font-weight="800" fill="#0E8C7E">10</text>'
+        +'<text x="71" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#5B7470">10~15ml</text></g>'
+        +'<g transform="translate(208 108)"><ellipse cx="0" cy="0" rx="54" ry="46" fill="#F4C3C7"/><ellipse cx="0" cy="3" rx="42" ry="34" fill="#B9433E"/>'
+        +'<clipPath id="mouthClip"><ellipse cx="0" cy="3" rx="42" ry="34"/></clipPath>'
+        +'<g clip-path="url(#mouthClip)"><g id="swishG"><path d="M-62 12 Q0 -4 62 12 L62 42 L-62 42 Z" fill="#7FD9CC" opacity=".92"/>'
+        +'<circle cx="-20" cy="10" r="4.5" fill="#D6F5EF"/><circle cx="16" cy="6" r="3.4" fill="#EAFBF8"/><circle cx="2" cy="16" r="3.2" fill="#D6F5EF"/></g></g>'
+        +'<text x="0" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#5B7470">30초~1분 구석구석</text></g></svg></div></div>'
+      +'<div class="card"><h2 class="sectitle">헥사메딘 가글, 이렇게</h2>'
+        +'<p class="lead">헥사메딘(클로르헥시딘) 가글은 잇몸질환·발치 후·구내염 등에 쓰는 소독용 가글이에요. 매일 쓰는 일반 관리용이 아니라, 필요할 때 단기간 사용해요.</p>'
+        +'<ol class="steps"><li><span class="num">1</span><p>양치하고 30분쯤 뒤에 사용해요. <small>(치약 성분과 바로 섞이면 효과가 줄어요.)</small></p></li>'
+        +'<li><span class="num">2</span><p>원액 10~15ml를 입에 머금고 30초~1분간 구석구석 헹궈요.</p></li>'
+        +'<li><span class="num">3</span><p>뱉은 뒤 물로 헹구지 않아요. <small>(약 성분이 남아 작용하도록)</small></p></li>'
+        +'<li><span class="num">4</span><p>사용 후 30분간은 음식·음료를 피해요.</p></li></ol>'
+        +'<div class="tipbox">하루 1~2회, 보통 1~2주 단기 사용. 오래 쓰면 치아가 착색될 수 있어요 — 치과 지시를 따르세요.</div></div>'
+    +'</div>'
+    +'<div class="foot-note">Draft · 시연용 모의 · 하루 2번 이상 불소치약, 치실·치간칫솔은 양치 전에, 혀는 혀 클리너로 매일. (ADA·NHS 가이드 참고)</div>';
+  el.querySelector('.subtabs').addEventListener('click',function(e){
+    var t=e.target.closest('.subtab'); if(!t) return; var pane=t.getAttribute('data-pane');
+    el.querySelectorAll('.subtab').forEach(function(x){x.classList.toggle('active',x===t);});
+    el.querySelectorAll('.subpane').forEach(function(p){p.classList.toggle('active',p.id==='pane-'+pane);});
+  });
+  // floss/tongue/rinse animations via injected style (scoped once)
+  if(!document.getElementById('cleanAnim')){
+    var st=document.createElement('style'); st.id='cleanAnim';
+    st.textContent='@keyframes flossSaw{0%{transform:translate(-2px,-7px);}25%{transform:translate(2px,0);}50%{transform:translate(-2px,7px);}75%{transform:translate(2px,0);}100%{transform:translate(-2px,-7px);}}'
+      +'#flossG{animation:flossSaw 1.5s ease-in-out infinite;}'
+      +'@keyframes scrape{0%{transform:translateY(0);opacity:0;}12%{opacity:1;}80%{transform:translateY(70px);opacity:1;}100%{transform:translateY(70px);opacity:0;}}'
+      +'#scraperG{animation:scrape 1.9s ease-in-out infinite;}'
+      +'@keyframes swish{0%,100%{transform:translateX(-13px);}50%{transform:translateX(13px);}}#swishG{animation:swish 1.5s ease-in-out infinite;}'
+      +'.bubbleUp{animation:foam 1.5s ease-in-out infinite;}';
+    document.head.appendChild(st);
+  }
+}
+
+/* ---------------- TRIVIA (치과상식 + 8항목) ---------------- */
+function renderTrivia(){
+  var facts=[
+    '하루 2번 이상·한 번에 2분 이상(특히 자기 전).',
+    '잇몸 경계는 가로로 짧게, 이 사이 틈은 세로로 짧게, 씹는 면은 앞뒤로. 힘은 가볍게, 세게 박박 문지르지 않기.',
+    '칫솔은 머리가 이 2~3개 크기인 부드럽고 촘촘한 미세모로, 연필 잡듯 가볍게 쥐기. 어린이는 더 작은 머리로.',
+    '불소치약은 콩알만큼(3세 미만은 쌀알만큼), 모 속까지 눌러 짜기.',
+    '치약에 물 묻히지 않기 — 연마제·불소가 묽어지고, 거품만 많아져 덜 닦였는데도 다 닦은 느낌이 들고, 흘러내려요. 모가 뻣뻣하면 치약 짜기 전에 모만 살짝 적셔요.',
+    '치실·치간칫솔은 양치 전에 먼저(칫솔은 치아 면 약 60%만 닿음). 치간칫솔은 틈에 맞는 크기로, 힘 빼고 2~4번.',
+    '혀는 칫솔 말고 혀 클리너로, 안쪽에서 혀끝으로 한 방향. 칫솔은 혀 돌기를 상하게 하고 설태를 잘 못 걷어내요.',
+    '다 닦은 뒤 헹굼은 가볍게 1~2번(불소가 남도록).',
+    '칫솔 3개월마다 교체(모 벌어지면 그 전에).',
+    '정기 검진·스케일링(6개월~1년).',
+    '신맛·탄산 직후 바로 양치 금지(20~30분 뒤).'
+  ];
+  var flist=''; facts.forEach(function(t,i){ flist+='<div class="fact"><span class="fn">'+(i+1)+'</span><p>'+t+'</p></div>'; });
+  var el=document.getElementById('s-trivia');
+  el.innerHTML=''
+    +'<div class="card">'
+      +'<div class="info-card"><div class="ii">🦷</div><div class="it"><b>충치는 왜 생길까?</b><p>입안 세균이 당분을 먹고 산을 만들어 치아 표면을 녹여요. 그래서 자기 전 양치가 특히 중요해요.</p></div></div>'
+      +'<div class="info-card"><div class="ii">🍬</div><div class="it"><b>간식은 \'자주\'가 문제</b><p>양보다 \'얼마나 자주\' 먹느냐가 더 중요해요. 조금씩 자주 먹으면 입안이 계속 산성이 돼요.</p></div></div>'
+      +'<div class="info-card"><div class="ii">💧</div><div class="it"><b>불소의 역할</b><p>불소는 치아를 단단하게 하고 초기 충치를 되돌리는 걸 도와요. 치약 성분을 확인해요.</p></div></div>'
+      +'<div class="info-card" style="margin-bottom:0"><div class="ii">🧒</div><div class="it"><b>어린이는 보호자와 함께</b><p>스스로 꼼꼼히 닦기 어려워요. 8살 무렵까지는 보호자가 마무리로 한 번 더 닦아 주고, 치실도 보호자가 해 주세요. 치약·가글은 삼키지 않게 지도해요.</p></div></div>'
+    +'</div>'
+    +'<div class="card"><div class="sectitle">구강청결 상식 '+facts.length+'가지</div>'
+      +'<p class="lead" style="margin-bottom:6px">치과 감수 전제의 초안 샘플이에요.</p>'+flist
+      +'<div class="tipbox">증상이 있거나 아플 때는 상식에 의존하지 말고 치과 진료를 받으세요.</div></div>'
+    +'<div class="card" style="padding:14px"><div class="m-item" id="trBristle" style="box-shadow:none;border:0;padding:0;cursor:pointer"><span class="m-badge">🔎</span><span class="mt"><b>내게 맞는 칫솔모 찾기</b><span>잇몸 상태로 칫솔모 추천 (참고용)</span></span><span class="chev" style="margin-left:auto;color:var(--ink-soft);font-size:18px">›</span></div></div>'
+    +'<div class="foot-note">Draft · 시연용 모의 · 치과 감수 전제 초안. 질병의 진단·치료 목적이 아닙니다.</div>';
+  document.getElementById('trBristle').addEventListener('click',function(){ openBristle('trivia'); });
+}
+
+/* ---------------- DOCTOR (맞춤 구강주치의) ---------------- */
+function renderDoctor(){
+  var el=document.getElementById('s-doctor');
+  var requested=state.doctorRequested;
+  el.innerHTML=''
+    +'<div class="card"><div class="sectitle">맞춤 구강주치의</div>'
+      +'<p class="lead"><b>양치 습관 기록과 양치 습관 점수</b>를 본인(또는 보호자) 동의 하에 파트너 치과로 전달해 검진·상담으로 연결하는 서비스예요. 구강 사진은 <b>원할 때만</b> 선택 첨부해요.</p>'
+      +'<div class="flow" style="margin-top:14px">'
+        +'<div class="fstep"><div class="fc">📊</div><div class="fl">양치 습관·점수</div></div>'
+        +'<div class="arr">→</div>'
+        +'<div class="fstep"><div class="fc">✅</div><div class="fl">본인 동의</div></div>'
+        +'<div class="arr">→</div>'
+        +'<div class="fstep"><div class="fc">🏥</div><div class="fl">파트너 치과 전달</div></div>'
+        +'<div class="arr">→</div>'
+        +'<div class="fstep"><div class="fc">🔎</div><div class="fl">검진·상담</div></div>'
+      +'</div></div>'
+    +'<div class="card"><div class="consent-box"><div class="cb-t">전달되는 정보 (동의 시)</div>'
+      +'<ul><li><b>양치 습관 기록</b> (연속일 · 하루 3회 달성률 · 시간대 규칙성)</li><li><b>양치 습관 점수</b></li><li>가입 시 기본정보(나이·성별) 일부</li><li>구강 사진은 <b>선택</b>이에요. 첨부하지 않아도 신청돼요.</li></ul></div>'
+      +(requested
+        ? '<div class="rep-ok">✅ 신청이 접수됐어요'+(state.doctorPhoto?' (구강 사진 첨부 포함)':' (구강 사진 미첨부)')+'. 파트너 치과 안내를 기다려 주세요. (모의)</div><button class="btn ghost" id="docCancel">신청 취소 (모의)</button>'
+        : '<label class="photo-opt" for="docPhoto"><input type="checkbox" id="docPhoto"'+(state.doctorPhoto?' checked':'')+'><span><span class="po-t">구강 사진 첨부 (선택)</span><span class="po-s">원하면 양치 인증 때 찍은 구강 사진을 함께 보낼 수 있어요. 건강 민감정보라 <b>별도 동의</b>가 필요하고, 아동은 <b>법정대리인</b> 동의가 필요해요. 첨부하지 않아도 신청돼요.</span></span></label>'
+          +'<button class="btn primary" id="docApply">동의하고 신청하기</button>')
+      +'<div class="foot-note">양치 습관·점수는 건강 상태 진단이 아닙니다. 동의는 언제든 철회할 수 있어요. · Draft · 시연용 모의</div></div>'
+    +'<div class="foot-note">실제 전송은 없으며, 동의 흐름을 보여주는 데모입니다.</div>';
+  if(!requested){
+    el.querySelector('#docApply').addEventListener('click',function(){
+      var photo=el.querySelector('#docPhoto').checked;
+      showModal('🏥','구강주치의 신청','<b>양치 습관·점수</b>를 파트너 치과로 전달하는 데 동의할까요?'+(photo?'<br>구강 사진도 함께 첨부돼요.':'<br>구강 사진은 첨부하지 않아요.')+'<br><span style="font-size:11px">시연용 모의 · 실제 전송 없음</span>','동의하고 신청',function(){
+        state.doctorRequested=true; state.doctorPhoto=photo; save(); renderDoctor();
+      },true);
+    });
+  } else {
+    el.querySelector('#docCancel').addEventListener('click',function(){ state.doctorRequested=false; state.doctorPhoto=false; save(); renderDoctor(); });
+  }
+}
+
+/* ---------------- BRISTLE FINDER (내게 맞는 칫솔모) ---------------- */
+var BRISTLE={
+  reg:{name:'일반모', icon:'reg', who:'잇몸이 튼튼하고, 세정력·착색 제거를 중시하는 보통 성인에게 맞는 표준 칫솔모예요.'},
+  slim:{name:'슬림모 (미세모)', icon:'slim', who:'잇몸을 보호하면서 치아 사이까지 닦고 싶은, 보통~약간 예민한 잇몸에 맞는 칫솔모예요.'},
+  dual:{name:'이중슬림모 (이중미세모)', icon:'dual', who:'잇몸이 약하거나 출혈·시림·치주 치료 이력이 있는 분께 맞는, 부드럽고 가는 칫솔모예요. 잇몸 사이를 섬세하게 닦아줘요.'}
+};
+var BQ=[
+  ['q1','양치할 때 잇몸에서 피가 자주 난다'],
+  ['q2','찬물·단것에 이가 시리다'],
+  ['q3','잇몸(치주) 치료를 받은 적 있다'],
+  ['q4','양치 후에도 이 사이에 음식물이 잘 낀다']
+];
+var bristleA={q1:null,q2:null,q3:null,q4:null};
+function openBristle(from){ SCREEN_META.bristle.parent=from||'replace'; go('bristle'); }
+function bristleIcon(kind){
+  var w = kind==='reg'?3.4 : kind==='slim'?2.1 : 1.3;
+  var n = kind==='reg'?6 : kind==='slim'?9 : 13;
+  var lines='';
+  for(var i=0;i<n;i++){ var x=8+i*(28/(n-1)); lines+='<line x1="'+x.toFixed(1)+'" y1="33" x2="'+x.toFixed(1)+'" y2="9" stroke="#17B2A0" stroke-width="'+w+'" stroke-linecap="round"/>'; }
+  return '<svg class="bti" viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="32" width="34" height="7" rx="3.5" fill="#0E8C7E"/>'+lines+'</svg>';
+}
+function bristleResult(){
+  var a=bristleA;
+  if(a.q1==='y'||a.q2==='y'||a.q3==='y') return 'dual';
+  if(a.q4==='y') return 'slim';
+  return 'reg';
+}
+function renderBristle(){
+  bristleA={q1:null,q2:null,q3:null,q4:null};
+  var el=document.getElementById('s-bristle');
+  var qs=''; BQ.forEach(function(q){
+    qs+='<div class="q-row"><div class="qq">'+q[1]+'</div><div class="yn" data-q="'+q[0]+'">'
+      +'<button class="yes" data-v="y">예</button><button class="no" data-v="n">아니오</button></div></div>';
+  });
+  el.innerHTML=''
+    +'<div class="card"><div class="sectitle">내게 맞는 칫솔모 찾기</div>'
+      +'<p class="lead">4개 문항에 답하면 <b>지금 내 잇몸 상태에 맞는 칫솔모</b>를 참고용으로 알려드려요. 더 좋고 나쁜 모가 아니라, 상태에 맞는 모를 고르는 거예요.</p></div>'
+    +'<div class="card">'+qs
+      +'<button class="btn primary" id="brResult" style="margin-top:8px" disabled>결과 보기</button></div>'
+    +'<div class="foot-note">Draft · 시연용 모의 · 참고용 추천이며 진단이 아닙니다.</div>';
+  el.querySelectorAll('.yn').forEach(function(g){
+    g.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+      bristleA[g.getAttribute('data-q')]=b.getAttribute('data-v');
+      g.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); });
+      document.getElementById('brResult').disabled=!(bristleA.q1&&bristleA.q2&&bristleA.q3&&bristleA.q4);
+    });
+  });
+  document.getElementById('brResult').addEventListener('click',function(){ renderBristleResult(bristleResult()); });
+}
+function renderBristleResult(type){
+  var el=document.getElementById('s-bristle');
+  var order=[type].concat(['reg','slim','dual'].filter(function(k){return k!==type;}));
+  var cards=''; order.forEach(function(k){ var t=BRISTLE[k], rec=(k===type);
+    cards+='<div class="bt-card'+(rec?' rec':'')+'">'+bristleIcon(t.icon)+'<div class="btt"><b>'+t.name+'</b>'+(rec?'<span class="rec-badge">내 상태 추천</span>':'')+'<p>'+t.who+'</p></div></div>';
+  });
+  var extra = (type==='dual') ? '<div class="tipbox" style="margin-top:12px">치아 사이가 넓거나 음식물이 잘 낀다면 <b>치간칫솔을 함께</b> 쓰면 좋아요.</div>' : '';
+  el.innerHTML=''
+    +'<div class="card"><div class="sectitle">내 상태에 맞는 칫솔모</div>'
+      +'<p class="lead" style="margin-bottom:10px">입력하신 답변 기준, 지금 상태엔 <b>'+BRISTLE[type].name+'</b>가 맞아요. (참고용 추천)</p>'
+      +'<div class="bristle-types">'+cards+'</div>'+extra+'</div>'
+    +'<div class="card"><div class="rep-warn" style="background:#FFF3E6;border-color:#F3D8A6;color:#B5631A;margin:0">🔔 잇몸 출혈이 <b>2주 이상 계속</b>되면 칫솔 문제가 아닐 수 있어요. 치과 상담을 권합니다.</div>'
+      +'<button class="btn ghost" id="brAgain" style="margin-top:12px">다시 체크하기</button></div>'
+    +'<div class="foot-note">Draft · 시연용 모의 · 참고용 추천이며 진단이 아닙니다. 치실·치간칫솔은 양치 전에 함께.</div>';
+  document.getElementById('brAgain').addEventListener('click',function(){ renderBristle(); });
+  document.getElementById('screens').scrollTop=0;
+}
+
+/* ---------------- MENU (전체메뉴) ---------------- */
+function renderMenu(){
+  var items=[
+    ['④','하루 3회 인증','닦고 카메라로 인증 (핵심)','verify'],
+    ['①','치과상식','알아두면 좋은 구강 상식','trivia'],
+    ['②','구강청결방법','치실·치간칫솔·혀 클리너·가글','clean'],
+    ['③','올바른 양치질','잇몸 경계 가로 · 이 사이 세로 · 따라 닦기','guide'],
+    ['⑤','맞춤 구강주치의','치과 검진 연계','doctor'],
+    ['🪥','칫솔 교체','사용 기간 체크·재구매','replace'],
+    ['🛍️','포인트 샵','포인트로 제품 교환','shop'],
+    ['📅','습관 캘린더','연속 기록·습관 점수','calendar']
+  ];
+  var list=''; items.forEach(function(it){
+    list+='<div class="ml-item" data-go="'+it[3]+'"><span class="mli">'+it[0]+'</span><span class="mlt"><b>'+it[1]+'</b><span>'+it[2]+'</span></span><span class="chev">›</span></div>';
+  });
+  var el=document.getElementById('s-menu');
+  el.innerHTML='<div class="card" style="padding:4px 14px">'+list+'</div>'
+    +'<div class="dev-reset"><button id="devReset">데모 초기화 (가입부터 다시)</button></div>'
+    +'<div class="foot-note">Draft · 시연용 모의 프로토타입 · 데이터는 이 기기 localStorage에만 저장됩니다.</div>';
+  el.querySelector('.card').addEventListener('click',function(e){ var mi=e.target.closest('[data-go]'); if(mi) go(mi.getAttribute('data-go')); });
+  el.querySelector('#devReset').addEventListener('click',function(){
+    showModal('🔄','데모 초기화','모든 진행 상태를 지우고 가입 화면부터 다시 시작할까요?<br><span style="font-size:11px">사전 입력된 데모 기록으로 리셋돼요.</span>','초기화',function(){
+      resetDemo(); builtClean=false; if(guideInst){ guideInst.stop(); guideInst.stopCam(); } guideInst=null; verifyInst=null; document.getElementById('s-guide').__built=false;
+      document.getElementById('s-guide').innerHTML=''; document.getElementById('s-verify').innerHTML=''; document.getElementById('s-clean').innerHTML='';
+      go('onboarding');
+    },true);
+  });
+}
+
+/* ========================================================================
+   BOOT
+   ======================================================================== */
+var GO0=(location.search.match(/[?&]go=([a-z]+)/)||[])[1];
+go(state.profile?(['home','calendar','shop','menu','verify','guide','clean','trivia','doctor','bristle','replace'].indexOf(GO0)>=0?GO0:'home'):'onboarding');
+if(state.profile && consumeFollow() && current==='home'){ renderHome(); }
+if(/[?&](verified|go)=/.test(location.search)){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+window.addEventListener('pageshow',function(e){ if(e.persisted && state.profile && consumeFollow() && current==='home') renderHome(); });
+window.addEventListener('storage',function(e){ if(e.key===FOLLOW_KEY && e.newValue && state.profile){ consumeFollow(); if(current==='home') renderHome(); } });
+window.__chika={go:go, state:function(){return state;}, reset:resetDemo, slotOfHour:slotOfHour, consume:consumeFollow};
+})();
+</script>
+</body>
+</html>
