@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18B9A6">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>치카치카 거울 따라 닦기 · 시연용</title>
+<style>
+:root{
+  --mint:#18B9A6; --mint-d:#0E8C7E; --mint-l:#5FE3D1;
+  --ink:#10322E; --ink-soft:#5B7470; --paper:#F2FBF9;
+  --card:#FFFFFF; --line:#D8EEEA; --gold:#F2B705; --warn:#E8923B;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; height:100%;}
+body{
+  background:#CFE7E2; color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased; overscroll-behavior:none; word-break:keep-all; overflow-wrap:anywhere;
+}
+button{font-family:inherit;}
+#app{
+  max-width:480px; margin:0 auto; height:100vh; height:100dvh;
+  display:flex; flex-direction:column; position:relative; overflow:hidden;
+  background:radial-gradient(130% 70% at 50% -10%, #fff 0%, var(--paper) 46%, #E9F7F4 100%);
+}
+/* header */
+#hdr{
+  padding:calc(11px + var(--sat)) 16px 10px; display:flex; align-items:center; gap:10px; flex:0 0 auto;
+  border-bottom:1px solid var(--line); background:rgba(242,251,249,.9);
+}
+#app.running #hdr{display:none;}
+.logo{width:36px; height:36px; border-radius:11px; flex:0 0 auto;
+  background:linear-gradient(145deg,var(--mint-l),var(--mint)); box-shadow:0 5px 12px rgba(24,185,166,.33);
+  display:flex; align-items:center; justify-content:center;}
+.brand{line-height:1.15; min-width:0;}
+.brand h1{font-size:18px; margin:0; font-weight:800; letter-spacing:-.5px; white-space:nowrap;}
+.brand h1 b{color:var(--mint-d);}
+.brand .tag{font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+.draft-badge{margin-left:auto; font-size:10px; font-weight:800; color:#9A5B12; background:#FFF3DF;
+  border:1px solid #F3D8A6; padding:5px 9px; border-radius:20px; white-space:nowrap;}
+/* screens */
+/* ---------- 앱 메뉴(아래) : 앱(../)과 같은 메뉴. 따라 닦는 중에는 숨김 ---------- */
+#bnav{flex:0 0 auto; display:flex; border-top:1px solid var(--line); background:rgba(255,255,255,.95); padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
+#app.running #bnav{display:none;}
+.nav-i{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 0; color:var(--ink-soft); text-decoration:none;}
+.nav-i svg{width:22px; height:22px;}
+.nav-i .nl{font-size:10px; font-weight:800;}
+.nav-i.active{color:var(--mint-d);}
+.nav-i.verify-cta .vc{width:46px; height:46px; margin-top:-16px; border-radius:50%; background:linear-gradient(145deg,var(--mint-l),var(--mint)); display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px rgba(24,185,166,.4); color:#fff;}
+.nav-i.verify-cta .vc svg{width:24px; height:24px;}
+.screen{display:none; flex:1 1 auto; min-height:0;}
+.screen.active{display:flex; flex-direction:column;}
+.scroll{overflow-y:auto; -webkit-overflow-scrolling:touch; padding:20px 18px calc(24px + var(--sab));}
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px;
+  border:0; border-radius:16px; font-size:17px; font-weight:800; cursor:pointer; padding:0 16px; letter-spacing:-.3px;}
+.btn.primary{background:var(--mint); color:#fff; box-shadow:0 8px 18px rgba(24,185,166,.34);}
+.btn.primary:active{transform:translateY(1px);}
+.btn.ghost{background:#E4F3F0; color:var(--ink);}
+.btn.sm{min-height:46px; font-size:15px; border-radius:14px;}
+.btn:disabled{opacity:.45; cursor:default;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:0 6px 18px rgba(16,50,46,.06); padding:16px;}
+
+/* start */
+.hero{display:flex; justify-content:center; margin:0 0 14px;}
+.hero svg{width:156px; height:auto;}
+#s-start h2{font-size:26px; letter-spacing:-.8px; margin:0 0 10px; text-align:center; line-height:1.25;}
+#s-start .lead{font-size:15.5px; line-height:1.6; color:var(--ink-soft); font-weight:600; margin:0 0 20px; text-align:center;}
+.feat{list-style:none; margin:0 0 22px; padding:0; display:grid; gap:10px;}
+.feat li{display:flex; gap:12px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:16px; padding:13px 14px;}
+.feat .fi{width:34px; height:34px; border-radius:11px; flex:0 0 auto; background:#E3F7F3; display:flex; align-items:center; justify-content:center;}
+.feat b{display:block; font-size:15px; letter-spacing:-.3px;}
+.feat span{display:block; font-size:13px; color:var(--ink-soft); font-weight:600; margin-top:3px; line-height:1.45;}
+.feat .lv{display:inline-block; font-size:11px; font-weight:800; padding:2px 7px; border-radius:8px; margin-left:6px; vertical-align:1px;}
+.lv.ok{background:#DDF6F1; color:var(--mint-d);} .lv.ap{background:#FFF3DF; color:#9A5B12;}
+.stack{display:grid; gap:10px;}
+.prep{background:#FFFBF2; border:1px solid #F3E2BE; border-radius:16px; padding:13px 15px 12px; margin:0 0 20px;}
+.prep b{display:block; font-size:14px; letter-spacing:-.3px; color:#7A460C; margin-bottom:6px;}
+.prep ol{margin:0; padding:0 0 0 18px; font-size:13px; line-height:1.6; font-weight:700; color:#6E5530;}
+.endtips{margin-top:14px;}
+.endtips ul{list-style:none; margin:0; padding:0; display:grid; gap:7px;}
+.endtips li{position:relative; padding-left:16px; font-size:13.5px; font-weight:700; line-height:1.45; color:var(--ink);}
+.endtips li:before{content:''; position:absolute; left:2px; top:7px; width:6px; height:6px; border-radius:50%; background:var(--mint);}
+.privacy{display:flex; gap:8px; align-items:center; justify-content:center; margin-top:16px; font-size:12.5px; color:var(--ink-soft); font-weight:700; text-align:center; line-height:1.45;}
+.privacy svg{flex:0 0 auto;}
+.guard{margin-top:6px; font-size:12px; color:var(--ink-soft); text-align:center; font-weight:600;}
+
+/* run */
+#s-run{background:#0A2421;}
+#stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:#0A2421;}
+#video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1);}
+#ov{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+#fbView{position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column;
+  background:radial-gradient(120% 80% at 50% 30%, #FFFFFF 0%, #EAF8F5 60%, #DCF1EC 100%);}
+#s-run.fb #fbView{display:flex;}
+#s-run.fb #video,#s-run.fb #ov{display:none;}
+#s-run.fb #stage{background:#EAF8F5;}
+#fbSvg{width:min(94%,520px); height:auto; max-height:calc(100% - 110px); border-radius:24px;
+  background:radial-gradient(90% 85% at 50% 45%, #FFF4EC 0%, #FFE6D6 100%); box-shadow:0 10px 30px rgba(16,50,46,.1);}
+.fbcap{font-size:12px; font-weight:700; color:var(--ink-soft); margin-top:4px; letter-spacing:-.2px;}
+/* HUD */
+#hud{position:absolute; left:0; right:0; top:0; padding:calc(10px + var(--sat)) 12px 0; display:flex; align-items:center; gap:8px; z-index:4;}
+.hbtn{width:44px; height:44px; border-radius:14px; border:0; background:rgba(6,30,27,.55); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:0 0 auto; backdrop-filter:blur(6px);}
+.steppill{flex:1 1 auto; min-width:0; background:rgba(6,30,27,.55); backdrop-filter:blur(6px); border-radius:14px; padding:7px 12px 8px; color:#fff;}
+.steppill .st{font-size:12px; font-weight:800; letter-spacing:.2px; color:#BFF3EA; display:flex; justify-content:space-between;}
+.segs{display:flex; gap:3px; margin-top:6px;}
+.segs i{flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.22); position:relative; overflow:hidden;}
+.segs i.done{background:var(--mint-l);} .segs i.part{background:rgba(95,227,209,.45);}
+.segs i.cur{background:rgba(255,255,255,.35); box-shadow:0 0 0 1.5px #fff inset;}
+.xppill{flex:0 0 auto; height:44px; display:flex; align-items:center; gap:6px; padding:0 12px; border-radius:14px; background:rgba(6,30,27,.55); backdrop-filter:blur(6px); color:#fff; font-weight:900; font-size:17px; letter-spacing:-.3px;}
+.xppill small{font-size:11px; font-weight:800; color:#FFE38A;}
+.xppill.bump{animation:bump .35s ease;}
+@keyframes bump{50%{transform:scale(1.12);}}
+#s-run.fb .hbtn,#s-run.fb .steppill,#s-run.fb .xppill{background:rgba(16,50,46,.82);}
+#trk{position:absolute; left:12px; top:calc(62px + var(--sat)); z-index:4; display:flex; gap:6px; flex-wrap:wrap; max-width:calc(100% - 24px);}
+.chip{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#fff; background:rgba(6,30,27,.5); backdrop-filter:blur(6px); padding:6px 10px; border-radius:20px;}
+.chip i{width:8px; height:8px; border-radius:50%; background:#8AA3A0;}
+.chip.on i{background:#5FE3D1; box-shadow:0 0 0 3px rgba(95,227,209,.25);}
+.chip.lock{color:#CFEDE8; font-weight:700;}
+#s-run.fb #trk{display:none;}
+/* overlays */
+.ovl{position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; z-index:3; text-align:center; padding:24px;}
+.ovl.show{display:flex;}
+#align .oval{width:min(58%,220px); aspect-ratio:3/4; border-radius:50%; border:3px dashed rgba(255,255,255,.85); box-shadow:0 0 0 2000px rgba(6,30,27,.35);}
+#align .msg{margin-top:20px; background:rgba(6,30,27,.72); backdrop-filter:blur(6px); color:#fff; border-radius:18px; padding:14px 18px; max-width:300px;}
+#align .msg b{display:block; font-size:19px; letter-spacing:-.5px;}
+#align .msg span{display:block; font-size:13px; color:#CFEDE8; font-weight:600; margin-top:5px; line-height:1.45;}
+#align .btn{margin-top:12px; min-height:46px; font-size:15px;}
+#align.mini .oval{display:none;}
+#loading{background:rgba(6,30,27,.6); color:#fff;}
+.spin{width:44px; height:44px; border-radius:50%; border:4px solid rgba(255,255,255,.25); border-top-color:var(--mint-l); animation:sp 0.9s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+#loading b{margin-top:16px; font-size:17px;}
+#loading span{margin-top:6px; font-size:13px; color:#CFEDE8; font-weight:600;}
+#count{font-size:120px; font-weight:900; color:#fff; text-shadow:0 0 30px rgba(24,185,166,.9), 0 4px 0 rgba(0,0,0,.2);}
+#intro .card{background:rgba(255,255,255,.96); border:0; padding:16px 22px; animation:pop .3s ease;}
+#intro .n{font-size:13px; font-weight:800; color:var(--mint-d);}
+#intro .t{font-size:24px; font-weight:900; letter-spacing:-.7px; margin-top:4px;}
+@keyframes pop{from{transform:scale(.9); opacity:0;}}
+#hint{position:absolute; left:50%; bottom:36px; transform:translateX(-50%); z-index:4; display:none; align-items:center; gap:8px;
+  background:#FFF3DF; color:#7A460C; font-weight:900; font-size:18px; letter-spacing:-.4px; padding:12px 18px; border-radius:30px; white-space:nowrap; box-shadow:0 8px 20px rgba(0,0,0,.25);}
+#hint.show{display:flex; animation:pop .25s ease;}
+.fx{position:absolute; z-index:5; pointer-events:none; font-weight:900; font-size:24px; color:#fff; white-space:nowrap;
+  text-shadow:0 0 12px rgba(24,185,166,1), 0 0 2px rgba(14,140,126,1), 0 2px 6px rgba(0,0,0,.55); animation:fly 1s ease-out forwards;}
+.fx.big{font-size:30px; color:#FFE38A; text-shadow:0 0 14px rgba(242,183,5,.9), 0 2px 0 rgba(0,0,0,.25);}
+#s-run.fb .fx{color:var(--mint-d); text-shadow:0 0 10px #fff, 0 0 2px #fff;}
+@keyframes fly{0%{transform:translate(-50%,0) scale(.7); opacity:0;} 15%{opacity:1; transform:translate(-50%,-8px) scale(1.05);} 100%{transform:translate(-50%,-70px) scale(1); opacity:0;}}
+#softTip{position:absolute; left:12px; top:calc(100px + var(--sat)); z-index:4; display:none; flex-direction:column; align-items:flex-start; gap:5px; pointer-events:none; max-width:calc(100% - 24px);}
+#softTip span{font-size:12px; font-weight:800; color:#fff; background:rgba(6,30,27,.5); backdrop-filter:blur(6px); padding:6px 10px; border-radius:20px; line-height:1.35;}
+#softTip #tip2{background:rgba(242,183,5,.92); color:#4A3100;}
+#s-run.fb #softTip{top:calc(64px + var(--sat));}
+#s-run.fb #softTip #tip1{background:rgba(16,50,46,.82);}
+#dbgBox{position:absolute; right:8px; top:calc(104px + var(--sat)); z-index:6; font:11px/1.35 ui-monospace,monospace; color:#fff; background:rgba(0,0,0,.55); padding:6px 8px; border-radius:8px; white-space:pre; display:none;}
+/* panel */
+.panel{flex:0 0 auto; background:#fff; border-radius:24px 24px 0 0; margin-top:-18px; position:relative; z-index:5;
+  padding:18px 18px calc(14px + var(--sab)); box-shadow:0 -8px 24px rgba(0,0,0,.16);}
+.prow{display:flex; gap:14px; align-items:center;}
+/* brushing guide card: front view of the mouth, mirrored like the camera */
+.gcard{position:relative; flex:0 0 47%; max-width:210px; aspect-ratio:240/168; border-radius:18px; overflow:hidden;
+  background:radial-gradient(90% 85% at 50% 45%, #FFF4EC 0%, #FFE6D6 100%); border:1px solid #F6DCCB;}
+.gcard svg{position:absolute; inset:0; width:100%; height:100%; display:block;}
+.gtag{position:absolute; left:8px; top:7px; font-size:10.5px; font-weight:800; color:#fff; background:rgba(14,140,126,.88); padding:3px 7px; border-radius:7px; letter-spacing:-.1px;}
+#s-run.fb .gcard{display:none;}
+.ring{position:relative; width:50px; height:50px; flex:0 0 auto;}
+.ring svg{width:50px; height:50px; transform:rotate(-90deg);}
+.ring .rc{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; line-height:1;}
+.ring .rc b{font-size:17px; font-weight:900; letter-spacing:-.6px;}
+.ring .rc span{display:none;}
+.ring.full .rc b{color:var(--mint-d);}
+.ptext{min-width:0; flex:1;}
+.zone{display:inline-block; font-size:12px; font-weight:800; color:var(--mint-d); background:#E3F7F3; padding:4px 9px; border-radius:8px;}
+.big{font-size:21px; font-weight:900; letter-spacing:-.7px; margin-top:8px; line-height:1.22;}
+.motion{font-size:14px; font-weight:700; color:var(--ink); margin-top:5px; line-height:1.42; opacity:.8;}
+.srow{display:flex; align-items:center; gap:10px; margin-top:12px;}
+.pstat{flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; background:#F2FBF9; font-size:13.5px; font-weight:700; color:var(--ink-soft); min-height:44px; line-height:1.35;}
+.pstat i{width:9px; height:9px; border-radius:50%; background:#B7C9C6; flex:0 0 auto;}
+.pstat.good{background:#E3F7F3; color:var(--mint-d);} .pstat.good i{background:var(--mint);}
+.pstat.warn{background:#FFF3DF; color:#8A5410;} .pstat.warn i{background:var(--warn);}
+.pctl{display:flex; gap:10px; margin-top:12px;}
+.pctl .btn{flex:1;}
+/* end */
+.endhero{text-align:center; padding:0 0 18px;}
+.xpbig{font-size:52px; font-weight:900; letter-spacing:-2px; color:var(--ink); line-height:1; margin-top:8px;}
+.xpbig small{font-size:20px; letter-spacing:-.5px; color:var(--mint-d); margin-left:4px;}
+.endhero h2{font-size:24px; margin:14px 0 6px; letter-spacing:-.6px;}
+.endhero p{margin:0; font-size:14.5px; color:var(--ink-soft); font-weight:700;}
+.zl{list-style:none; margin:0; padding:0;}
+.zl li{display:grid; grid-template-columns:1fr 92px 46px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid #EEF6F4; font-size:14px; font-weight:700;}
+.zl li:first-child{border-top:0; padding-top:2px;}
+.zl .bar{height:8px; border-radius:5px; background:#E6F4F1; overflow:hidden;}
+.zl .bar i{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,var(--mint-l),var(--mint));}
+.zl .pc{text-align:right; font-size:13px; color:var(--ink-soft); font-weight:800;}
+.zl .pc.full{color:var(--mint-d);}
+.card h3{margin:0 0 10px; font-size:15px; letter-spacing:-.3px;}
+.honest{margin-top:14px; background:#FFF8EC; border:1px solid #F3D8A6; border-radius:16px; padding:14px 15px; font-size:13px; line-height:1.6; color:#6E4A16; font-weight:600;}
+.honest b{display:block; font-size:14px; margin-bottom:4px; color:#7A460C;}
+.endbtns{display:grid; gap:10px; margin-top:18px;}
+.prep .grip{width:34px; height:17px; vertical-align:-4px; margin-right:5px;}
+a.btn{text-decoration:none; box-sizing:border-box;}
+.appback{display:none;}
+body.from-app .appback{display:flex;}
+.creditcard{display:none; margin:0 0 14px; text-align:center; background:linear-gradient(135deg,#E9FBF7,#FFF8E6); border:1.5px solid #BFEDE4; border-radius:20px; padding:16px 16px 14px;}
+body.from-app .creditcard{display:block;}
+.creditcard .ck{font-size:13px; font-weight:800; color:var(--mint-d); letter-spacing:-.2px;}
+.creditcard .cp{font-size:34px; font-weight:900; color:#0E8C7E; letter-spacing:-1px; margin:4px 0 2px;}
+.creditcard .cp.zero{color:var(--ink-soft); font-size:22px;}
+.creditcard .cs{font-size:13px; font-weight:700; color:var(--ink-soft); line-height:1.5;}
+.creditcard .cn{margin-top:8px; font-size:12px; font-weight:800; color:#9A5B12;}
+@media (max-height:700px){
+  .big{font-size:19px;} .motion{font-size:13px;} .gcard{flex-basis:42%;}
+  .srow{margin-top:10px;} .pctl{margin-top:10px;}
+}
+/* ---------- age modes (data in AGE table; CSS only restyles) ---------- */
+.agepick{display:grid; grid-template-columns:repeat(2,1fr); gap:6px; background:#E4F3F0; padding:5px; border-radius:16px; margin:0 0 18px;}
+.agepick button{border:0; background:transparent; border-radius:12px; min-height:44px; font-family:inherit; font-size:15px; font-weight:800; color:var(--ink-soft); cursor:pointer;}
+.agepick button.on{background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(16,50,46,.12);}
+.agehead{font-size:12.5px; font-weight:800; color:var(--ink-soft); margin:0 0 7px 4px;}
+.gbadge{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:800; color:#A33A5E; background:#FFE6EE; border:1px solid #F8C9D8;
+  padding:2px 7px 2px 5px; border-radius:9px; vertical-align:1px; margin-right:5px; white-space:nowrap;}
+.gbadge svg{width:14px; height:14px; flex:0 0 auto;}
+#mascot{position:absolute; right:10px; bottom:30px; width:78px; height:86px; z-index:4; display:none; pointer-events:none;}
+#mascot svg{width:100%; height:100%; filter:drop-shadow(0 6px 10px rgba(0,0,0,.22));}
+#mascot.pop{animation:mpop .45s ease;}
+@keyframes mpop{40%{transform:translateY(-10px) scale(1.08);}}
+#btnSnd{display:none;}
+.cf{position:absolute; z-index:6; width:9px; height:9px; border-radius:3px; pointer-events:none; animation:cf 1.1s cubic-bezier(.2,.7,.3,1) forwards;}
+@keyframes cf{0%{transform:translate(0,0) rotate(0); opacity:1;} 100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)); opacity:0;}}
+.stickers{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:14px 0 0;}
+.stickers svg{width:30px; height:30px;}
+.endmascot{display:none; width:110px; height:122px; margin:0 auto -4px;}
+/* kid: pastel, rounded, playful */
+#app.age-kid{--mint:#2FC4B0; --mint-d:#139A89; --paper:#FFF8FB; --line:#F6E1EA;
+  font-family:'NanumSquareRound','Nanum Square Round','Jua','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  background:radial-gradient(130% 70% at 50% -10%, #FFFFFF 0%, #FFF4F8 45%, #F1FBF8 100%);}
+#app.age-kid .btn{border-radius:22px;}
+#app.age-kid .btn.primary{background:linear-gradient(135deg,#43D3BF,#2FB5A3); box-shadow:0 8px 18px rgba(47,196,176,.35);}
+#app.age-kid .feat li,#app.age-kid .card{border-radius:22px;}
+#app.age-kid .prep{background:#FFF6E6; border-color:#F8DDAF;}
+#app.age-kid .gcard{background:radial-gradient(90% 85% at 50% 45%, #FFF7F0 0%, #FFE9F1 100%); border-color:#F8D6E3;}
+#app.age-kid .panel{border-radius:30px 30px 0 0;}
+#app.age-kid #mascot{display:block;}
+#app.age-kid #btnSnd{display:flex;}
+#app.age-kid .endmascot{display:block;}
+/* adult: XP kept but quiet */
+#app.age-adult .xppill{height:36px; font-size:14px; padding:0 10px; align-self:center;}
+#app.age-adult .xppill svg{width:14px; height:14px;}
+#app.age-adult .fx{font-size:17px;} #app.age-adult .fx.big{font-size:20px;}
+/* wide screens (desktop, tablet landscape): guide column beside the camera */
+@media (min-width:760px) and (min-aspect-ratio:5/4){
+  #app.running{max-width:1180px;}
+  #s-run.active{flex-direction:row;}
+  #s-run .panel{flex:0 0 380px; margin:0; border-radius:0; padding:22px 22px calc(18px + var(--sab)); display:flex; flex-direction:column;
+    overflow-y:auto; box-shadow:-8px 0 24px rgba(0,0,0,.14);}
+  #s-run .prow{flex-direction:column; align-items:stretch; gap:18px;}
+  #s-run .gcard{flex:none; max-width:none; width:100%;}
+  #s-run .big{font-size:25px;} #s-run .motion{font-size:15px;}
+  #s-run .srow{margin-top:18px;}
+  #s-run .pctl{margin-top:auto; padding-top:16px;}
+  #s-run.fb .prow{gap:0;}
+  #app.age-kid #s-run .panel{border-radius:0;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 3.5c-2.2 0-3.5 1.8-3.5 4.2 0 2.6 1 4.4 1.6 7.2.5 2.4.9 5.6 2.4 5.6 1.4 0 1.5-3.3 2.4-5 .5-1 1.6-1 2.2 0 .9 1.7 1 5 2.4 5 1.5 0 1.9-3.2 2.4-5.6.6-2.8 1.6-4.6 1.6-7.2 0-2.4-1.3-4.2-3.5-4.2-1.8 0-2.7 1-4 1s-2.2-1-4-1z" fill="#fff"/></svg></div>
+    <div class="brand"><h1>치카치카 <b>거울 따라 닦기</b></h1><div class="tag">카메라 거울 보며 순서대로 양치</div></div>
+    <div class="draft-badge">Draft · 시연용</div>
+  </header>
+
+  <!-- START -->
+  <section class="screen active" id="s-start">
+    <div class="scroll">
+      <div class="hero" id="hero">
+        <svg viewBox="0 0 220 170" aria-hidden="true">
+          <defs>
+            <linearGradient id="hg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E4F4A"/><stop offset="1" stop-color="#10322E"/></linearGradient>
+            <linearGradient id="hg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient>
+          </defs>
+          <rect x="42" y="8" width="136" height="154" rx="30" fill="url(#hg2)"/>
+          <rect x="52" y="18" width="116" height="134" rx="22" fill="url(#hg1)"/>
+          <circle cx="110" cy="80" r="40" fill="#FFE2CC"/>
+          <path d="M70 72c2-26 22-38 40-38s38 12 40 38c-8-10-18-16-40-16s-32 6-40 16z" fill="#3B2A22"/>
+          <circle cx="96" cy="78" r="4" fill="#10322E"/><circle cx="124" cy="78" r="4" fill="#10322E"/>
+          <ellipse cx="110" cy="99" rx="13" ry="8" fill="#C94C5A"/>
+          <rect x="101" y="93" width="18" height="5" rx="2" fill="#fff"/>
+          <path d="M92 100a24 15 0 0 0 36 0" fill="none" stroke="#5FE3D1" stroke-width="4" stroke-linecap="round" opacity=".95"/>
+          <g transform="translate(128 98) rotate(-14)"><rect x="0" y="-4" width="46" height="8" rx="4" fill="#fff"/><rect x="-12" y="-6" width="16" height="12" rx="5" fill="#BFF3EA"/></g>
+          <g transform="translate(160 30)"><rect x="-6" y="-14" width="58" height="28" rx="14" fill="#fff"/><text x="23" y="5" text-anchor="middle" font-size="15" font-weight="900" fill="#0E8C7E" font-family="system-ui,sans-serif">+1 XP</text></g>
+          <path d="M30 60l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2B705"/>
+          <path d="M196 118l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#5FE3D1"/>
+        </svg>
+      </div>
+      <div class="agehead">누가 닦나요?</div>
+      <div class="agepick" id="agePick"><button data-age="kid">어린이</button><button data-age="adult">성인</button></div>
+      <h2>거울 보며<br>따라 닦기</h2>
+      <p class="lead" id="leadTxt"></p>
+      <ul class="feat">
+        <li><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></div>
+          <div><b id="featSteps">11단계 · 약 3분</b><span>잇몸 경계는 가로로 짧게, 이 사이 틈은 세로로 짧게</span></div></li>
+        <li><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.2" stroke-linecap="round"><path d="M7 11V6a2 2 0 0 1 4 0v4M11 10V4.5a2 2 0 0 1 4 0V10M15 10V6.5a2 2 0 0 1 4 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4.2a1.8 1.8 0 0 1 3-2L7 13"/></svg></div>
+          <div><b>그림처럼 움직이면 확인<span class="lv ap">대략</span></b><span>맞는 쪽에서, 그림과 같은 방향으로 짧게 움직일 때만 +1 XP</span></div></li>
+        <li><div class="fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div><b>손 움직임만 봐요</b><span>카메라로는 칫솔모가 닿은 곳(안쪽·바깥·씹는 면)과 누르는 힘은 알 수 없어요</span></div></li>
+      </ul>
+      <div class="prep">
+        <b>시작 전 준비</b>
+        <ol id="prepList"></ol>
+      </div>
+      <div class="stack">
+        <button class="btn primary" id="btnStart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>카메라 켜고 시작</button>
+        <button class="btn ghost sm" id="btnFb">카메라 없이 그림으로 하기</button>
+        <a class="btn ghost sm appback" id="btnAppStart" href="../">← 앱으로 돌아가기</a>
+      </div>
+      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리되고 저장·전송되지 않습니다</div>
+      <div class="guard" id="guardTxt"></div>
+    </div>
+  </section>
+
+  <!-- RUN -->
+  <section class="screen" id="s-run">
+    <div id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="ov"></canvas>
+      <div id="fbView"><svg id="fbSvg" viewBox="0 0 240 168" aria-label="칫솔 따라 하기 그림"></svg><div class="fbcap" id="fbCap">거울처럼 · 화면 오른쪽이 내 오른쪽</div></div>
+      <div id="hud">
+        <button class="hbtn" id="btnQuit" aria-label="그만하기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="steppill"><div class="st"><span id="stepNo">1 / 10</span><span id="stepTot">3:00</span></div><div class="segs" id="segs"></div></div>
+        <button class="hbtn" id="btnSnd" aria-label="소리 켜기"></button>
+        <div class="xppill" id="xpPill"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F2B705"/></svg><span id="xpNum">0</span><small>XP</small></div>
+      </div>
+      <div id="trk"><span class="chip" id="cFace"><i></i>얼굴</span><span class="chip" id="cHand"><i></i>손</span><span class="chip lock">기기 안에서만 처리</span></div>
+      <div class="ovl" id="loading"><div class="spin"></div><b id="loadTxt">카메라 켜는 중</b><span id="loadSub">카메라 허용을 눌러 주세요</span></div>
+      <div class="ovl" id="align"><div class="oval"></div><div class="msg"><b>얼굴을 화면에 맞춰 주세요</b><span id="alignSub">밝은 곳에서 얼굴 전체가 보이게 해요</span><button class="btn ghost" id="btnAlignFb" style="display:none">인식 없이 그림으로 하기</button></div></div>
+      <div class="ovl" id="countOv"><div id="count">3</div></div>
+      <div class="ovl" id="intro"><div class="card"><div class="n" id="introN">다음 · 2 / 10</div><div class="t" id="introT">위 앞니</div></div></div>
+      <div id="hint"><span id="hintTxt">왼쪽으로 옮겨요</span></div>
+      <div id="mascot"></div>
+      <div id="softTip"><span id="tip1">힘은 가볍게 — 세게 누르면 잇몸과 이가 상해요</span><span id="tip2">어금니는 더 꼼꼼히</span></div>
+      <div id="dbgBox"></div>
+    </div>
+    <div class="panel">
+      <div class="prow">
+        <div class="gcard" id="gcard"><svg id="gSvg" viewBox="0 0 240 168" aria-label="칫솔 따라 하기 그림"></svg><span class="gtag" id="gTag">잇몸 경계 · 가로로</span></div>
+        <div class="ptext">
+          <span class="zone" id="zoneLbl">윗니 바깥 · 오른쪽</span>
+          <div class="big" id="bigTxt">오른쪽 위 어금니</div>
+          <div class="motion" id="motionTxt">칫솔모를 잇몸 경계에 대고 가로로 짧게</div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="35" fill="none" stroke="#E6F4F1" stroke-width="10"/>
+            <circle id="ringArc" cx="42" cy="42" r="35" fill="none" stroke="url(#rgr)" stroke-width="10" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9"/>
+            <defs><linearGradient id="rgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient></defs></svg>
+          <div class="rc"><b id="secLeft">10</b><span>초</span></div>
+        </div>
+        <div class="pstat" id="pstat"><i></i><span id="pstatTxt">준비 중</span></div>
+      </div>
+      <div class="pctl">
+        <button class="btn ghost sm" id="btnPause">잠깐 멈춤</button>
+        <button class="btn ghost sm" id="btnNext">다음 단계</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="s-end">
+    <div class="scroll">
+      <div class="creditcard" id="creditCard"><div class="ck" id="creditK">양치 인증</div><div class="cp" id="creditP">+0P</div><div class="cs" id="creditS"></div><div class="cn">🌙 자기 전 양치는 점수 2배 · 하루 최대 200P</div><a class="btn primary appback" id="btnAppEnd" href="../" style="margin-top:12px">앱으로 돌아가 포인트 받기</a></div>
+      <div class="endhero">
+        <div class="endmascot" id="endMascot"></div>
+        <svg id="endStar" width="52" height="52" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F2B705"/></svg>
+        <div class="xpbig"><span id="endXp">0</span><small>XP</small></div>
+        <h2 id="endTitle">모두 마쳤어요</h2>
+        <p id="endSub"></p>
+        <div class="stickers" id="stickers"></div>
+      </div>
+      <div class="card"><h3 id="endListH">구역별 따라 하기</h3><ul class="zl" id="endList"></ul></div>
+      <div class="card endtips"><h3 id="tipsH">매일 이렇게 해요</h3><ul id="endTips"></ul></div>
+      <div class="honest" id="honest"></div>
+      <div class="endbtns">
+        <button class="btn primary" id="btnAgain">다시 하기</button>
+        <button class="btn ghost sm" id="btnHome">처음으로</button>
+      </div>
+      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리되고 저장·전송되지 않습니다</div>
+    </div>
+  </section>
+  <nav id="bnav" class="show" aria-label="앱 메뉴">
+    <a class="nav-i" data-nav="home" href="../?go=home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      <span class="nl">홈</span>
+    </a>
+    <a class="nav-i" data-nav="calendar" href="../?go=calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+      <span class="nl">캘린더</span>
+    </a>
+    <a class="nav-i verify-cta active" data-nav="verify" href="#" aria-current="page">
+      <span class="vc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      <span class="nl">인증</span>
+    </a>
+    <a class="nav-i" data-nav="shop" href="../?go=shop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="nl">포인트샵</span>
+    </a>
+    <a class="nav-i" data-nav="menu" href="../?go=menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="nl">전체메뉴</span>
+    </a>
+  </nav>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- config ---------- */
+var MP_VER='0.10.34';
+var MP_BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER;
+var FACE_MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+var HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+var DET_MS=60;            /* ~16 fps detection */
+var FACE_HOLD=1500;       /* keep last face pose while hand covers it */
+var Q=new URLSearchParams(location.search);
+var DEBUG=Q.has('debug');
+var SIM=Q.get('demo')==='sim';
+/* ---------- 앱 연동: 앱(../)의 하루 3회 인증에서 열면(from=verify) 끝까지 따라 닦았을 때 인증 기록을 남긴다.
+   같은 출처의 localStorage 'chika_follow_done'(목록)에 기록 → 앱이 읽어 시간대 점수를 적립(토큰당 1번, 시간대당 하루 1번).
+   점수 규칙(류래춘 이사 12-15): 아침 03:00–10:59 50P · 점심 11:00–15:59 50P · 저녁(자기 전) 16:00–다음 날 01:59 100P · 02시대 없음.
+   그냥 열면(from 없음) 예전 그대로 동작한다. */
+var FROM_APP=Q.get('from')==='verify', DONE_KEY='chika_follow_done', APP_KEY='chika_state';
+var SLOT_INFO={m:{n:'아침',pts:50},l:{n:'점심',pts:50},e:{n:'저녁(자기 전)',pts:100}};
+function slotOfHour(h){ return (h>=3&&h<11)?'m':(h>=11&&h<16)?'l':(h>=16||h<2)?'e':null; }
+function appSlotDone(k){ try{ var a=JSON.parse(localStorage.getItem(APP_KEY)||'null'); return !!(a&&a.todaySlots&&a.todaySlots[k]); }catch(e){ return false; } }
+function recordCompletion(){
+  var now=Date.now(), k=slotOfHour(new Date(now).getHours()), tok=now.toString(36)+Math.random().toString(36).slice(2,8);
+  var rec={token:tok, ts:now, age:MODE, mode:S.mode, steps:STEPS.length, skipped:S.skipped||0, xp:S.xp};
+  try{ var list=JSON.parse(localStorage.getItem(DONE_KEY)||'[]'); if(!Array.isArray(list)) list=[]; list.push(rec); localStorage.setItem(DONE_KEY,JSON.stringify(list.slice(-10))); }catch(e){}
+  return {token:tok, slot:k};
+}
+function paintCredit(){
+  if(!FROM_APP) return;
+  var ok=S.done&&!S.noCredit&&(S.skipped||0)<=Math.floor(STEPS.length/2), k, pts=0, sub;
+  if(!ok){
+    $('creditK').textContent='이번에는 적립되지 않아요'; $('creditP').textContent='0P'; $('creditP').className='cp zero';
+    $('creditS').textContent=(S.skipped||0)>Math.floor(STEPS.length/2)?'단계를 많이 건너뛰었어요. 다음엔 끝까지 따라 닦아 봐요.':'끝까지 따라 닦으면 포인트가 쌓여요.';
+    $('btnAppEnd').textContent='앱으로 돌아가기'; $('btnAppEnd').setAttribute('href','../'); return;
+  }
+  var r=S.credit||(S.credit=recordCompletion()); k=r.slot;
+  $('btnAppEnd').setAttribute('href','../?verified='+encodeURIComponent(r.token));
+  if(!k){ $('creditK').textContent='양치 완료'; $('creditP').textContent='0P'; $('creditP').className='cp zero';
+    $('creditS').textContent='지금은 인증 시간이 아니에요 (새벽 3시부터 아침 인증)'; $('btnAppEnd').textContent='앱으로 돌아가기'; return; }
+  var info=SLOT_INFO[k], already=appSlotDone(k); pts=already?0:info.pts;
+  $('creditK').textContent=info.n+' 인증 완료'+(S.mode==='fb'?' · 그림 보고 따라 하기':'');
+  $('creditP').textContent='+'+pts+'P'; $('creditP').className='cp'+(pts?'':' zero');
+  $('creditS').textContent=already?(info.n+' 포인트는 오늘 이미 받았어요. 시간대마다 하루 한 번 적립돼요.'):(k==='e'?'자기 전 양치는 2배예요! ':'')+'앱으로 돌아가면 포인트가 들어가요.';
+  $('btnAppEnd').textContent=pts?'앱으로 돌아가 포인트 받기':'앱으로 돌아가기';
+}
+if(FROM_APP) document.body.classList.add('from-app'); /* 점검용: 가짜 얼굴·손 좌표로 따라 하기 확인 로직을 돌린다 (카메라 영상은 실제) */
+
+/* ---------- age modes: one data table; the brushing method and step order are the same in every mode ----------
+   The real app will set the mode from the age entered at sign-up -> modeFromAge(years). Here: start-screen picker, ?age=, localStorage. */
+var GUARD_ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.6" cy="4.3" r="2.4" fill="#C2476F"/><path d="M1.6 13.6c0-2.9 1.8-4.9 4-4.9s4 2 4 4.9z" fill="#C2476F"/><circle cx="11.6" cy="7.4" r="1.8" fill="#E77C9C"/><path d="M8.9 14c0-2.2 1.2-3.6 2.7-3.6s2.7 1.4 2.7 3.6z" fill="#E77C9C"/></svg>';
+function gb(){ return '<span class="gbadge">'+GUARD_ICON+'보호자</span>'; }
+var GRIP_ICON='<svg class="grip" viewBox="0 0 44 22" aria-hidden="true"><rect x="2" y="14" width="40" height="4.4" rx="2.2" transform="rotate(-14 22 16)" fill="#18B9A6"/><rect x="31" y="6.5" width="10" height="6" rx="2" transform="rotate(-14 22 16)" fill="#BFEDE6"/><ellipse cx="15" cy="12.6" rx="5.2" ry="3.6" fill="#F3C9AE"/><ellipse cx="19.6" cy="19.2" rx="5.4" ry="3.4" fill="#EDBB9E"/><path d="M11 9.5 Q14 6.6 18.6 9" fill="none" stroke="#D9A585" stroke-width="1.1" stroke-linecap="round"/></svg>';
+function grip(t){ return GRIP_ICON+t; }
+var AGE={
+  kid:{label:'어린이', tempo:1.0, guardStep:true, xpBig:true, mascot:true, sound:true,
+    lead:'카메라 거울을 보면서<br>칫솔 친구를 따라 쓱쓱 닦아 봐요!',
+    prep:['부드럽고 촘촘한 미세모, 머리는 작게',gb()+'치약은 보호자가 짜 주세요 (3살 미만 쌀알, 3살부터 콩알)','짠 뒤 물은 묻히지 않아요',grip('연필 잡듯 가볍게 쥐어요'),gb()+'치실은 보호자가 해 주세요 (양치 전에)'],
+    guard:gb()+'마지막에 보호자가 한 번 더 닦아 줘요',
+    tip1:'힘은 살살~ 세게 누르면 이가 아파요', molarTip:'어금니는 더 꼼꼼히!',
+    good:'잘하고 있어! 그림처럼 쓱쓱~',
+    hints:{still:'칫솔을 살살 움직여 볼까?', slow:'그림처럼 짧게 쓱쓱~', fast:'조금만 천천히~', long:'짧게 쓱쓱 움직여요', axisH:'살살 가로로 쓱쓱~', axisV:'위아래로 콕콕 짧게~', chew:'앞뒤로 쓱쓱~',
+      cueGap:'이제 이 사이를 위아래로 콕콕!', cueGum:'다시 잇몸 쪽을 가로로 쓱쓱!'},
+    endTitles:['다 닦았어요! 최고!','잘했어요!','다음엔 스티커를 더 모아 봐요'],
+    tipsH:'보호자께', tips:[gb()+'8살 무렵까지는 보호자가 한 번 더 닦아 주세요',gb()+'치실은 보호자가 해 주세요','하루 두 번 이상, 2분 이상, 불소치약으로','거울로 덜 닦인 곳이 없는지 같이 확인해요','잇몸이 붉거나 피가 나면 치과 검진'],
+    lim:'칫솔 든 손이 맞는 쪽에서, 그림과 같은 방향(가로·세로)으로 짧고 고르게 움직였는지만 봐요. 칫솔모가 잇몸 경계나 틈새에 닿았는지, 누르는 힘은 알 수 없어요. 혀 클리너·보호자 마무리 단계는 시간으로만 진행해요.'},
+  adult:{label:'성인', tempo:1.0, guardStep:false, xpBig:false, mascot:false, sound:false,
+    lead:'카메라를 거울처럼 켜고, 옆의 칫솔 그림을<br>순서대로 따라 합니다.',
+    prep:['부드럽고 촘촘한 미세모, 머리는 이 2~3개 크기','불소치약은 콩알만큼, 모 속까지 눌러 짜고 물은 묻히지 않아요',grip('연필 잡듯 가볍게 쥐기 (꽉 쥐지 않기)'),'치실·치간칫솔은 양치 전에 먼저 (틈에 맞는 크기, 힘 빼고 2~4번, 억지로 밀어 넣지 않기)'],
+    guard:'',
+    tip1:'힘은 가볍게 — 세게 누르면 잇몸과 이가 상해요', molarTip:'어금니는 더 꼼꼼히',
+    good:'좋아요 · 그림처럼 짧게 계속',
+    hints:{still:'칫솔을 가볍게 움직여요', slow:'그림처럼 짧게 왔다 갔다 해요', fast:'조금 천천히 움직여요', long:'짧게 움직여요', axisH:'칫솔을 옆으로 짧게 움직여요', axisV:'칫솔을 위아래로 짧게 움직여요', chew:'앞뒤로 짧게 문질러요',
+      cueGap:'이제 이 사이 틈을 세로로', cueGum:'다시 잇몸 경계를 가로로'},
+    endTitles:['모두 마쳤어요','절반 넘게 따라 했어요','다음에는 게이지를 더 채워 보세요'],
+    tipsH:'매일 이렇게 해요', tips:['잇몸 경계를 가장 꼼꼼히','내일은 양치 전에 치실·치간칫솔 먼저','하루 두 번 이상, 2분 이상, 불소치약','칫솔은 3개월마다 교체','잇몸이 붉거나 피가 나는 게 계속되면 치과 검진','혀에 상처·두꺼운 백태·통증이 계속되면 진료'],
+    lim:'칫솔 든 손이 맞는 쪽에서, 그림과 같은 방향(가로·세로)으로 짧고 고르게 움직였는지만 봅니다. 칫솔모가 잇몸 경계나 틈새에 닿았는지, 안쪽·바깥쪽·씹는 면인지, 누르는 힘은 알 수 없습니다. 어금니 쪽 앞뒤 움직임은 카메라 쪽 방향이라 잘 안 잡힐 수 있습니다. 혀 클리너 단계는 시간으로만 진행합니다.'}
+};
+function modeFromAge(years){ if(years==null||isNaN(years)) return 'kid'; return years<13?'kid':'adult'; }
+var AGE_KEY='chikachika-follow-age', MODE='kid', A=AGE.kid;
+function initialMode(){
+  var q=Q.get('age'); if(q==='senior') q='adult'; if(q&&AGE[q]) return q;
+  try{ var v=localStorage.getItem(AGE_KEY); if(v==='senior') v='adult'; if(v&&AGE[v]) return v; }catch(e){}
+  return 'kid';
+}
+
+/* Order follows the existing 치카치카 page (윗니 바깥→안쪽→씹는 면, 아랫니 같은 순서, 구역당 30초 = 3분).
+   바깥쪽만 오른쪽·앞·왼쪽 10초씩 나눠 손 위치로 확인한다. side: R/L = 사용자의 오른쪽/왼쪽 (거울 화면에서도 오른쪽/왼쪽).
+   닦는 법 (류래춘 이사 확정 12-14): 잇몸 연결 부위는 짧게 가로로, 틈새는 세로로 짧게. 씹는 면은 짧게 앞뒤로.
+   바깥·안쪽 단계는 10초 묶음마다 '잇몸 경계 가로' 6초 → '이 사이 틈 세로' 4초. */
+var BASE_STEPS=[
+  {arch:'U',surf:'out', side:'R',dur:10,zone:'윗니 바깥 · 오른쪽',big:'오른쪽 위 어금니'},
+  {arch:'U',surf:'out', side:'F',dur:10,zone:'윗니 바깥 · 앞',   big:'위 앞니'},
+  {arch:'U',surf:'out', side:'L',dur:10,zone:'윗니 바깥 · 왼쪽', big:'왼쪽 위 어금니'},
+  {arch:'U',surf:'in',  side:null,dur:30,zone:'윗니 안쪽',       big:'윗니 안쪽'},
+  {arch:'U',surf:'chew',side:null,dur:30,zone:'윗니 씹는 면',     big:'윗니 씹는 면'},
+  {arch:'L',surf:'out', side:'L',dur:10,zone:'아랫니 바깥 · 왼쪽',big:'왼쪽 아래 어금니'},
+  {arch:'L',surf:'out', side:'F',dur:10,zone:'아랫니 바깥 · 앞', big:'아래 앞니'},
+  {arch:'L',surf:'out', side:'R',dur:10,zone:'아랫니 바깥 · 오른쪽',big:'오른쪽 아래 어금니'},
+  {arch:'L',surf:'in',  side:null,dur:30,zone:'아랫니 안쪽',      big:'아랫니 안쪽'},
+  {arch:'L',surf:'chew',side:null,dur:30,zone:'아랫니 씹는 면',    big:'아랫니 씹는 면'},
+  {arch:'T',surf:'tongue',side:null,dur:10,zone:'마무리 · 혀',     big:'혀 클리너로 마무리'}
+];
+var GUARD_STEP={arch:'U',surf:'guard',side:null,dur:30,zone:'보호자 마무리',big:'보호자 마무리 양치',guardian:true}; /* kid mode only, time only, skippable */
+var STEPS=BASE_STEPS.slice();
+function timeOnly(st){ return st.surf==='tongue'||st.surf==='guard'; }
+var PHASE_BLOCK=10, GUM_SEC=6;
+/* phase: gum = 잇몸 경계 가로 / gap = 이 사이 틈 세로 / chew = 씹는 면 앞뒤 */
+function phaseAt(st,t){ if(st.surf==='chew') return 'chew'; if(st.surf==='tongue') return 'tongue'; if(st.surf==='guard') return 'guard'; return (t%PHASE_BLOCK)<GUM_SEC?'gum':'gap'; }
+var PH={
+  gum: {axis:'h', tag:'잇몸 경계 · 가로로 ↔', out:'칫솔모를 잇몸 경계에 밀착하고, 한 자리에서 가로로 살살 10번', inn:'어금니 안쪽 잇몸 경계에 밀착하고 가로로 살살 짧게'},
+  gap: {axis:'v', tag:'이 사이 틈 · 세로로 ↕', out:'모가 이 사이 틈에 들어가게 세로로 짧게', inn:'앞니 안쪽은 칫솔을 세워 가장자리로 위아래 짧게'},
+  chew:{axis:'h', tag:'씹는 면 · 앞뒤로 ↔',  out:'씹는 면을 한 자리씩 앞뒤로 꼼꼼히', inn:'씹는 면을 한 자리씩 앞뒤로 꼼꼼히'},
+  tongue:{axis:null, tag:'혀 클리너 · 한 방향', out:'혀 안쪽에서 혀끝으로, 힘 빼고 가볍게 3~5번', inn:''},   /* time only, no stroke check */
+  guard:{axis:null, tag:'보호자 마무리', out:'머리를 보호자 무릎에 기대고, 보호자가 잇몸 경계를 짧게 한 번 더', inn:''}
+};
+function motionText(st,ph){ return st.surf==='in'?PH[ph].inn:PH[ph].out; }
+var TOTAL=0;
+function target(st){ return st.side ? st.dur*0.5 : st.dur*0.4; } /* seconds of matching brushing that fill the gauge (tongue step is time only) */
+/* stroke check (mouth-width units, mouth frame). Tuned on sim; real-device values still need the client's test. */
+var WIN=1600;             /* analysis window ms */
+var TEMPO_BASE=2.0, TEMPO=2.0;  /* guide strokes (back-and-forth cycles) per second; x AGE.tempo */
+var AMP_MIN=0.06, AMP_MAX=0.6;   /* stroke length: below = not moving, above = long sweep */
+var F_MAX_BASE=3.5, F_MAX=3.5, REV_RATIO_MAX=0.6; /* faster than this = wild shaking; band scales with AGE.tempo */
+var H_MAX=0.45, V_MIN=0.6;        /* vertical share of variance: horizontal phase needs <=H_MAX, vertical phase >=V_MIN */
+
+/* ---------- dom ---------- */
+function $(id){return document.getElementById(id);}
+var app=$('app'), video=$('video'), cv=$('ov'), ctx=cv.getContext('2d'), stage=$('stage');
+var RING_C=2*Math.PI*35;
+
+/* ---------- state ---------- */
+var S=null;           /* session */
+var vis=null;         /* mediapipe tasks */
+var stream=null, raf=0, wake=null;
+
+function newSession(mode,reason){
+  return {mode:mode, reason:reason||'', phase:'loading', step:0, t:0, gauge:0, xp:0, xpAcc:0, intro:0,
+    paused:false, done:false, res:STEPS.map(function(){return {g:0,full:false,timed:false};}),
+    alignSince:0, faceStableSince:0, countT:0, advT:0, noHandT:0, noOscT:0, ph:'gum', phGrace:0, cueT:0, vd:'', vdT:0, okHold:0, lastA:null,
+    face:null, faceSeen:0, hand:null, handSeen:0, buf:[], hint:'', stat:'', lastDet:0, detN:0, lastNow:0, errs:0, startedAt:0, skipped:0, credit:null, noCredit:false};
+}
+
+function show(id){
+  ['s-start','s-run','s-end'].forEach(function(s){$(s).classList.toggle('active',s===id);});
+  app.classList.toggle('running',id==='s-run');
+}
+
+/* ---------- segments ---------- */
+function buildSegs(){
+  var h=''; for(var i=0;i<STEPS.length;i++) h+='<i></i>'; $('segs').innerHTML=h;
+}
+buildSegs();
+function paintSegs(){
+  var els=$('segs').children;
+  for(var i=0;i<els.length;i++){
+    var r=S.res[i], c='';
+    if(i===S.step && !S.done) c='cur';
+    else if(i<S.step || S.done) c=(r.full||r.timed)?'done':'part';
+    els[i].className=c;
+  }
+}
+function fmt(sec){ sec=Math.max(0,Math.ceil(sec)); return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2); }
+
+/* ---------- step ui ---------- */
+function paintStep(){
+  var st=STEPS[S.step];
+  $('stepNo').textContent=(S.step+1)+' / '+STEPS.length;
+  $('bigTxt').textContent=st.big;
+  var tg=st.surf==='tongue';
+  var gd=st.surf==='guard';
+  $('tip1').innerHTML=tg?'앞뒤로 문지르지 않아요':gd?gb()+'보호자가 닦아 주는 시간이에요':A.tip1;
+  $('tip2').textContent=tg?'코로 천천히 숨 쉬면 구역질이 덜 나요 · 얕은 곳부터':A.molarTip;
+  $('tip2').style.display=(tg||st.surf==='chew'||st.side==='R'||st.side==='L')?'':'none';
+  $('zoneLbl').innerHTML=(st.guardian?gb():'')+st.zone;
+  $('btnNext').textContent=gd?'건너뛰기':'다음 단계';
+  S.ph=phaseAt(st,S.t); paintPhase();
+  paintSegs();
+}
+function paintPhase(){
+  var st=STEPS[S.step];
+  $('motionTxt').textContent=motionText(st,S.ph);
+  $('gTag').textContent=PH[S.ph].tag;
+  $('fbCap').textContent=PH[S.ph].tag+'  ·  거울처럼 화면 오른쪽이 내 오른쪽';
+}
+var lastUi={};
+function setText(id,v){ if(lastUi[id]!==v){ lastUi[id]=v; $(id).textContent=v; } }
+function setStat(kind,txt){
+  var k=kind+'|'+txt; if(lastUi.stat===k) return; lastUi.stat=k;
+  var el=$('pstat'); el.className='pstat'+(kind?' '+kind:''); $('pstatTxt').textContent=txt;
+}
+function setHint(txt){
+  if(lastUi.hint===txt) return; lastUi.hint=txt;
+  var el=$('hint'); if(txt){ $('hintTxt').textContent=txt; el.classList.add('show'); } else el.classList.remove('show');
+}
+function ovl(id,on){ $(id).classList.toggle('show',!!on); }
+function paintRing(){
+  var st=STEPS[S.step], f;
+  if(S.mode==='cam' && !timeOnly(st)) f=S.gauge; else f=Math.min(1,S.t/st.dur);
+  $('ringArc').setAttribute('stroke-dashoffset',(RING_C*(1-f)).toFixed(1));
+  $('ring').classList.toggle('full',f>=1);
+  setText('secLeft',String(Math.max(0,Math.ceil(st.dur-S.t))));
+  var rem=TOTAL; for(var i=0;i<S.step;i++) rem-=STEPS[i].dur; rem-=Math.min(S.t,st.dur);
+  setText('stepTot',fmt(rem));
+}
+function addXp(n,x,y,label,big){
+  S.xp+=n; $('xpNum').textContent=S.xp; blip(big?988:784,0.09);
+  var p=$('xpPill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+  var f=document.createElement('div'); f.className='fx'+(big?' big':''); f.textContent=label||('+'+n+' XP');
+  f.style.left=x+'px'; f.style.top=y+'px';
+  f.addEventListener('animationend',function(){f.remove();});
+  stage.appendChild(f);
+}
+
+/* ---------- start / stop ---------- */
+function startCam(){
+  S=newSession('cam'); resetRunUi();
+  $('s-run').classList.remove('fb');
+  show('s-run'); ovl('loading',true); $('loadTxt').textContent='카메라 켜는 중'; $('loadSub').textContent='카메라 허용을 눌러 주세요';
+  setStat('', '준비 중');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toFallback('이 브라우저에서는 카메라를 쓸 수 없어요'); return; }
+  var camP=navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:'user', width:{ideal:640}, height:{ideal:480}}}); /* called inside the tap */
+  var modelP=SIM?Promise.resolve(vis=simVis()):loadModels(); modelP.catch(function(){});
+  var sess=S;
+  camP.then(function(st){
+    if(S!==sess){ st.getTracks().forEach(function(t){t.stop();}); return; }
+    stream=st; video.srcObject=st;
+    var p=video.play(); if(p&&p.catch) p.catch(function(){});
+    $('loadTxt').textContent='인식 준비 중'; $('loadSub').textContent='처음 한 번은 10초쯤 걸려요';
+    return timeout(modelP,60000).then(function(){
+      if(S!==sess) return;
+      if(SIM){ var sp=parseInt(Q.get('step')||'0',10)||0; S.step=Math.min(STEPS.length-1,sp); paintStep(); $('trk').insertAdjacentHTML('beforeend','<span class="chip lock" id="simChip">점검용 가짜 좌표</span>'); }
+      ovl('loading',false); S.phase='align'; S.alignSince=performance.now(); keepAwake(); loop();
+    },function(){
+      if(S!==sess) return;
+      stopCam(); toFallback('인식 기능을 불러오지 못했어요');
+    });
+  },function(e){
+    if(S!==sess) return;
+    toFallback(e&&e.name==='NotAllowedError'?'카메라 사용이 허용되지 않았어요':'카메라를 켤 수 없어요');
+  });
+}
+function startFb(reason,step){
+  S=newSession('fb',reason); resetRunUi();
+  $('s-run').classList.add('fb'); show('s-run'); ovl('loading',false);
+  if(step){ S.step=Math.min(STEPS.length-1,step); for(var i=0;i<S.step;i++) S.res[i].timed=true; }
+  paintStep(); S.phase='count'; S.countT=3; keepAwake(); loop();
+}
+function toFallback(reason){
+  stopLoop(); startFb(reason);
+}
+function resetRunUi(){
+  lastUi={}; $('softTip').style.display='none'; var simc=$('simChip'); if(simc) simc.remove(); $('xpNum').textContent='0'; setHint(''); ['align','countOv','intro','loading'].forEach(function(o){ovl(o,false);});
+  $('btnPause').textContent='잠깐 멈춤'; $('btnAlignFb').style.display='none'; $('dbgBox').style.display=DEBUG?'block':'none';
+  Array.prototype.slice.call(stage.querySelectorAll('.fx')).forEach(function(n){n.remove();});
+  $('btnPause').disabled=true; $('btnNext').disabled=true; lastUi.dis=true;
+  paintStepSafe();
+}
+function paintStepSafe(){ if(S){ paintStep(); paintRing(); } }
+function stopCam(){
+  if(stream){ stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
+  video.srcObject=null;
+}
+function stopLoop(){ if(raf) cancelAnimationFrame(raf); raf=0; }
+function quit(toEnd){
+  stopLoop(); stopCam(); releaseAwake(); setHint('');
+  if(toEnd && S) renderEnd(); else show('s-start');
+}
+function timeout(p,ms){ return new Promise(function(res,rej){ var t=setTimeout(function(){rej(new Error('timeout'));},ms); p.then(function(v){clearTimeout(t);res(v);},function(e){clearTimeout(t);rej(e);}); }); }
+function keepAwake(){ try{ if(navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function(w){wake=w; w.addEventListener('release',function(){wake=null;});}).catch(function(){}); }catch(e){} }
+function releaseAwake(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
+
+/* ---------- mediapipe ---------- */
+var modelsPromise=null;
+function loadModels(){
+  if(modelsPromise) return modelsPromise;
+  modelsPromise=import(MP_BASE+'/vision_bundle.mjs').then(function(m){
+    return m.FilesetResolver.forVisionTasks(MP_BASE+'/wasm').then(function(fs){
+      function make(Cls,path,extra){
+        function opts(dl){ var o={baseOptions:{modelAssetPath:path, delegate:dl}, runningMode:'VIDEO'}; for(var k in extra) o[k]=extra[k]; return o; }
+        return Cls.createFromOptions(fs,opts('GPU')).catch(function(){ return Cls.createFromOptions(fs,opts('CPU')); });
+      }
+      return make(m.FaceLandmarker,FACE_MODEL,{numFaces:1}).then(function(face){
+        return make(m.HandLandmarker,HAND_MODEL,{numHands:2, minHandDetectionConfidence:0.5, minHandPresenceConfidence:0.5, minTrackingConfidence:0.5}).then(function(hands){
+          vis={face:face, hands:hands, m:m, fs:fs}; return vis;
+        });
+      });
+    });
+  });
+  modelsPromise.catch(function(){ modelsPromise=null; });
+  return modelsPromise;
+}
+
+/* sim: raw (unmirrored) camera coordinates. The child's RIGHT side appears at SMALLER raw x. */
+/* &motion= auto (default: the right axis for the current phase, short) | h | v | long (right axis, long sweep) | fast (right axis, 6 Hz shake) | still
+   mouth width in raw coords = 0.12 (x) ; 1 mouth width = 0.12 in x, 0.16 in y (4:3 video) */
+function simVis(){
+  var side=Q.get('hand')||'R', mo=Q.get('motion')||'auto';
+  function face(){ var a=[]; for(var i=0;i<478;i++) a.push({x:0.5,y:0.55,z:0});
+    a[61]={x:0.44,y:0.6,z:0}; a[291]={x:0.56,y:0.6,z:0}; a[13]={x:0.5,y:0.59,z:0}; a[14]={x:0.5,y:0.61,z:0};
+    a[234]={x:0.31,y:0.5,z:0}; a[454]={x:0.69,y:0.5,z:0}; return a; }
+  function hand(t){
+    var s=t/1000, right=S&&S.ph?PH[S.ph].axis:'h', ax, A, f;   /* A = half stroke in mouth widths */
+    if(mo==='h'||mo==='v'){ ax=mo; A=0.12; f=TEMPO; }
+    else if(mo==='long'){ ax=right; A=0.55; f=1.2; }
+    else if(mo==='fast'){ ax=right; A=0.08; f=6; }
+    else if(mo==='still'){ ax=right; A=0; f=TEMPO; }
+    else { ax=right; A=0.12; f=TEMPO; }
+    var w=A*Math.sin(s*2*Math.PI*f), n1=(Math.random()-0.5)*0.004, n2=(Math.random()-0.5)*0.004;
+    var gx=(side==='R'?0.39:side==='L'?0.61:0.5)+(ax==='h'?w*0.12:0.02*0.12*Math.sin(s*2.1))+n1;
+    var gy=0.66+(ax==='v'?w*0.16:0.02*0.16*Math.sin(s*1.7))+n2, a=[];
+    for(var i=0;i<21;i++) a.push({x:gx,y:gy+0.06,z:0}); a[4]={x:gx,y:gy,z:0}; a[8]={x:gx+0.01,y:gy,z:0}; a[0]={x:gx,y:gy+0.1,z:0}; return a; }
+  return {face:{detectForVideo:function(){ return {faceLandmarks:[face()]}; }},
+          hands:{detectForVideo:function(v,t){ return {landmarks: side==='none'?[]:[hand(t)]}; }}};
+}
+
+/* ---------- geometry (mirrored screen space) ---------- */
+var VW=0,VH=0,DPR=1;
+function sizeCanvas(){
+  var r=stage.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(r.width*DPR)||cv.height!==Math.round(r.height*DPR)){ cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR); }
+  VW=r.width; VH=r.height;
+}
+function toScreen(p){ /* normalized raw landmark -> css px in the mirrored, object-fit:cover video */
+  var vw=video.videoWidth||640, vh=video.videoHeight||480, sc=Math.max(VW/vw,VH/vh);
+  var ox=(VW-vw*sc)/2, oy=(VH-vh*sc)/2;
+  return {x:ox+(1-p.x)*vw*sc, y:oy+p.y*vh*sc};
+}
+function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+function updateFace(lm,now){
+  var a=toScreen(lm[61]), b=toScreen(lm[291]), l=a.x<b.x?a:b, r=a.x<b.x?b:a;
+  var i1=toScreen(lm[13]), i2=toScreen(lm[14]), fl=toScreen(lm[234]), fr=toScreen(lm[454]);
+  var nf={cx:(i1.x+i2.x)/2, cy:(i1.y+i2.y)/2, w:dist(l,r), ang:Math.atan2(r.y-l.y,r.x-l.x), fw:dist(fl,fr)};
+  var f=S.face;
+  if(!f||now-S.faceSeen>FACE_HOLD) S.face=nf;
+  else { var k=0.55; f.cx+=(nf.cx-f.cx)*k; f.cy+=(nf.cy-f.cy)*k; f.w+=(nf.w-f.w)*k; f.ang+=(nf.ang-f.ang)*k; f.fw+=(nf.fw-f.fw)*k; }
+  if(now-S.faceSeen>400) S.faceStableSince=now;
+  S.faceSeen=now;
+}
+function faceOk(now){ return S.face && now-S.faceSeen<FACE_HOLD; }
+function toLocal(p){ /* screen px -> mouth frame in mouth widths: u to screen-right, v down */
+  var f=S.face, dx=p.x-f.cx, dy=p.y-f.cy, c=Math.cos(-f.ang), s=Math.sin(-f.ang);
+  return {u:(dx*c-dy*s)/f.w, v:(dx*s+dy*c)/f.w};
+}
+function toScr(u,v){ var f=S.face, c=Math.cos(f.ang), s=Math.sin(f.ang); u*=f.w; v*=f.w; return {x:f.cx+u*c-v*s, y:f.cy+u*s+v*c}; }
+function processHands(list,now){
+  if(!faceOk(now)) { S.hand=null; return; }
+  var best=null, bd=1e9;
+  for(var i=0;i<list.length;i++){
+    var lm=list[i], t4=toScreen(lm[4]), t8=toScreen(lm[8]), w0=toScreen(lm[0]);
+    var grip={x:(t4.x+t8.x)/2, y:(t4.y+t8.y)/2};
+    var c={x:S.face.cx,y:S.face.cy};
+    var d=Math.min(dist(t4,c),dist(t8,c),dist(w0,c),dist(grip,c));
+    if(d<bd){ bd=d; best=grip; }
+  }
+  if(best && bd<3.2*S.face.w){
+    var L=toLocal(best);
+    S.hand={u:L.u,v:L.v,x:best.x,y:best.y}; S.handSeen=now;
+    S.buf.push({t:now,u:L.u,v:L.v});
+  } else S.hand=null;
+  while(S.buf.length && S.buf[0].t<now-WIN) S.buf.shift();
+}
+/* Stroke analysis over the last WIN ms, in the mouth frame (u = screen-right, v = down, mouth-width units).
+   axis  : vertical share of variance (sv/(su+sv)) -> horizontal or vertical stroke
+   amp   : stroke length along the principal axis (trimmed range)
+   freq  : back-and-forth cycles per second from direction reversals (with hysteresis)
+   verdict: wait | still | fast | long | axisH (needs horizontal) | axisV (needs vertical) | slow | ok */
+function analyze(ph){
+  var b=S.buf, n=b.length, r={n:n,amp:0,vs:0,freq:0,rev:0,rr:0,verdict:'wait'};
+  if(n<8) return r;
+  var T=(b[n-1].t-b[0].t)/1000; if(T<0.9) return r;
+  var mu=0,mv=0,i; for(i=0;i<n;i++){mu+=b[i].u; mv+=b[i].v;} mu/=n; mv/=n;
+  var su=0,sv=0,suv=0; for(i=0;i<n;i++){ var du=b[i].u-mu, dv=b[i].v-mv; su+=du*du; sv+=dv*dv; suv+=du*dv; }
+  r.vs=(su+sv)>0?sv/(su+sv):0;
+  var th=0.5*Math.atan2(2*suv,su-sv), ex=Math.cos(th), ey=Math.sin(th), xs=[];
+  for(i=0;i<n;i++) xs.push((b[i].u-mu)*ex+(b[i].v-mv)*ey);
+  var srt=xs.slice().sort(function(a,c){return a-c;}); r.amp=srt[n-2]-srt[1];
+  var hy=Math.max(0.02,0.25*r.amp), dir=0, anchor=xs[0];
+  for(i=1;i<n;i++){ var dd=xs[i]-anchor;
+    if(dir===0){ if(Math.abs(dd)>hy){ dir=dd>0?1:-1; anchor=xs[i]; } }
+    else if(dir>0){ if(xs[i]>anchor) anchor=xs[i]; else if(anchor-xs[i]>hy){ r.rev++; dir=-1; anchor=xs[i]; } }
+    else { if(xs[i]<anchor) anchor=xs[i]; else if(xs[i]-anchor>hy){ r.rev++; dir=1; anchor=xs[i]; } } }
+  r.freq=r.rev/(2*T); r.rr=r.rev/(n-1);
+  var want=PH[ph].axis;
+  if(r.amp<AMP_MIN) r.verdict='still';
+  else if(r.freq>F_MAX || r.rr>REV_RATIO_MAX) r.verdict='fast';
+  else if(want==='h' && r.vs>H_MAX) r.verdict='axisH';
+  else if(want==='v' && r.vs<V_MIN) r.verdict='axisV';
+  else if(r.amp>AMP_MAX) r.verdict='long';
+  else if(r.rev<2) r.verdict='slow';
+  else r.verdict='ok';
+  return r;
+}
+function hintFor(v){ return A.hints[v]||''; }
+function sideOf(u){ return {R:u>0.4, L:u<-0.4, F:Math.abs(u)<0.65}; }
+
+/* ---------- main loop ---------- */
+function loop(){ stopLoop(); S.lastNow=performance.now(); raf=requestAnimationFrame(tick); }
+function tick(now){
+  raf=requestAnimationFrame(tick);
+  var dt=Math.min(0.1,(now-S.lastNow)/1000); S.lastNow=now;
+  sizeCanvas();
+  if(S.mode==='cam'){
+    if(video.readyState>=2 && now-S.lastDet>=DET_MS){ S.lastDet=now; detect(now); }
+  }
+  update(dt,now);
+  var dis=S.phase!=='run'; if(lastUi.dis!==dis){ lastUi.dis=dis; $('btnPause').disabled=dis; $('btnNext').disabled=dis; }
+  if(S.mode==='cam'){ drawCam(now); guideFrame(GUIDES[0],now); } else drawFb(now);
+}
+function detect(now){
+  try{
+    S.detN++;
+    if(S.detN%2===1 || !faceOk(now)){
+      var fr=vis.face.detectForVideo(video,now);
+      if(fr && fr.faceLandmarks && fr.faceLandmarks.length) updateFace(fr.faceLandmarks[0],now);
+    }
+    var hr=vis.hands.detectForVideo(video,now+0.5);
+    processHands((hr&&hr.landmarks)||[],now);
+  }catch(e){
+    S.errs++; if(DEBUG) console.warn('detect failed',e);
+    if(S.errs>5){ stopCam(); toFallback('이 기기에서 인식이 멈췄어요'); }
+  }
+}
+function update(dt,now){
+  if(S.done) return;
+  var cam=S.mode==='cam';
+  if(cam){
+    var fok=faceOk(now);
+    $('cFace').classList.toggle('on',fok); $('cHand').classList.toggle('on',!!S.hand);
+    if(S.phase==='align'){
+      ovl('align',true); $('align').classList.remove('mini');
+      setStat('', '얼굴이 보이면 3초 뒤에 시작해요');
+      if(now-S.alignSince>9000) $('btnAlignFb').style.display='';
+      if(fok && now-S.faceStableSince>600){ ovl('align',false); S.phase='count'; S.countT=3; }
+      return;
+    }
+  }
+  if(S.phase==='count'){
+    ovl('countOv',true); setText('count',String(Math.max(1,Math.ceil(S.countT))));
+    S.countT-=dt; setStat('', '화면의 칫솔을 따라 해요');
+    if(S.countT<=0){ ovl('countOv',false); S.phase='run'; $('softTip').style.display='flex'; S.startedAt=now; S.intro=0; paintStep(); paintRing(); }
+    return;
+  }
+  if(S.phase!=='run' || S.paused) return;
+  if(S.advT>0){ S.advT-=dt; if(S.advT<=0) nextStep(); return; }
+  if(S.intro>0){ S.intro-=dt; if(S.intro<=0) ovl('intro',false); return; }
+  var st=STEPS[S.step];
+  if(cam){
+    if(!faceOk(now)){
+      ovl('align',true); $('align').classList.add('mini'); setHint('');
+      setStat('warn','얼굴이 안 보여서 잠깐 멈췄어요'); return;
+    }
+    ovl('align',false);
+    S.t+=dt;
+    if(timeOnly(st)){   /* tongue cleaner / guardian finish: time only, no motion check */
+      setHint(''); setMascot('happy');
+      setStat('', st.surf==='guard'?'시간으로만 진행해요 · 건너뛰어도 돼요':'시간으로만 진행해요 · 혀 클리너가 없으면 다음 단계로');
+      if(S.t>=st.dur){ S.res[S.step].timed=true; addXp(2,VW/2,VH*0.45,'+2 XP'); stepDone(VW/2,VH*0.45); nextStep(); return; }
+      paintRing(); if(DEBUG) dbg(now); return;
+    }
+    var nph=phaseAt(st,S.t);
+    if(nph!==S.ph){ S.ph=nph; paintPhase(); S.buf=[]; S.phGrace=1.0; S.okHold=0; S.vd=''; S.cueT=1.6; }
+    if(S.phGrace>0) S.phGrace-=dt;
+    if(S.cueT>0) S.cueT-=dt;
+    var a=analyze(S.ph), h=S.hand, ok=false, hint='';
+    S.lastA=a;
+    if(a.verdict!==S.vd){ S.vd=a.verdict; S.vdT=0; } else S.vdT+=dt;
+    if(h){
+      S.noHandT=0;
+      var sd=sideOf(h.u), inPlace=st.side?sd[st.side]:true;
+      if(!inPlace){ S.okHold=0; hint=st.side==='R'?'오른쪽으로 옮겨요  →':st.side==='L'?'←  왼쪽으로 옮겨요':'가운데 앞니로 와요'; }
+      else if(a.verdict==='ok'){ ok=true; S.okHold=0.3; S.noOscT=0; }
+      else if(S.okHold>0){ S.okHold-=dt; ok=true; }     /* short grace so one noisy frame does not stop the gauge */
+      else if(S.phGrace<=0){
+        if(a.verdict==='still'||a.verdict==='slow'||a.verdict==='wait'){ S.noOscT+=dt; if(S.noOscT>1.2 && a.verdict!=='wait') hint=hintFor(a.verdict); }
+        else if(S.vdT>=0.35){ hint=(S.ph==='chew'&&a.verdict==='axisH')?A.hints.chew:hintFor(a.verdict); }
+      }
+    } else { S.okHold=0; S.noHandT+=dt; if(S.noHandT>1.5) hint='칫솔 든 손이 보이게 해요'; }
+    if(S.face.fw<VW*0.26 && !ok) hint='조금 더 가까이 와요';
+    if(!ok && !hint && S.cueT>0 && S.ph==='gap') hint=A.hints.cueGap;
+    if(!ok && !hint && S.cueT>0 && S.ph==='gum') hint=A.hints.cueGum;
+    setMascot(ok?'cheer':hint?'try':'happy');
+    if(ok){
+      S.gauge=Math.min(1,S.gauge+dt/target(st)); S.xpAcc+=dt;
+      if(S.xpAcc>=1){ S.xpAcc-=1; var bp=brushPoint(now); addXp(1,bp.x,bp.y-30); }
+      setStat('good', A.good);
+    } else if(hint) setStat('warn', hint.replace(/\s*[←→]\s*/g,''));
+    else setStat('', st.side?'이쪽에서 그림처럼 움직이면 게이지가 차요':'입 근처에서 그림처럼 움직이면 게이지가 차요');
+    setHint(ok?'':hint);
+    S.res[S.step].g=S.gauge;
+    if(S.gauge>=1){ S.res[S.step].full=true; var c=brushPoint(now); addXp(3,c.x,c.y-50,A.mascot?'+3 XP 스티커 획득!':'+3 XP 완료',true); stepDone(c.x,c.y-30); S.advT=0.8; setHint(''); paintRing(); return; }
+    if(S.t>=st.dur){ S.res[S.step].g=S.gauge; nextStep(); return; }
+  } else {
+    S.t+=dt;
+    var fph=phaseAt(st,S.t); if(fph!==S.ph){ S.ph=fph; paintPhase(); }
+    setStat('warn','따라 하기 확인은 꺼져 있어요 · 시간으로만 진행'+(S.reason?' ('+S.reason+')':''));
+    if(S.t>=st.dur){ S.res[S.step].timed=true; addXp(2,VW/2,VH*0.45,'+2 XP'); stepDone(VW/2,VH*0.45); nextStep(); return; }
+  }
+  paintRing();
+  if(DEBUG) dbg(now);
+}
+function nextStep(){
+  if(S.step>=STEPS.length-1){ S.done=true; paintSegs(); setTimeout(function(){ quit(true); },500); return; }
+  S.step++; S.t=0; S.gauge=0; S.xpAcc=0; S.buf=[]; S.noHandT=0; S.noOscT=0; S.advT=0; S.phGrace=0.6; S.okHold=0; S.vd=''; S.cueT=0;
+  paintStep(); paintRing(); setHint('');
+  $('introN').textContent='다음 · '+(S.step+1)+' / '+STEPS.length; $('introT').textContent=STEPS[S.step].big;
+  ovl('intro',true); S.intro=1.3;
+}
+function dbg(now){
+  var h=S.hand, o=S.lastA||{n:0,amp:0,vs:0,freq:0,rev:0,rr:0,verdict:'-'};
+  $('dbgBox').textContent='face '+(faceOk(now)?'ok':'-')+'  w '+(S.face?S.face.w.toFixed(0):'-')+'  phase '+S.ph+
+    '\nhand '+(h?('u '+h.u.toFixed(2)+' v '+h.v.toFixed(2)):'-')+
+    '\nside '+(h?JSON.stringify(sideOf(h.u)):'-')+
+    '\nn '+o.n+' amp '+o.amp.toFixed(2)+' vShare '+o.vs.toFixed(2)+
+    '\nfreq '+o.freq.toFixed(1)+'Hz rev '+o.rev+' rr '+o.rr.toFixed(2)+'\nverdict '+o.verdict+'  xp '+S.xp;
+}
+
+/* ---------- camera overlay drawing ---------- */
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function archPts(arch,s0,s1,k){ /* points along an arch in mouth frame; s -1..1 = screen left..right; k radius factor */
+  var pts=[], n=24, up=arch==='U';
+  for(var i=0;i<=n;i++){ var s=s0+(s1-s0)*i/n, h=Math.sqrt(Math.max(0,1-0.86*s*s));
+    var v=up?-(0.06+0.26*k*h):(0.06+0.30*k*h); pts.push(toScr(s*0.66*(0.75+0.25*k),v)); }
+  return pts;
+}
+function strokePts(pts){ ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y); ctx.stroke(); }
+var SIDE_RANGE={R:[0.36,1],F:[-0.42,0.42],L:[-1,-0.36]};
+function chewSide(){ var st=STEPS[S.step]; return S.t<st.dur/2?'R':'L'; }
+function zoneSpot(){ /* centre of the current zone in the mouth frame */
+  var st=STEPS[S.step], up=st.arch==='U';
+  if(st.surf==='guard') return {u:0,v:0};
+  if(st.surf==='out') return st.side==='F'?{u:0,v:up?-0.28:0.32}:{u:st.side==='R'?0.6:-0.6,v:up?-0.16:0.2};
+  if(st.surf==='chew') return {u:chewSide()==='R'?0.55:-0.55,v:up?-0.06:0.08};
+  if(st.surf==='tongue') return {u:0,v:0.12};
+  return {u:0,v:up?-0.16:0.2};
+}
+function brushPoint(now){
+  if(S.mode!=='cam'||!S.face) return {x:VW/2,y:VH*0.45};
+  var z=zoneSpot(); return toScr(z.u,z.v);
+}
+function drawArrow(a,b,col,w,double){
+  ctx.save(); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=w; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  function head(p,q){ var an=Math.atan2(p.y-q.y,p.x-q.x), L=w*3.2; ctx.beginPath(); ctx.moveTo(p.x,p.y);
+    ctx.lineTo(p.x-L*Math.cos(an-0.5),p.y-L*Math.sin(an-0.5)); ctx.lineTo(p.x-L*Math.cos(an+0.5),p.y-L*Math.sin(an+0.5)); ctx.closePath(); ctx.fill(); }
+  head(b,a); if(double) head(a,b); ctx.restore();
+}
+/* camera overlay: zone highlight + short stroke-direction arrow (the moving brush is in the guide card, not on the face) */
+function drawCam(now){
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,VW,VH);
+  if(!S.face || now-S.faceSeen>FACE_HOLD || S.phase==='align') return;
+  var st=STEPS[S.step], w=S.face.w, up=st.arch==='U';
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.setLineDash([w*0.05,w*0.07]); ctx.lineWidth=Math.max(2,w*0.03); ctx.strokeStyle='rgba(255,255,255,.35)';
+  strokePts(archPts('U',-1,1,1)); strokePts(archPts('L',-1,1,1)); ctx.setLineDash([]);
+  var pulse=0.75+0.25*Math.sin(now/260);
+  function zone(lw){
+    if(st.surf==='out'){ var r=SIDE_RANGE[st.side]; ctx.lineWidth=lw; strokePts(archPts(st.arch,r[0],r[1],1)); }
+    else if(st.surf==='in'){ ctx.setLineDash([lw*0.7,lw*0.55]); ctx.lineWidth=lw*0.75; strokePts(archPts(st.arch,-0.95,0.95,0.55)); ctx.setLineDash([]); }
+    else if(st.surf==='chew'){ var cs=chewSide(); ctx.lineWidth=lw*0.9;
+      var a0=ctx.globalAlpha; ctx.globalAlpha=a0*(cs==='R'?1:0.35); strokePts(archPts(st.arch,0.3,0.95,0.3));
+      ctx.globalAlpha=a0*(cs==='L'?1:0.35); strokePts(archPts(st.arch,-0.95,-0.3,0.3)); ctx.globalAlpha=a0; }
+  }
+  var z=zoneSpot(), sp=toScr(z.u,z.v);
+  if(st.surf!=='in'){ var gr=ctx.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,w*0.55);
+    gr.addColorStop(0,'rgba(95,227,209,'+(0.45+0.2*pulse).toFixed(2)+')'); gr.addColorStop(0.6,'rgba(24,185,166,.22)'); gr.addColorStop(1,'rgba(24,185,166,0)');
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(sp.x,sp.y,w*0.55,0,7); ctx.fill(); }
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=w*0.12; ctx.strokeStyle='rgba(255,255,255,.92)'; zone(w*0.2);
+  ctx.shadowColor='rgba(24,185,166,1)'; ctx.shadowBlur=w*0.3; ctx.strokeStyle='rgba(24,185,166,'+(0.65+0.3*pulse).toFixed(2)+')'; zone(w*0.13);
+  ctx.restore();
+  /* short double arrow beside the zone, pulsing at the guide tempo */
+  var au=z.u+(z.u>0.1?0.32:z.u<-0.1?-0.32:0.34), av=z.v, L=0.1, col='rgba(255,255,255,'+(0.6+0.35*Math.abs(Math.sin(now/1000*Math.PI*TEMPO))).toFixed(2)+')';
+  if(S.ph==='gap') drawArrow(toScr(au,av-L),toScr(au,av+L),col,Math.max(2.5,w*0.035),true);
+  else if(S.ph==='tongue') drawArrow(toScr(au,av-L),toScr(au,av+L),col,Math.max(2.5,w*0.035),false);
+  else drawArrow(toScr(au-L,av),toScr(au+L,av),col,Math.max(2.5,w*0.035),true);
+  if(DEBUG && S.hand){ ctx.fillStyle='#FFE38A'; ctx.beginPath(); ctx.arc(S.hand.x,S.hand.y,7,0,7); ctx.fill(); }
+}
+
+/* ---------- brushing guide: front view of the mouth, mirrored like the camera (screen right = child's right) ---------- */
+var GCX=120, GCY=84, GSC=0.85;
+var G_UP={w:[25,20,18,14.5,11], h:[33,29,30,23,20]}, G_LO={w:[19,18,17,14.5,11], h:[27,25,28,21,18]};
+function gTeeth(arch,gap){
+  var spec=arch==='U'?G_UP:G_LO, d=arch==='U'?1:-1, out=[];
+  [1,-1].forEach(function(sg){ var x=0.8;
+    spec.w.forEach(function(w,i){
+      var a=GCX+sg*x, b=GCX+sg*(x+w), x0=Math.min(a,b), x1=Math.max(a,b), cx=(x0+x1)/2, q=(cx-GCX)/100, conv=5*q*q;
+      var tip=GCY-d*(gap/2)+d*conv, root=tip-d*(spec.h[i]-conv*0.5);
+      out.push({x0:x0,x1:x1,cx:cx,tip:tip,root:root,d:d,i:i,sg:sg});
+      x+=w+1.2;
+    });
+  });
+  return out.sort(function(a,b){return a.cx-b.cx;});
+}
+function f1(v){ return (Math.round(v*10)/10).toString(); }
+function toothPath(t){
+  var r=Math.min(6,(t.x1-t.x0)/2.6), d=t.d;
+  return 'M'+f1(t.x0)+' '+f1(t.root)+'L'+f1(t.x0)+' '+f1(t.tip-d*r)+'Q'+f1(t.x0)+' '+f1(t.tip)+' '+f1(t.x0+r)+' '+f1(t.tip)
+    +'L'+f1(t.x1-r)+' '+f1(t.tip)+'Q'+f1(t.x1)+' '+f1(t.tip)+' '+f1(t.x1)+' '+f1(t.tip-d*r)+'L'+f1(t.x1)+' '+f1(t.root)+'Z';
+}
+function gumPath(tt){
+  var d=tt[0].d, edge=GCY-d*92, p='M'+f1(GCX-116)+' '+f1(edge)+'L'+f1(GCX-116)+' '+f1(tt[0].root+6*d);
+  tt.forEach(function(t){ p+='L'+f1(t.x0)+' '+f1(t.root+6*d)+'Q'+f1(t.cx)+' '+f1(t.root-3*d)+' '+f1(t.x1)+' '+f1(t.root+6*d); });
+  return p+'L'+f1(GCX+116)+' '+f1(tt[tt.length-1].root+6*d)+'L'+f1(GCX+116)+' '+f1(edge)+'Z';
+}
+function gumLine(t){ var d=t.d, y=t.root+1.5*d; return 'M'+f1(t.x0+1)+' '+f1(y+5*d)+'Q'+f1(t.cx)+' '+f1(y-4.5*d)+' '+f1(t.x1-1)+' '+f1(y+5*d); }
+function gapList(tt,inZone){ var g=[];
+  for(var i=0;i<tt.length-1;i++){ var a=tt[i], b=tt[i+1]; if(!inZone(a)&&!inZone(b)) continue;
+    var x=(a.x1+b.x0)/2, root=(a.root+b.root)/2, tip=(a.tip+b.tip)/2, d=a.d;
+    g.push({x:x, y0:root+5*d, y1:root+(tip-root)*0.62, ym:root+(tip-root)*0.36}); }
+  return g;
+}
+function brushSvg(p){ /* local: head centred on 0,0, handle toward +x, bristles toward -y */
+  var tufts='', dots='', i;
+  for(i=0;i<6;i++) tufts+='<rect x="'+f1(-16.5+i*5.5)+'" y="-15" width="4.2" height="9.5" rx="2" fill="'+(i%2?'#E3FAF6':'#FFFFFF')+'" stroke="#9FDCD2" stroke-width=".8"/>';
+  tufts='<g transform="translate(0 -5) skewX(-28) translate(0 5)">'+tufts+'</g>'; /* bristles leaning ~45° toward the gum */
+  var peek=''; for(i=0;i<6;i++){ peek+='<rect x="'+f1(-16.5+i*5.5)+'" y="-9.5" width="4.2" height="4.5" rx="1.6" fill="#FFFFFF" stroke="#9FDCD2" stroke-width=".7"/>'
+    +'<rect x="'+f1(-16.5+i*5.5)+'" y="5" width="4.2" height="4.5" rx="1.6" fill="#FFFFFF" stroke="#9FDCD2" stroke-width=".7"/>'; }
+  for(i=0;i<6;i++) for(var j=0;j<3;j++) dots+='<circle cx="'+f1(-14.3+i*5.5)+'" cy="'+f1(-3.4+j*3.4)+'" r="1.55" fill="#FFFFFF"/>';
+  return '<g id="'+p+'b">'
+    +'<g id="'+p+'bE">'+tufts+'</g><g id="'+p+'bP" style="display:none">'+peek+'</g>'
+    +'<path d="M12 -4.6 L32 -3.4 L32 3.4 L12 4.6Z" fill="url(#'+p+'hg)"/>'
+    +'<rect x="30" y="-6" width="100" height="12" rx="6" fill="url(#'+p+'hg)"/>'
+    +'<rect x="40" y="-3.6" width="78" height="2" rx="1" fill="#fff" opacity=".45"/>'
+    +'<rect x="44" y="-6" width="24" height="12" rx="6" fill="#F2B705" opacity=".92"/>'
+    +'<rect x="-20" y="-6.5" width="36" height="13" rx="6.5" fill="url(#'+p+'hh)" stroke="#fff" stroke-width="1.5"/>'
+    +'<g id="'+p+'bF" style="display:none">'+dots+'</g>'
+    +'<g id="'+p+'bK" style="display:none"><circle cx="88" cy="-1.2" r="2.6" fill="#fff"/><circle cx="97" cy="-1.2" r="2.6" fill="#fff"/><circle cx="88.4" cy="-1" r="1.3" fill="#1E3A36"/><circle cx="97.4" cy="-1" r="1.3" fill="#1E3A36"/>'
+    +'<path d="M89 2.6 Q92.5 5.2 96 2.6" fill="none" stroke="#1E3A36" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="84.5" cy="2.2" rx="2" ry="1.2" fill="#FFB3C6"/><ellipse cx="100.5" cy="2.2" rx="2" ry="1.2" fill="#FFB3C6"/>'
+    +'<path d="M-26 -22l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#FFC93C"/><path d="M22 -24l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1z" fill="#7FE0D2"/><circle cx="-6" cy="-25" r="2.4" fill="#fff" stroke="#BFEDE6" stroke-width=".8"/></g>'
+    +'</g>';
+}
+function scraperSvg(p){ /* U-shaped tongue cleaner, edge at local y<0, handle toward +y */
+  return '<g id="'+p+'b">'
+    +'<path d="M-17 10 L-17 0 A17 13 0 0 1 17 0 L17 10" fill="none" stroke="#0E8C7E" stroke-width="6" stroke-linecap="round"/>'
+    +'<path d="M-17 10 L-17 0 A17 13 0 0 1 17 0 L17 10" fill="none" stroke="#5FE3D1" stroke-width="3" stroke-linecap="round"/>'
+    +'<path d="M-17 10 Q-17 24 -5 30 L5 30 Q17 24 17 10" fill="none" stroke="#0E8C7E" stroke-width="5" stroke-linejoin="round"/>'
+    +'<rect x="-6" y="28" width="12" height="90" rx="6" fill="url(#'+p+'hg)"/>'
+    +'<rect x="-6" y="44" width="12" height="22" rx="6" fill="#F2B705" opacity=".92"/>'
+    +'</g>';
+}
+function makeGuide(svg,p){ return {svg:svg,p:p,key:'',pose:null,tg:[],cur:null}; }
+var GUIDES=[makeGuide($('gSvg'),'gp'),makeGuide($('fbSvg'),'gf')];
+function guideKey(st){ return S.step+'|'+S.ph+'|'+(st.surf==='chew'?chewSide():'')+'|'+(v2Uses(st)?v2SpotAt(st,S.t).idx:''); }
+function buildGuardScene(G){ /* side view: child lying back with the head on the guardian's lap, guardian brushing */
+  var p=G.p, h='<defs><linearGradient id="'+p+'hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient>'
+    +'<linearGradient id="'+p+'hh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FD3C1"/><stop offset="1" stop-color="#109F8E"/></linearGradient></defs>';
+  h+='<path d="M14 150 L14 70 Q14 50 34 48 L58 46 Q78 46 80 66 L84 112 L150 112 Q160 112 160 124 L160 150Z" fill="#BFE3DC"/>'   /* guardian body + lap */
+    +'<circle cx="58" cy="30" r="17" fill="#F3D2BC"/><path d="M41 28 Q42 10 60 11 Q76 12 75 30 Q66 20 52 22 Q45 23 41 28Z" fill="#6B4B3E"/>'
+    +'<path d="M70 34 Q72 36 75 35" fill="none" stroke="#6B4B3E" stroke-width="1.6" stroke-linecap="round"/>'
+    +'<rect x="148" y="96" width="82" height="30" rx="15" fill="#FFD3DF"/><rect x="196" y="120" width="34" height="18" rx="9" fill="#FFC1D2"/>'  /* child body */
+    +'<circle cx="126" cy="94" r="22" fill="#FFE2CC"/><path d="M104 96 Q102 74 122 72 Q112 80 112 96Z" fill="#5A3E33"/>'
+    +'<path d="M124 84 Q128 81 132 84" fill="none" stroke="#2B3B39" stroke-width="1.8" stroke-linecap="round"/>'
+    +'<ellipse cx="141" cy="98" rx="5" ry="6" fill="#7A2A3C"/><rect x="138" y="93" width="6" height="2.6" rx="1" fill="#fff"/>'
+    +'<ellipse cx="133" cy="92" rx="3.2" ry="2" fill="#FFB8C8"/>'
+    +'<path d="M70 62 Q104 54 160 62" fill="none" stroke="#A9D6CE" stroke-width="13" stroke-linecap="round"/>';   /* guardian arm */
+  h+=brushSvg(p)+'<circle cx="168" cy="62" r="8" fill="#F3D2BC"/>';
+  G.svg.innerHTML=h; G.key=guideKey(STEPS[S.step]); G.lines=[]; G.cur=null;
+  G.b=G.svg.querySelector('#'+p+'b');
+  G.svg.querySelector('#'+p+'bE').style.display=''; G.svg.querySelector('#'+p+'bP').style.display='none'; G.svg.querySelector('#'+p+'bF').style.display='none';
+  var K=G.svg.querySelector('#'+p+'bK'); if(K) K.style.display='none';
+  G.tg=[{x:144,y:94,line:'guard'}]; G.pose={rot:-32,fy:-1,off:0,ph:'guard',sc:0.55};
+}
+function buildGuide(G,st){
+  G.v2=false;
+  if(v2Uses(st)){ buildGuideV2(G,st,v2SpotAt(st,S.t)); return; }
+  if(st.surf==='guard'){ buildGuardScene(G); return; }
+  var p=G.p, ph=S.ph, inner=st.surf==='in', open=st.surf!=='out', gap=st.surf==='tongue'?40:open?30:6, ry=open?64:50;
+  var U=gTeeth('U',gap), Lo=gTeeth('L',gap), act=st.arch==='U'?U:Lo, cs=chewSide();
+  function inZone(t){
+    if(st.surf==='out') return st.side==='F'?t.i<=1:(t.sg===(st.side==='R'?1:-1) && t.i>=2);
+    if(st.surf==='in') return ph==='gap'?t.i<=1:t.i>=2;
+    if(st.surf==='chew') return t.i>=3 && t.sg===(cs==='R'?1:-1);
+    return false;
+  }
+  var h='<defs><clipPath id="'+p+'clip"><ellipse cx="'+GCX+'" cy="'+GCY+'" rx="101" ry="'+(ry-3)+'"/></clipPath>'
+    +'<radialGradient id="'+p+'cav" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#5A1A2A"/><stop offset="1" stop-color="#3A0F1B"/></radialGradient>'
+    +'<linearGradient id="'+p+'tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF6F4"/></linearGradient>'
+    +'<linearGradient id="'+p+'gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE97A5"/><stop offset="1" stop-color="#F6B3BE"/></linearGradient>'
+    +'<linearGradient id="'+p+'gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B3BE"/><stop offset="1" stop-color="#EE97A5"/></linearGradient>'
+    +'<linearGradient id="'+p+'hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient>'
+    +'<linearGradient id="'+p+'hh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FD3C1"/><stop offset="1" stop-color="#109F8E"/></linearGradient>'
+    +'<filter id="'+p+'glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    +'</defs>';
+  function arch(tt,gid,zoneTint){
+    var s='';
+    tt.forEach(function(t){ var z=zoneTint&&inZone(t);
+      s+='<path d="'+toothPath(t)+'" fill="'+(z?'#F2FFFC':'url(#'+p+'tg)')+'" stroke="'+(z?'#9FDCD2':'#D3E4E0')+'" stroke-width="1.1"/>';
+      if(t.i<=2){ var sx=t.x0+(t.x1-t.x0)*0.26, y0=t.root+t.d*8, y1=t.tip-t.d*7; s+='<path d="M'+f1(sx)+' '+f1(y0)+'L'+f1(sx)+' '+f1(y1)+'" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>'; }
+    });
+    return s+'<path d="'+gumPath(tt)+'" fill="url(#'+p+gid+')"/>';
+  }
+  var tongue=st.surf==='tongue'
+    ?'<ellipse cx="'+GCX+'" cy="'+(GCY+30)+'" rx="46" ry="34" fill="#E98592"/><path d="M'+GCX+' '+(GCY+6)+'L'+GCX+' '+(GCY+48)+'" stroke="#D46D7B" stroke-width="2" stroke-linecap="round"/>'
+    :'<ellipse cx="'+GCX+'" cy="'+(GCY+gap/2+14)+'" rx="62" ry="22" fill="#D9707F"/>';
+  h+='<g clip-path="url(#'+p+'clip)"><rect x="0" y="0" width="240" height="168" fill="url(#'+p+'cav)"/>'
+    +(st.surf==='tongue'?'':tongue)+arch(U,'gm',st.arch==='U'&&!inner)+arch(Lo,'gl',st.arch==='L'&&!inner)+(st.surf==='tongue'?tongue:'')+'</g>';
+  h+='<ellipse cx="'+GCX+'" cy="'+GCY+'" rx="103" ry="'+ry+'" fill="none" stroke="#EE95A2" stroke-width="8"/>'
+    +'<ellipse cx="'+GCX+'" cy="'+GCY+'" rx="99" ry="'+(ry-4)+'" fill="none" stroke="#C9616F" stroke-width="1.2" opacity=".6"/>';
+  /* zone lines: gumline (gum phase), gap lines (gap phase), chewing edge (chew) */
+  var lines='', tg=[];
+  if(ph==='gum'){ act.forEach(function(t){ if(inZone(t)){ lines+='<path class="zl" d="'+gumLine(t)+'"/>'; tg.push({x:t.cx,y:t.root+t.d*1.5,line:'gum'}); } }); }
+  else if(ph==='gap'){ gapList(act,inZone).forEach(function(g){ lines+='<path class="zl" d="M'+f1(g.x)+' '+f1(g.y0)+'L'+f1(g.x)+' '+f1(g.y1)+'"/>'; tg.push({x:g.x,y:g.ym,line:'gap'}); }); }
+  else if(ph==='chew'){ var m=act.filter(inZone); if(m.length){ var x0=Math.min(m[0].x0,m[1].x0)+2, x1=Math.max(m[0].x1,m[1].x1)-2, y=(m[0].tip+m[1].tip)/2;
+      lines+='<path class="zl" d="M'+f1(x0)+' '+f1(y)+'L'+f1(x1)+' '+f1(y)+'"/>'; tg.push({x:(x0+x1)/2,y:y,line:'chew'}); } }
+  else { tg.push({x:GCX,y:GCY+30,line:'tongue'}); }
+  var lineG='<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="7" opacity=".9">'+lines.replace(/class="zl"/g,'')+'</g>'
+    +'<g stroke="#18B9A6" stroke-width="4" filter="url(#'+p+'glow)">'+lines.replace(/class="zl"/g,'')+'</g>'
+    +'<path id="'+p+'cur" d="" stroke="#F2B705" stroke-width="3.6"/></g>';
+  if(!inner) h+=lineG;
+  if(st.surf==='tongue') h+='<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><path d="M'+(GCX+58)+' '+(GCY+4)+'L'+(GCX+58)+' '+(GCY+46)+'" stroke-width="3" stroke-dasharray="1 6"/><path d="M'+(GCX+52)+' '+(GCY+40)+'L'+(GCX+58)+' '+(GCY+48)+'L'+(GCX+64)+' '+(GCY+40)+'" stroke-width="3"/></g>';
+  h+=st.surf==='tongue'?scraperSvg(p):brushSvg(p);
+  if(inner){ /* see-through: the brush is behind these teeth */
+    h+='<g clip-path="url(#'+p+'clip)" opacity=".62">'+arch(act,st.arch==='U'?'gm':'gl',false)+'</g>'+lineG;
+  }
+  h+='<g font-size="10.5" font-weight="800" fill="#8A6656" font-family="inherit"><text x="8" y="162">← 내 왼쪽</text><text x="232" y="162" text-anchor="end">내 오른쪽 →</text></g>';
+  G.svg.innerHTML=h; G.tg=tg; G.key=guideKey(st);
+  G.lines=lines.match(/d="[^"]*"/g)||[];
+  var b=G.svg.querySelector('#'+p+'b'), E=G.svg.querySelector('#'+p+'bE'), P=G.svg.querySelector('#'+p+'bP'), F=G.svg.querySelector('#'+p+'bF');
+  G.b=b; G.cur=G.svg.querySelector('#'+p+'cur');
+  var K=G.svg.querySelector('#'+p+'bK'); if(K) K.style.display=A.mascot?'':'none';
+  if(st.surf==='tongue'){ G.pose={rot:0,fy:1,off:0,ph:'tongue'}; return; }
+  /* pose */
+  var d=st.arch==='U'?1:-1, side=st.surf==='chew'?cs:(st.side||'F'), sgn=side==='L'?-1:1, variant='E', rot=0, off=0;
+  if(ph==='gum'){ rot=inner?(side==='L'?172:8):(d>0?(side==='L'?158:22):(side==='L'?-158:-22)); off=d*(inner?15:7)*GSC; /* outer: head straddles the gumline, tips on it */ variant=inner?'F':'E'; }
+  else if(ph==='gap'){ rot=d>0?(side==='L'?105:side==='R'?75:80):(side==='L'?-105:side==='R'?-75:-80); off=0; variant=inner?'F':'P'; }
+  else if(ph==='chew'){ rot=side==='L'?180:0; off=d*15*GSC; variant='E'; }
+  else { rot=35; off=0; variant='E'; }
+  E.style.display=variant==='E'?'':'none'; P.style.display=variant==='P'?'':'none'; F.style.display=variant==='F'?'':'none';
+  /* bristles toward the gum (outer/inner gum phase: up for upper arch), toward the chewing edge (chew), down onto the tongue */
+  var want=-d, cr=Math.cos(rot*DEG), fy=(want<0)===(cr>0)?1:-1;
+  if(ph==='gap') fy=1;
+  G.pose={rot:rot,fy:fy,off:off,ph:ph};
+}
+var DEG=Math.PI/180;
+/* ---------- brushing guide v2 (류래춘 이사 12-16): typodont-like arch per step, numbered spots, tooth by tooth, stroke counter ----------
+   방향 규칙은 그대로: 잇몸 경계는 가로로 짧게, 이 사이 틈은 세로로 짧게, 씹는 면은 앞뒤로. 굴리거나 돌리지 않는다(제자리 작은 왕복).
+   단계 시간도 그대로(바깥 10초 = 잇몸 6초 + 틈 4초, 안쪽 30초 = 10초 x3, 씹는 면 30초 = 오른쪽 15초 + 왼쪽 15초).
+   한 자리에서 약 10번 짧게 → 다음 자리로. 그림은 거울처럼(화면 오른쪽 = 내 오른쪽). 원본 그림(영상 프레임 사용 안 함). */
+var V2_SETTLE=0.35;
+function v2Spots(st){
+  if(st.__plan) return st.__plan;
+  var P=[], up=st.arch==='U';
+  if(st.surf==='out'){
+    var num=up?{R:1,F:2,L:3}[st.side]:{L:1,F:2,R:3}[st.side], sg=st.side==='R'?1:st.side==='L'?-1:0;
+    var teeth=sg?[{sg:sg,i:4},{sg:sg,i:5}]:[{sg:-1,i:0},{sg:1,i:0}];
+    var gapAt=sg?{sg:sg,i:4}:{sg:0,i:0};  /* gap between i and i+1 on side sg; sg 0 = midline */
+    P.push({t0:0,len:6,ph:'gum',scene:'front',teeth:teeth,num:num});
+    P.push({t0:6,len:4,ph:'gap',scene:'front',teeth:teeth,gap:gapAt,num:num});
+  } else if(st.surf==='in'){
+    P.push({t0:0, len:6,ph:'gum',scene:'occ',teeth:[{sg:1,i:5},{sg:1,i:6}],num:1});
+    P.push({t0:6, len:4,ph:'gap',scene:'fin',teeth:[{sg:1,i:1}],num:1});
+    P.push({t0:10,len:6,ph:'gum',scene:'occ',teeth:[{sg:-1,i:5},{sg:-1,i:6}],num:2});
+    P.push({t0:16,len:4,ph:'gap',scene:'fin',teeth:[{sg:-1,i:0},{sg:1,i:0}],num:2});
+    P.push({t0:20,len:3,ph:'gum',scene:'occ',teeth:[{sg:1,i:3},{sg:1,i:4}],num:3});
+    P.push({t0:23,len:3,ph:'gum',scene:'occ',teeth:[{sg:-1,i:3},{sg:-1,i:4}],num:4});
+    P.push({t0:26,len:4,ph:'gap',scene:'fin',teeth:[{sg:-1,i:1}],num:3});
+  } else if(st.surf==='chew'){
+    [1,-1].forEach(function(sg,k){
+      P.push({t0:k*15,   len:5,ph:'chew',scene:'occ',teeth:[{sg:sg,i:6}],num:1});
+      P.push({t0:k*15+5, len:5,ph:'chew',scene:'occ',teeth:[{sg:sg,i:5}],num:2});
+      P.push({t0:k*15+10,len:5,ph:'chew',scene:'occ',teeth:[{sg:sg,i:3},{sg:sg,i:4}],num:3});
+    });
+  }
+  P.forEach(function(s,i){ s.idx=i; s.target=Math.min(10,Math.floor((s.len-V2_SETTLE)*TEMPO)+1); });
+  st.__plan=P; return P;
+}
+function v2SpotAt(st,t){ var P=v2Spots(st), s=P[0]; for(var i=0;i<P.length;i++){ if(t>=P[i].t0) s=P[i]; } return s; }
+function v2Uses(st){ return st.surf==='out'||st.surf==='in'||st.surf==='chew'; }
+
+/* --- occlusal arch (교합면에서 본 치아 7개 x 양쪽). 앞니가 화면 아래, 어금니가 위. --- */
+var OCC_W=[8.6,7.0,7.8,7.2,7.0,10.4,9.8], OCC_D=[6.4,6.2,7.8,8.6,8.6,10.6,10.2];
+var OCC_C={x:118,y:64,rx:76,ry:84,amax:1.86};
+function occPt(a){ return {x:OCC_C.x+OCC_C.rx*Math.sin(a), y:OCC_C.y+OCC_C.ry*Math.cos(a)}; }
+var OCC_T=null;
+function occTeeth(){
+  if(OCC_T) return OCC_T;
+  var N=600, cum=[0], i, prev=occPt(0);
+  for(i=1;i<=N;i++){ var p=occPt(OCC_C.amax*i/N); cum.push(cum[i-1]+Math.hypot(p.x-prev.x,p.y-prev.y)); prev=p; }
+  var tot=OCC_W.reduce(function(a,b){return a+b;},0), k=cum[N]*0.985/(tot+7*0.8);
+  function aAt(len){ for(var j=1;j<=N;j++){ if(cum[j]>=len){ var f=(len-cum[j-1])/(cum[j]-cum[j-1]); return OCC_C.amax*(j-1+f)/N; } } return OCC_C.amax; }
+  var out={};
+  [1,-1].forEach(function(sg){ var s=0.4*k;
+    OCC_W.forEach(function(w,ti){
+      var a=aAt(s+w*k/2)*sg, p=occPt(a), da=0.002, p2=occPt(a+da*sg);
+      var bx=p2.x-p.x, by=p2.y-p.y, bl=Math.hypot(bx,by); bx/=bl; by/=bl;   /* toward the back of the mouth */
+      var nx=-by, ny=bx; if((p.x-OCC_C.x)*nx+(p.y-OCC_C.y)*ny<0){ nx=-nx; ny=-ny; }   /* outward (cheek / lip side) */
+      out[sg+'_'+ti]={x:p.x,y:p.y,bx:bx,by:by,nx:nx,ny:ny,w:w*k,d:OCC_D[ti]*k,i:ti,sg:sg};
+      s+=w*k+0.8*k;
+    });
+  });
+  OCC_T=out; return out;
+}
+function occCrown(t){ /* local frame: x along the row (toward back), y outward */
+  var w=t.w/2, d=t.d/2, s='', det='';
+  if(t.i<=1){ s='M'+f1(-w)+' '+f1(-d*0.5)+'Q'+f1(-w)+' '+f1(d*0.9)+' 0 '+f1(d)+'Q'+f1(w)+' '+f1(d*0.9)+' '+f1(w)+' '+f1(-d*0.5)+'Q'+f1(w*0.8)+' '+f1(-d)+' 0 '+f1(-d*0.9)+'Q'+f1(-w*0.8)+' '+f1(-d)+' '+f1(-w)+' '+f1(-d*0.5)+'Z';
+    det='<path d="M'+f1(-w*0.75)+' '+f1(d*0.35)+'Q0 '+f1(d*0.62)+' '+f1(w*0.75)+' '+f1(d*0.35)+'" fill="none" stroke="#C9D9D5" stroke-width=".7"/>'; }
+  else if(t.i===2){ s='M0 '+f1(-d)+'Q'+f1(w)+' '+f1(-d*0.6)+' '+f1(w)+' 0Q'+f1(w)+' '+f1(d*0.8)+' 0 '+f1(d)+'Q'+f1(-w)+' '+f1(d*0.8)+' '+f1(-w)+' 0Q'+f1(-w)+' '+f1(-d*0.6)+' 0 '+f1(-d)+'Z';
+    det='<circle cx="0" cy="'+f1(d*0.15)+'" r="1.1" fill="#D3E2DE"/>'; }
+  else if(t.i<=4){ s='M'+f1(-w)+' 0C'+f1(-w)+' '+f1(-d*1.1)+' '+f1(w)+' '+f1(-d*1.1)+' '+f1(w)+' 0C'+f1(w)+' '+f1(d*1.1)+' '+f1(-w)+' '+f1(d*1.1)+' '+f1(-w)+' 0Z';
+    det='<path d="M'+f1(-w*0.55)+' 0L'+f1(w*0.55)+' 0" stroke="#BFD2CD" stroke-width="1" stroke-linecap="round"/>'; }
+  else { var r=Math.min(w,d)*0.42; s='M'+f1(-w+r)+' '+f1(-d)+'L'+f1(w-r)+' '+f1(-d)+'Q'+f1(w)+' '+f1(-d)+' '+f1(w)+' '+f1(-d+r)+'L'+f1(w)+' '+f1(d-r)+'Q'+f1(w)+' '+f1(d)+' '+f1(w-r)+' '+f1(d)+'L'+f1(-w+r)+' '+f1(d)+'Q'+f1(-w)+' '+f1(d)+' '+f1(-w)+' '+f1(d-r)+'L'+f1(-w)+' '+f1(-d+r)+'Q'+f1(-w)+' '+f1(-d)+' '+f1(-w+r)+' '+f1(-d)+'Z';
+    det='<path d="M'+f1(-w*0.62)+' 0L'+f1(w*0.62)+' 0M0 '+f1(-d*0.62)+'L0 '+f1(d*0.62)+'" stroke="#BFD2CD" stroke-width="1" stroke-linecap="round"/>'
+      +'<g fill="#fff" opacity=".85"><circle cx="'+f1(-w*0.45)+'" cy="'+f1(-d*0.45)+'" r="'+f1(r*0.55)+'"/><circle cx="'+f1(w*0.45)+'" cy="'+f1(-d*0.45)+'" r="'+f1(r*0.55)+'"/><circle cx="'+f1(-w*0.45)+'" cy="'+f1(d*0.45)+'" r="'+f1(r*0.55)+'"/><circle cx="'+f1(w*0.45)+'" cy="'+f1(d*0.45)+'" r="'+f1(r*0.55)+'"/></g>'; }
+  return {d:s,det:det};
+}
+function occMatrix(t){ return 'matrix('+[t.bx,t.by,t.nx,t.ny,t.x,t.y].map(function(v){return v.toFixed(4);}).join(' ')+')'; }
+
+/* --- front view (바깥에서 본 모습): 한쪽 6개(앞니→큰어금니), 원근으로 뒤로 갈수록 좁다 --- */
+var FR_W=[21,17,16,13,11.5,12.5], FR_H=[30,26,29,22,20,18], FR_GY=84;
+function frTeeth(arch,gap){
+  var d=arch==='U'?1:-1, out=[];
+  [1,-1].forEach(function(sg){ var x=0.7;
+    FR_W.forEach(function(w,i){
+      var a=120+sg*x, b=120+sg*(x+w), x0=Math.min(a,b), x1=Math.max(a,b), cx=(x0+x1)/2, q=(cx-120)/100, conv=6*q*q;
+      var tip=FR_GY-d*(gap/2)+d*conv, root=tip-d*(FR_H[i]-conv*0.4);
+      out.push({x0:x0,x1:x1,cx:cx,tip:tip,root:root,d:d,i:i,sg:sg,w:w});
+      x+=w+1.1;
+    });
+  });
+  return out.sort(function(a,b){return a.cx-b.cx;});
+}
+function frCrown(t){
+  var d=t.d, x0=t.x0, x1=t.x1, cx=t.cx, rt=t.root, tp=t.tip, w=x1-x0, r=Math.min(5.5,w/2.6);
+  if(t.i<=1) return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.6)+' '+f1(tp-d*r)+'Q'+f1(x0+0.8)+' '+f1(tp)+' '+f1(x0+r)+' '+f1(tp+d*0.3)+'Q'+f1(cx)+' '+f1(tp+d*1.2)+' '+f1(x1-r)+' '+f1(tp+d*0.3)+'Q'+f1(x1-0.8)+' '+f1(tp)+' '+f1(x1-0.6)+' '+f1(tp-d*r)+'L'+f1(x1)+' '+f1(rt)+'Z';
+  if(t.i===2) return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.5)+' '+f1(tp-d*7)+'Q'+f1(x0+w*0.22)+' '+f1(tp-d*1.5)+' '+f1(cx)+' '+f1(tp+d*0.8)+'Q'+f1(x1-w*0.22)+' '+f1(tp-d*1.5)+' '+f1(x1-0.5)+' '+f1(tp-d*7)+'L'+f1(x1)+' '+f1(rt)+'Z';
+  if(t.i<=4) return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.4)+' '+f1(tp-d*5)+'Q'+f1(x0+w*0.2)+' '+f1(tp)+' '+f1(cx)+' '+f1(tp+d*0.5)+'Q'+f1(x1-w*0.2)+' '+f1(tp)+' '+f1(x1-0.4)+' '+f1(tp-d*5)+'L'+f1(x1)+' '+f1(rt)+'Z';
+  return 'M'+f1(x0)+' '+f1(rt)+'L'+f1(x0+0.4)+' '+f1(tp-d*4)+'Q'+f1(x0+w*0.12)+' '+f1(tp+d*0.6)+' '+f1(x0+w*0.3)+' '+f1(tp)+'Q'+f1(cx)+' '+f1(tp-d*2.2)+' '+f1(x1-w*0.3)+' '+f1(tp)+'Q'+f1(x1-w*0.12)+' '+f1(tp+d*0.6)+' '+f1(x1-0.4)+' '+f1(tp-d*4)+'L'+f1(x1)+' '+f1(rt)+'Z';
+}
+function frGum(tt){
+  var d=tt[0].d, edge=FR_GY-d*130, p='M-160 '+f1(edge)+'L-160 '+f1(tt[0].root+5*d);
+  tt.forEach(function(t,k){ var n=tt[k+1];
+    p+='L'+f1(t.x0+0.8)+' '+f1(t.root+5*d)+'Q'+f1(t.cx)+' '+f1(t.root-4*d)+' '+f1(t.x1-0.8)+' '+f1(t.root+5*d);
+    if(n){ var mx=(t.x1+n.x0)/2; p+='L'+f1(mx)+' '+f1(Math.max(t.root,n.root)*0+((t.root+n.root)/2)+d*9); }   /* papilla between teeth */
+  });
+  return p+'L400 '+f1(tt[tt.length-1].root+5*d)+'L400 '+f1(edge)+'Z';
+}
+function frKey(t){ return t.sg+'_'+t.i; }
+
+function v2Defs(p){
+  return '<defs>'
+    +'<radialGradient id="'+p+'en" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F4F8F7"/><stop offset="1" stop-color="#DCE8E5"/></radialGradient>'
+    +'<linearGradient id="'+p+'gmU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9899A"/><stop offset="1" stop-color="#F5AEBA"/></linearGradient>'
+    +'<linearGradient id="'+p+'gmL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5AEBA"/><stop offset="1" stop-color="#E9899A"/></linearGradient>'
+    +'<linearGradient id="'+p+'hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient>'
+    +'<linearGradient id="'+p+'hh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FD3C1"/><stop offset="1" stop-color="#109F8E"/></linearGradient>'
+    +'<filter id="'+p+'glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    +'</defs>';
+}
+function v2Badge(x,y,n,state){ /* state: cur | done | next */
+  var cur=state==='cur', done=state==='done';
+  return '<g transform="translate('+f1(x)+' '+f1(y)+')">'
+    +(cur?'<circle r="12" fill="#F2B705" opacity=".35"/>':'')
+    +'<circle r="'+(cur?9.5:8)+'" fill="'+(cur?'#18B9A6':done?'#BFEDE6':'#FFFFFF')+'" stroke="'+(cur?'#fff':'#18B9A6')+'" stroke-width="'+(cur?2:1.4)+'"/>'
+    +'<text y="'+(cur?4.2:3.8)+'" text-anchor="middle" font-size="'+(cur?12:10.5)+'" font-weight="900" fill="'+(cur?'#fff':'#0E8C7E')+'" font-family="system-ui,sans-serif">'+(done?'✓':n)+'</text></g>';
+}
+function v2Counter(p){
+  return '<g id="'+p+'cnt" transform="translate(218 24)"><circle r="19" fill="#10322E" opacity=".88"/>'
+    +'<circle r="16" fill="none" stroke="#2F5D57" stroke-width="3"/>'
+    +'<circle id="'+p+'cntR" r="16" fill="none" stroke="#F2B705" stroke-width="3" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90)"/>'
+    +'<text id="'+p+'cntT" y="3" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">0</text>'
+    +'<text id="'+p+'cntS" y="12.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#BFEDE6" font-family="system-ui,sans-serif">/10번</text></g>';
+}
+function v2Labels(view){
+  return '<g font-size="10" font-weight="800" fill="#8A6656" font-family="system-ui,sans-serif"><text x="7" y="162">← 내 왼쪽</text><text x="120" y="162" text-anchor="middle" fill="#A88A7C">'+view+'</text><text x="233" y="162" text-anchor="end">내 오른쪽 →</text></g>';
+}
+function v2Arrow(x,y,vertical,p){ /* small yellow curved double arrow like a hand-drawn cue */
+  var s=vertical?'M'+f1(x)+' '+f1(y-13)+'Q'+f1(x+7)+' '+f1(y)+' '+f1(x)+' '+f1(y+13):'M'+f1(x-14)+' '+f1(y)+'Q'+f1(x)+' '+f1(y-7)+' '+f1(x+14)+' '+f1(y);
+  var hd=vertical?['M'+f1(x-4)+' '+f1(y-8)+'L'+f1(x)+' '+f1(y-14)+'L'+f1(x+4.5)+' '+f1(y-9),'M'+f1(x-4)+' '+f1(y+8)+'L'+f1(x)+' '+f1(y+14)+'L'+f1(x+4.5)+' '+f1(y+9)]
+    :['M'+f1(x-9)+' '+f1(y-4.5)+'L'+f1(x-15)+' '+f1(y)+'L'+f1(x-9)+' '+f1(y+4)+'','M'+f1(x+9)+' '+f1(y-4.5)+'L'+f1(x+15)+' '+f1(y)+'L'+f1(x+9)+' '+f1(y+4)];
+  return '<g id="'+p+'arw" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+s+'" stroke="#fff" stroke-width="6"/><path d="'+hd.join('')+'" stroke="#fff" stroke-width="6"/>'
+    +'<path d="'+s+'" stroke="#F2B705" stroke-width="3.2"/><path d="'+hd.join('')+'" stroke="#F2B705" stroke-width="3.2"/></g>';
+}
+
+function buildGuideV2(G,st,sp){
+  var p=G.p, h=v2Defs(p), up=st.arch==='U', d=up?1:-1, plan=v2Spots(st), body='', pose;
+  function state(s){ return s.idx===sp.idx?'cur':(s.t0<sp.t0?'done':'next'); }
+  if(sp.scene==='front'||sp.scene==='fin'){
+    var gap=sp.scene==='fin'?14:8, U=frTeeth('U',gap), L=frTeeth('L',gap), act=up?U:L, other=up?L:U;
+    var cur={}; sp.teeth.forEach(function(t){ cur[t.sg+'_'+t.i]=1; });
+    var inner=sp.scene==='fin';
+    function teethSvg(tt,dim,hl){ var s='';
+      tt.forEach(function(t){ var on=hl&&cur[frKey(t)];
+        s+='<path d="'+frCrown(t)+'" fill="'+(on?'#E9FFFA':'url(#'+p+'en)')+'" stroke="'+(on?'#18B9A6':'#C7D8D4')+'" stroke-width="'+(on?1.8:1)+'"'+(on?' filter="url(#'+p+'glow)"':'')+(dim?' opacity=".45"':'')+'/>';
+        if(t.i<=2&&!dim){ var sx=t.x0+(t.x1-t.x0)*0.3; s+='<path d="M'+f1(sx)+' '+f1(t.root+t.d*7)+'L'+f1(sx)+' '+f1(t.tip-t.d*7)+'" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>'; }
+      }); return s; }
+    /* zoom toward the spot */
+    var cx=0,cy=0,n=0; act.forEach(function(t){ if(cur[frKey(t)]){ cx+=t.cx; cy+=(t.root+t.tip)/2; n++; } }); cx/=n; cy/=n;
+    var z=sp.teeth[0].sg&&!(sp.teeth.length===2&&sp.teeth[0].sg!==sp.teeth[1].sg)?1.4:1.25, fx=120+(cx-120)*0.85, fy=up?72:96;
+    body+='<g transform="translate(120 84) scale('+z+') translate('+f1(-fx)+' '+f1(-fy)+')">';
+    if(inner) body+='<path d="'+frGum(act)+'" transform="translate(0 '+(d*-6)+')" fill="#C76A7A" opacity=".35"/>';
+    if(inner){ /* inside view: the brush stands behind the front teeth */
+      body+=teethSvg(act,false,true)+'<path d="'+frGum(act)+'" fill="url(#'+p+(up?'gmU':'gmL')+')"/>';
+    } else {
+      body+=teethSvg(act,false,true)+'<path d="'+frGum(act)+'" fill="url(#'+p+(up?'gmU':'gmL')+')"/>';
+      body+='<path d="'+frGum(act).replace(/Z$/,'')+'" fill="none" stroke="#fff" stroke-width=".9" opacity=".35"/>';
+    }
+    /* numbered spots: outside = 1·2·3 along the arch over the three outer steps; inside = this step's spots */
+    if(!inner){ var order=up?['R','F','L']:['L','F','R'], ci=order.indexOf(st.side);
+      order.forEach(function(sd,k){ var sg=sd==='R'?1:sd==='L'?-1:0, tl=sg?[[sg,4],[sg,5]]:[[-1,0],[1,0]], sx=0,sn=0,ry=0;
+        act.forEach(function(t){ tl.forEach(function(q){ if(q[0]===t.sg&&q[1]===t.i){ sx+=t.cx; ry=t.tip; sn++; } }); });
+        body+=v2Badge(sx/sn, ry+d*14, k+1, k===ci?'cur':k<ci?'done':'next'); }); }
+    plan.forEach(function(s){ if(s.scene!==sp.scene||!inner) return;
+      var sx=0,sn=0,ry=0; act.forEach(function(t){ s.teeth.forEach(function(q){ if(q.sg===t.sg&&q.i===t.i){ sx+=t.cx; ry=t.tip; sn++; } }); });
+      if(!sn) return; body+=v2Badge(sx/sn, ry+d*14, s.num, s.ph===sp.ph&&s.num===sp.num?'cur':state(s)); });
+    /* brush target */
+    var bx=cx, by, gx=cx;
+    if(sp.gap){ if(sp.gap.sg===0) gx=120; else { var a=null,b=null; act.forEach(function(t){ if(t.sg===sp.gap.sg&&t.i===sp.gap.i) a=t; if(t.sg===sp.gap.sg&&t.i===sp.gap.i+1) b=t; }); gx=(a.sg>0?(a.x1+b.x0):(a.x0+b.x1))/2; } }
+    var rootY=0; act.forEach(function(t){ if(cur[frKey(t)]) rootY=t.root; });
+    if(inner){ by=rootY+d*14; pose={x:cx,y:by,rot:up?90:-90,fy:1,variant:'F',axis:'v',amp:2.6,upright:true}; }
+    else if(sp.ph==='gum'){ by=rootY+d*5; pose={x:bx,y:by,rot:d>0?(cx<120?158:22):(cx<120?-158:-22),variant:'E',axis:'h',amp:2.4}; var want=-d, cr=Math.cos(pose.rot*DEG); pose.fy=(want<0)===(cr>0)?1:-1; }
+    else { by=rootY+d*15; pose={x:gx,y:by,rot:d>0?(gx<120?100:80):(gx<120?-100:-80),fy:1,variant:'P',axis:'v',amp:2.6}; }
+    if(!inner&&sp.ph==='gap'){ body+='<path d="M'+f1(gx)+' '+f1(rootY+d*3)+'L'+f1(gx)+' '+f1(rootY+d*16)+'" stroke="#18B9A6" stroke-width="3" stroke-linecap="round" filter="url(#'+p+'glow)"/>'; }
+    if(!inner&&sp.ph==='gum'){ var gl=''; act.forEach(function(t){ if(cur[frKey(t)]) gl+='<path d="M'+f1(t.x0+1)+' '+f1(t.root+d*5)+'Q'+f1(t.cx)+' '+f1(t.root-d*3.5)+' '+f1(t.x1-1)+' '+f1(t.root+d*5)+'"/>'; });
+      body+='<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="5" opacity=".85">'+gl+'</g><g stroke="#18B9A6" stroke-width="2.6" filter="url(#'+p+'glow)">'+gl+'</g></g>'; }
+    body+=brushSvg(p);
+    if(inner){ body+='<g opacity=".55">'+teethSvg(act,false,true)+'</g>'; body+=v2Arrow(cx+(cx<120?-17:17),by+d*2,true,p); }
+    body+='</g>';
+    h+=body+v2Labels(inner?(up?'윗니 안쪽':'아랫니 안쪽'):(up?'윗니 바깥':'아랫니 바깥'));
+  } else { /* occlusal */
+    var T=occTeeth(), key={}; sp.teeth.forEach(function(t){ key[t.sg+'_'+t.i]=1; });
+    var pts=[], i; for(i=-40;i<=40;i++){ var q=occPt(OCC_C.amax*i/40); pts.push(f1(q.x)+' '+f1(q.y)); }
+    h+='<rect x="0" y="0" width="240" height="168" fill="'+(up?'#F6C9CF':'#F1B9C0')+'" opacity=".55"/>';
+    h+='<path d="M'+pts.join('L')+'" fill="none" stroke="url(#'+p+(up?'gmU':'gmL')+')" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>';
+    h+='<path d="M'+pts.join('L')+'Z" fill="'+(up?'#F0A5B1':'#DD7486')+'" opacity=".55"/>';   /* palate / tongue */
+    if(!up) h+='<ellipse cx="120" cy="84" rx="44" ry="54" fill="#D9707F" opacity=".7"/>';
+    Object.keys(T).forEach(function(k){ var t=T[k], c=occCrown(t), on=key[k];
+      h+='<g transform="'+occMatrix(t)+'"><path d="'+c.d+'" fill="'+(on?'#E9FFFA':'url(#'+p+'en)')+'" stroke="'+(on?'#18B9A6':'#C3D5D0')+'" stroke-width="'+(on?1.7:0.9)+'"'+(on?' filter="url(#'+p+'glow)"':'')+'/>'+c.det+'</g>'; });
+    /* inner gumline cue (gum) or chewing-surface cue */
+    var mx=0,my=0,nx=0,ny=0,bx2=0,by2=0,n2=0,dep=0;
+    sp.teeth.forEach(function(q){ var t=T[q.sg+'_'+q.i]; mx+=t.x; my+=t.y; nx+=t.nx; ny+=t.ny; bx2+=t.bx; by2+=t.by; dep=Math.max(dep,t.d); n2++; });
+    mx/=n2; my/=n2; var nl=Math.hypot(nx,ny); nx/=nl; ny/=nl; var bl=Math.hypot(bx2,by2); bx2/=bl; by2/=bl;
+    plan.forEach(function(s){ if(s.scene!=='occ') return; if(st.surf==='chew'&&s.teeth[0].sg!==sp.teeth[0].sg) return;
+      var sx=0,sy=0,sn=0,ox=0,oy=0; s.teeth.forEach(function(q){ var t=T[q.sg+'_'+q.i]; sx+=t.x; sy+=t.y; ox+=t.nx; oy+=t.ny; sn++; });
+      sx/=sn; sy/=sn; ox/=sn; oy/=sn; var off=st.surf==='chew'?-21:20; h+=v2Badge(sx+ox*off, sy+oy*off, s.num, state(s)); });
+    var fxv=-bx2, fyv=-by2;   /* toward the front of the mouth = handle direction */
+    if(sp.ph==='gum'){ /* lying along the inner gumline, bristles toward the teeth */
+      var gx2=mx-nx*(dep/2+10), gy2=my-ny*(dep/2+10);
+      h+='<path d="M'+f1(mx-nx*dep/2-bx2*12)+' '+f1(my-ny*dep/2-by2*12)+'L'+f1(mx-nx*dep/2+bx2*12)+' '+f1(my-ny*dep/2+by2*12)+'" stroke="#18B9A6" stroke-width="3" stroke-linecap="round" filter="url(#'+p+'glow)"/>';
+      pose={x:gx2,y:gy2,m:[fxv,fyv,-nx,-ny],variant:'E',axis:'t',amp:2.4,tx:bx2,ty:by2};
+    } else { /* chew: on top of the chewing surfaces */
+      pose={x:mx,y:my,m:[fxv,fyv,nx,ny],variant:'none',axis:'t',amp:4,tx:bx2,ty:by2,see:true};
+    }
+    h+=brushSvg(p);
+    if(st.surf==='chew') h+=v2Arrow(mx+nx*26,my+ny*26,Math.abs(by2)>Math.abs(bx2),p);
+    h+=v2Labels(st.surf==='chew'?(up?'윗니 씹는 면':'아랫니 씹는 면'):(up?'윗니 안쪽':'아랫니 안쪽'));
+  }
+  h+=v2Counter(p);
+  G.svg.innerHTML=h; G.v2=true; G.spot=sp; G.key=guideKey(st);
+  var b=G.svg.querySelector('#'+p+'b'); G.b=b; G.cur=null; G.lines=[]; G.tg=[{}];
+  var E=G.svg.querySelector('#'+p+'bE'), PP=G.svg.querySelector('#'+p+'bP'), F=G.svg.querySelector('#'+p+'bF'), K=G.svg.querySelector('#'+p+'bK');
+  E.style.display=pose.variant==='E'?'':'none'; PP.style.display=pose.variant==='P'?'':'none'; F.style.display=pose.variant==='F'?'':'none';
+  if(K) K.style.display=A.mascot&&!pose.see?'':'none';
+  if(pose.see) b.setAttribute('opacity','.78');
+  G.cntT=G.svg.querySelector('#'+p+'cntT'); G.cntS=G.svg.querySelector('#'+p+'cntS'); G.cntR=G.svg.querySelector('#'+p+'cntR'); G.arw=G.svg.querySelector('#'+p+'arw');
+  G.pose2=pose;
+}
+function frameV2(G,st){
+  var sp=G.spot, P=G.pose2, t=Math.max(0,Math.min(S.t,st.dur)), local=t-sp.t0-V2_SETTLE, sc=GSC;
+  var running=S.phase==='run'&&!S.paused, osc=running&&local>0?Math.sin(local*2*Math.PI*TEMPO):0;
+  var n=local>0?Math.min(sp.target,Math.floor(local*TEMPO)+1):0;
+  var dx=0, dy=0;
+  if(P.axis==='h') dx=P.amp*osc; else if(P.axis==='v') dy=P.amp*osc; else { dx=P.tx*P.amp*osc; dy=P.ty*P.amp*osc; }
+  if(P.m){ var m=P.m, s2=sc; G.b.setAttribute('transform','matrix('+[m[0]*s2,m[1]*s2,m[2]*s2,m[3]*s2,P.x+dx,P.y+dy].map(function(v){return v.toFixed(3);}).join(' ')+')'); }
+  else G.b.setAttribute('transform','translate('+f1(P.x+dx)+' '+f1(P.y+dy)+') rotate('+P.rot+') scale('+(P.upright?sc*0.8:sc).toFixed(3)+' '+((P.upright?sc*0.8:sc)*P.fy).toFixed(3)+')');
+  var lbl=String(n), sub='/'+sp.target+'번';
+  if(G.cntT && G.cntT.textContent!==lbl){ G.cntT.textContent=lbl; G.cntS.textContent=sub; G.cntR.setAttribute('stroke-dashoffset',(100.5*(1-n/sp.target)).toFixed(1)); }
+  if(G.arw) G.arw.setAttribute('opacity',(0.55+0.45*Math.abs(osc)).toFixed(2));
+}
+
+function guideFrame(G,now){
+  if(!S) return;
+  var st=STEPS[S.step]; if(G.key!==guideKey(st)) buildGuide(G,st);
+  if(G.v2){ frameV2(G,st); return; }
+  var P=G.pose, tg=G.tg; if(!P||!tg.length) return;
+  var t=now/1000, n=tg.length, HOP=1.5/A.tempo, k=Math.floor(t/HOP), seq=n>1?(k%(2*n-2)):0, idx=seq<n?seq:2*n-2-seq;
+  var prevSeq=n>1?((k-1+2*n-2)%(2*n-2)):0, pidx=prevSeq<n?prevSeq:2*n-2-prevSeq, fr=Math.min(1,(t-k*HOP)/0.28); fr=fr*fr*(3-2*fr);
+  var a=tg[pidx], c=tg[idx], x=a.x+(c.x-a.x)*fr, y=a.y+(c.y-a.y)*fr, sc=GSC, op=1;
+  var osc=Math.sin(t*2*Math.PI*TEMPO), dx=0, dy=0;
+  if(P.ph==='gum'){ y+=P.off; dx=3.6*osc; }
+  else if(P.ph==='gap'){ dy=3.8*osc; }
+  else if(P.ph==='chew'){ y+=P.off; dx=4.6*osc; }
+  else if(P.ph==='guard'){ sc=P.sc; dx=2.4*osc; dy=-1.5*osc; }
+  else { /* tongue cleaner: one-way back -> tip, lift off, return (2 s per stroke = 5 strokes in 10 s) */
+    var q=(t*0.5*A.tempo)%1, e; x=GCX;
+    if(q<0.55){ e=q/0.55; e=e*e*(3-2*e); op=1; }
+    else if(q<0.7){ e=1; op=1-(q-0.55)/0.15*0.85; }
+    else { e=1-(q-0.7)/0.3; op=0.15; }
+    y=GCY+6+40*e; sc=0.8+0.2*e; }
+  G.b.setAttribute('transform','translate('+f1(x+dx)+' '+f1(y+dy)+') rotate('+P.rot+') scale('+sc.toFixed(3)+' '+(sc*P.fy).toFixed(3)+')');
+  G.b.setAttribute('opacity',op);
+  if(G.cur){ var L=G.lines[idx]; G.cur.setAttribute('d',(P.ph==='gum'||P.ph==='gap')&&L?L.slice(3,-1):''); G.cur.setAttribute('opacity',(0.75+0.25*Math.abs(osc)).toFixed(2)); }
+}
+function drawFb(now){ guideFrame(GUIDES[1],now); }
+
+
+/* ---------- kid extras: tooth mascot, stickers, celebration, sound (kid mode only; other modes stay plain) ---------- */
+function mascotSvg(face){
+  var eyes, mouth, extra='';
+  if(face==='cheer'){
+    eyes='<path d="M33 41 Q38 35 43 41M57 41 Q62 35 67 41" fill="none" stroke="#2B3B39" stroke-width="3.2" stroke-linecap="round"/>';
+    mouth='<path d="M40 52 Q50 52 60 52 Q58 65 50 65 Q42 65 40 52Z" fill="#E0566F"/><path d="M45 61 Q50 58 55 61 Q53 65 50 65 Q47 65 45 61Z" fill="#FF9AAE"/>';
+    extra='<path d="M22 52 L9 36" stroke="#CFE3DF" stroke-width="8" stroke-linecap="round"/><path d="M22 52 L9 36" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
+      +'<path d="M78 52 L91 36" stroke="#CFE3DF" stroke-width="8" stroke-linecap="round"/><path d="M78 52 L91 36" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
+      +'<path d="M12 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFC93C"/><path d="M88 8l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#7FE0D2"/>';
+  } else if(face==='try'){
+    eyes='<circle cx="38" cy="41" r="3.6" fill="#2B3B39"/><circle cx="62" cy="41" r="3.6" fill="#2B3B39"/><circle cx="39.2" cy="39.8" r="1.2" fill="#fff"/><circle cx="63.2" cy="39.8" r="1.2" fill="#fff"/>';
+    mouth='<path d="M42 57 Q46 53.5 50 57 Q54 60.5 58 57" fill="none" stroke="#2B3B39" stroke-width="2.6" stroke-linecap="round"/>';
+    extra='<path d="M78 24 Q83 31 80 35 Q76 37 74 33 Q74 29 78 24Z" fill="#9FD8F5"/>';
+  } else {
+    eyes='<circle cx="38" cy="41" r="4.4" fill="#2B3B39"/><circle cx="62" cy="41" r="4.4" fill="#2B3B39"/><circle cx="39.5" cy="39.4" r="1.5" fill="#fff"/><circle cx="63.5" cy="39.4" r="1.5" fill="#fff"/>';
+    mouth='<path d="M42 53 Q50 61 58 53" fill="none" stroke="#2B3B39" stroke-width="2.8" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 100 110" aria-hidden="true">'+extra
+    +'<path d="M20 30 C20 12 38 8 50 14 C62 8 80 12 80 30 C80 48 76 60 72 78 C70 90 66 100 61 100 C56 100 55 86 50 86 C45 86 44 100 39 100 C34 100 30 90 28 78 C24 60 20 48 20 30Z" fill="#fff" stroke="#CDE6E1" stroke-width="2.5"/>'
+    +'<path d="M28 24 Q32 16 40 16" fill="none" stroke="#E6F6F3" stroke-width="4" stroke-linecap="round"/>'
+    +'<ellipse cx="31" cy="51" rx="6" ry="3.8" fill="#FFC2D0"/><ellipse cx="69" cy="51" rx="6" ry="3.8" fill="#FFC2D0"/>'+eyes+mouth+'</svg>';
+}
+var mFace='', mHoldUntil=0;
+function setMascot(face,hold){
+  if(!A.mascot) return;
+  var now=performance.now(); if(!hold && now<mHoldUntil) return;
+  if(hold) mHoldUntil=now+hold;
+  if(face===mFace) return; mFace=face;
+  var el=$('mascot'); el.innerHTML=mascotSvg(face);
+  if(face==='cheer'){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+}
+function burst(x,y){
+  if(!A.mascot) return;
+  var cols=['#FF9EB5','#FFD66B','#7FE0D2','#A8C8FF','#C9A7FF'];
+  for(var i=0;i<18;i++){ var d=document.createElement('div'), an=Math.random()*Math.PI*2, r=60+Math.random()*80;
+    d.className='cf'; d.style.left=x+'px'; d.style.top=y+'px'; d.style.background=cols[i%cols.length];
+    d.style.setProperty('--dx',(Math.cos(an)*r).toFixed(0)+'px'); d.style.setProperty('--dy',(Math.sin(an)*r-40).toFixed(0)+'px'); d.style.setProperty('--r',(Math.random()*540-270).toFixed(0)+'deg');
+    if(i%3===0) d.style.borderRadius='50%';
+    d.addEventListener('animationend',function(){ this.remove(); }); stage.appendChild(d); }
+}
+var SND={on:false,ctx:null};
+function sndIcon(){ $('btnSnd').innerHTML=SND.on
+  ?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>'
+  :'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
+  $('btnSnd').setAttribute('aria-label',SND.on?'소리 끄기':'소리 켜기'); }
+function blip(f,d,delay){
+  if(!SND.on||!A.sound) return;
+  try{ var c=SND.ctx||(SND.ctx=new (window.AudioContext||window.webkitAudioContext)()), t=c.currentTime+(delay||0), o=c.createOscillator(), g=c.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+0.02); }catch(e){}
+}
+function stepDone(x,y){ burst(x,y); setMascot('cheer',1400); blip(660,0.12); blip(880,0.12,0.11); blip(1175,0.2,0.22); }
+function starSvg(on){ return '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="'+(on?'#FFC93C':'#E3ECEA')+'" stroke="'+(on?'#F2A900':'#D3DEDB')+'" stroke-width="1.2" stroke-linejoin="round"/></svg>'; }
+var HERO0=null;
+var ADULT_HERO='<svg viewBox="0 0 160 120" style="width:132px" aria-hidden="true"><defs><linearGradient id="ahg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE3D1"/><stop offset="1" stop-color="#0E8C7E"/></linearGradient></defs>'
+  +'<rect x="34" y="6" width="92" height="108" rx="26" fill="url(#ahg)"/><rect x="42" y="14" width="76" height="92" rx="19" fill="#F2FBF9"/>'
+  +'<path d="M66 40c-6 0-9.5 4.6-9.5 11 0 7 2.7 11.8 4.3 19.4 1.3 6.5 2.4 15 6.5 15 3.8 0 4-8.9 6.5-13.5 1.3-2.7 4.3-2.7 6 0 2.4 4.6 2.7 13.5 6.5 13.5 4 0 5.2-8.6 6.5-15 1.6-7.6 4.3-12.4 4.3-19.4 0-6.4-3.5-11-9.5-11-4.9 0-7.3 2.7-10.8 2.7s-6-2.7-10.8-2.7z" fill="#fff" stroke="#0E8C7E" stroke-width="2.4"/>'
+  +'<g transform="translate(96 78) rotate(-38)"><rect x="0" y="-3.5" width="54" height="7" rx="3.5" fill="#10322E"/><rect x="-14" y="-5" width="17" height="10" rx="4" fill="#18B9A6"/></g></svg>';
+function applyAge(m,save){
+  if(!AGE[m]) m='kid';
+  MODE=m; A=AGE[m];
+  ['kid','adult'].forEach(function(k){ app.classList.toggle('age-'+k,k===m); });
+  TEMPO=TEMPO_BASE*A.tempo; F_MAX=F_MAX_BASE*A.tempo;
+  STEPS=BASE_STEPS.concat(A.guardStep?[GUARD_STEP]:[]);
+  TOTAL=STEPS.reduce(function(a,s){return a+s.dur;},0);
+  buildSegs();
+  $('leadTxt').innerHTML=A.lead;
+  $('prepList').innerHTML=A.prep.map(function(t){return '<li>'+t+'</li>';}).join('');
+  $('guardTxt').innerHTML=A.guard; $('guardTxt').style.display=A.guard?'':'none';
+  $('featSteps').textContent=STEPS.length+'단계 · 약 '+Math.round(TOTAL/60)+'분';
+  if(HERO0===null) HERO0=$('hero').innerHTML;
+  $('hero').innerHTML=A.mascot?'<div style="width:120px;height:132px">'+mascotSvg('cheer')+'</div>':ADULT_HERO;
+  Array.prototype.forEach.call($('agePick').children,function(b){ b.classList.toggle('on',b.getAttribute('data-age')===m); });
+  mFace=''; if(A.mascot) setMascot('happy');
+  sndIcon();
+  if(save){ try{ localStorage.setItem(AGE_KEY,m); }catch(e){} }
+}
+
+/* ---------- end screen ---------- */
+function renderEnd(){
+  show('s-end');
+  paintCredit();
+  $('btnAgain').className=FROM_APP?'btn ghost sm':'btn primary';
+  var cam=S.mode==='cam', html='', full=0;
+  STEPS.forEach(function(st,i){
+    var r=S.res[i], byTime=!cam||timeOnly(st), pct=byTime?(r.timed?100:0):Math.round(r.g*100);
+    if(byTime?r.timed:r.full) full++;
+    html+='<li><span>'+st.zone+'</span><span class="bar"><i style="width:'+pct+'%"></i></span><span class="pc'+(pct>=100?' full':'')+'">'+(byTime?(r.timed?'시간':'-'):pct+'%')+'</span></li>';
+  });
+  $('endList').innerHTML=html; $('endXp').textContent=S.xp;
+  $('endMascot').innerHTML=A.mascot?mascotSvg(full>=STEPS.length/2?'cheer':'happy'):''; $('endStar').style.display=A.mascot?'none':'';
+  $('stickers').innerHTML=A.mascot?STEPS.map(function(st,i){ var r=S.res[i]; return starSvg(r.full||r.timed); }).join(''):'';
+  $('tipsH').textContent=A.tipsH; $('endTips').innerHTML=A.tips.map(function(t){return '<li>'+t+'</li>';}).join('');
+  $('endTitle').textContent=full>=STEPS.length?A.endTitles[0]:full>=STEPS.length/2?A.endTitles[1]:A.endTitles[2];
+  $('endListH').textContent=cam?'구역별 따라 하기 (게이지)':'구역별 따라 하기 (시간)';
+  $('endSub').textContent=A.mascot?('스티커 '+full+'개 / '+STEPS.length+'개'):cam?(STEPS.length+'단계 중 '+full+'단계를 채웠어요'):(STEPS.length+'단계 중 '+full+'단계를 시간만큼 따라 했어요');
+  $('honest').innerHTML=cam
+    ?'<b>이 확인은 대략이에요</b>'+A.lim
+    :'<b>따라 하기 확인은 꺼져 있었어요</b>'+(S.reason?S.reason+'. ':'')+'카메라 인식 없이 시간으로만 진행했어요. 점수는 단계를 끝까지 따라 한 시간 기준이에요.';
+}
+
+/* ---------- events ---------- */
+$('btnStart').addEventListener('click',startCam);
+$('agePick').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) applyAge(b.getAttribute('data-age'),true); });
+$('btnSnd').addEventListener('click',function(){ SND.on=!SND.on; sndIcon(); if(SND.on) blip(880,0.08); });
+applyAge(initialMode(),false);
+$('btnFb').addEventListener('click',function(){ startFb('카메라 없이 시작했어요'); });
+$('btnAlignFb').addEventListener('click',function(){ stopCam(); toFallback('얼굴을 찾지 못했어요'); });
+$('btnQuit').addEventListener('click',function(){ quit(false); });
+$('btnPause').addEventListener('click',function(){
+  if(!S) return; S.paused=!S.paused; $('btnPause').textContent=S.paused?'다시 하기':'잠깐 멈춤';
+  if(S.paused){ setStat('', '멈췄어요. 다시 하기를 누르면 이어서 해요'); setHint(''); }
+});
+$('btnNext').addEventListener('click',function(){
+  if(!S||S.phase!=='run'||S.done) return;
+  if(S.t<STEPS[S.step].dur*0.8 && STEPS[S.step].surf!=='guard') S.skipped=(S.skipped||0)+1;   /* 건너뛴 단계 수: 절반 넘게 건너뛰면 앱 적립 없음 */
+  if(S.mode==='cam') S.res[S.step].g=S.gauge; else if(S.t>=STEPS[S.step].dur*0.8) S.res[S.step].timed=true;
+  S.advT=0; S.intro=0; ovl('intro',false); nextStep();
+});
+$('btnAgain').addEventListener('click',function(){ var m=S&&S.mode; if(m==='fb') startFb(S.reason); else startCam(); });
+$('btnHome').addEventListener('click',function(){ show('s-start'); });
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden && S && S.phase==='run' && !S.paused && !S.done){ S.paused=true; $('btnPause').textContent='다시 하기'; }
+});
+
+/* ---------- demo params (시연·점검용) ---------- */
+var demo=Q.get('demo');
+if(demo==='end'){
+  S=newSession('cam'); var gs=[1,1,0.62,1,0.8,1,1,0.35,1,1,1,1];
+  S.res=STEPS.map(function(st,i){ var g=gs[i]; return timeOnly(st)?{g:0,full:false,timed:true}:{g:g,full:g>=1,timed:false}; }); S.xp=118; S.done=true; S.noCredit=true; renderEnd();
+} else if(demo==='fallback'){
+  startFb('시연 모드', parseInt(Q.get('step')||'0',10)||0);
+}
+})();
+</script>
+</body>
+</html>
