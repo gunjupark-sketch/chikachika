@@ -218,6 +218,9 @@ body.from-app .creditcard{display:block;}
 /* ---------- age modes (data in AGE table; CSS only restyles) ---------- */
 .agepick{display:grid; grid-template-columns:repeat(2,1fr); gap:6px; background:#E4F3F0; padding:5px; border-radius:16px; margin:0 0 18px;}
 .agepick button{border:0; background:transparent; border-radius:12px; min-height:44px; font-family:inherit; font-size:15px; font-weight:800; color:var(--ink-soft); cursor:pointer;}
+.lvpick{grid-template-columns:repeat(3,1fr);}
+.lvpick button{padding:8px 2px; line-height:1.3;}
+.lvpick button span{display:block; font-size:11.5px; font-weight:700; color:var(--ink-soft);}
 .agepick button.on{background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(16,50,46,.12);}
 .agehead{font-size:12.5px; font-weight:800; color:var(--ink-soft); margin:0 0 7px 4px;}
 .gbadge{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:800; color:#A33A5E; background:#FFE6EE; border:1px solid #F8C9D8;
@@ -300,6 +303,8 @@ body.from-app .creditcard{display:block;}
       <div class="who" id="whoLine" style="display:none"></div>
       <div class="agehead">누가 닦나요?</div>
       <div class="agepick" id="agePick"><button data-age="kid">어린이</button><button data-age="adult">성인</button></div>
+      <div class="agehead">어느 단계로 할까요?</div>
+      <div class="agepick lvpick" id="lvPick"></div>
       <h2>거울 보며<br>따라 닦기</h2>
       <p class="lead" id="leadTxt"></p>
       <ul class="feat">
@@ -348,11 +353,11 @@ body.from-app .creditcard{display:block;}
     </div>
     <div class="panel">
       <div class="prow">
-        <div class="gcard" id="gcard"><svg id="gSvg" viewBox="0 0 240 168" aria-label="칫솔 따라 하기 그림"></svg><span class="gtag" id="gTag">잇몸 경계 · 가로로</span></div>
+        <div class="gcard" id="gcard"><svg id="gSvg" viewBox="0 0 240 168" aria-label="칫솔 따라 하기 그림"></svg><span class="gtag" id="gTag">잇몸 경계 45도</span></div>
         <div class="ptext">
           <span class="zone" id="zoneLbl">윗니 바깥 · 오른쪽</span>
           <div class="big" id="bigTxt">오른쪽 위 어금니</div>
-          <div class="motion" id="motionTxt">칫솔모를 잇몸 경계에 대고 가로로 짧게</div>
+          <div class="motion" id="motionTxt">칫솔모를 잇몸 경계에 45도로 대고 작게 떨기</div>
         </div>
       </div>
       <div class="srow">
@@ -374,13 +379,13 @@ body.from-app .creditcard{display:block;}
   <!-- END -->
   <section class="screen" id="s-end">
     <div class="scroll">
-      <div class="creditcard" id="creditCard"><div class="ck" id="creditK">양치 인증</div><div class="cp" id="creditP">+0P</div><div class="cs" id="creditS"></div><div class="cn">🌙 자기 전 양치는 점수 2배 · 하루 최대 200P</div><a class="btn primary appback" id="btnAppEnd" href="../" style="margin-top:12px">앱으로 돌아가 포인트 받기</a></div>
+      <div class="creditcard" id="creditCard"><div class="ck" id="creditK">양치 인증</div><div class="cp" id="creditP">+0P</div><div class="cs" id="creditS"></div><div class="cn">🌙 자기 전 양치는 점수 2배 · 단계가 오르면 포인트도 올라요</div><a class="btn primary appback" id="btnAppEnd" href="../" style="margin-top:12px">앱으로 돌아가 포인트 받기</a></div>
       <div class="endhero">
         <div class="endmascot" id="endMascot"></div>
         <svg id="endStar" width="52" height="52" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F2B705"/></svg>
         <div class="xpbig"><span id="endXp">0</span><small>XP</small></div>
         <h2 id="endTitle">모두 마쳤어요</h2>
-        <p id="endSub"></p>
+        <p id="endSub"></p><div id="lvNext" style="display:none;margin:8px 0 0;font-weight:800;color:#0E8C7E"></div>
         <div class="stickers" id="stickers"></div>
       </div>
       <div class="card"><h3 id="endListH">구역별 따라 하기</h3><ul class="zl" id="endList"></ul></div>
@@ -432,7 +437,7 @@ var DEBUG=Q.has('debug');
 var SIM=Q.get('demo')==='sim';
 /* ---------- 앱 연동: 앱(../)의 하루 3회 인증에서 열면(from=verify) 끝까지 따라 닦았을 때 인증 기록을 남긴다.
    같은 출처의 localStorage 'chika_follow_done'(목록)에 기록 → 앱이 읽어 시간대 점수를 적립(토큰당 1번, 시간대당 하루 1번).
-   점수 규칙(류래춘 이사 12-15): 아침 03:00–10:59 50P · 점심 11:00–15:59 50P · 저녁(자기 전) 16:00–다음 날 01:59 100P · 02시대 없음.
+   점수 규칙(류래춘 이사 12-15): 아침 03:00–10:59 · 점심 11:00–15:59 · 저녁(자기 전) 16:00–다음 날 01:59 는 2배 · 02시대 없음. 값은 LEVELS.pts.
    그냥 열면(from 없음) 예전 그대로 동작한다. */
 var FROM_APP=Q.get('from')==='verify', DONE_KEY='chika_follow_done', APP_KEY='chika_state';
 var SLOT_INFO={m:{n:'아침',pts:50},l:{n:'점심',pts:50},e:{n:'저녁(자기 전)',pts:100}};
@@ -441,7 +446,7 @@ function appPerson(){ try{ var a=JSON.parse(localStorage.getItem(APP_KEY)||'null
 function appSlotDone(k){ try{ var a=JSON.parse(localStorage.getItem(APP_KEY)||'null'); return !!(a&&a.todaySlots&&a.todaySlots[k]); }catch(e){ return false; } }
 function recordCompletion(){
   var now=Date.now(), k=slotOfHour(new Date(now).getHours()), tok=now.toString(36)+Math.random().toString(36).slice(2,8);
-  var ap=appPerson(), rec={token:tok, ts:now, age:MODE, mode:S.mode, steps:STEPS.length, skipped:S.skipped||0, xp:S.xp, pid:ap&&ap.id||null};
+  var ap=appPerson(), rec={token:tok, ts:now, age:MODE, mode:S.mode, level:+LV, steps:STEPS.length, skipped:S.skipped||0, xp:S.xp, pid:ap&&ap.id||null};
   try{ var list=JSON.parse(localStorage.getItem(DONE_KEY)||'[]'); if(!Array.isArray(list)) list=[]; list.push(rec); localStorage.setItem(DONE_KEY,JSON.stringify(list.slice(-10))); }catch(e){}
   return {token:tok, slot:k};
 }
@@ -459,8 +464,8 @@ function paintCredit(){
   $('btnAppEnd').setAttribute('href','../?verified='+encodeURIComponent(r.token));
   if(!k){ $('creditK').textContent='양치 완료'; $('creditP').textContent='0P'; $('creditP').className='cp zero';
     $('creditS').textContent='지금은 인증 시간이 아니에요 (새벽 3시부터 아침 인증)'; $('btnAppEnd').textContent='앱으로 돌아가기'; return; }
-  var info=SLOT_INFO[k], already=appSlotDone(k); pts=already?0:info.pts;
-  $('creditK').textContent=info.n+' 인증 완료'+(S.mode==='fb'?' · 그림 보고 따라 하기':'');
+  var info=SLOT_INFO[k], already=appSlotDone(k); pts=already?0:LEVELS[LV].pts[k==='e'?1:0];
+  $('creditK').textContent=info.n+' 인증 완료 · '+LEVELS[LV].n+(S.mode==='fb'?' · 그림 보고 따라 하기':'');
   $('creditP').textContent='+'+pts+'P'; $('creditP').className='cp'+(pts?'':' zero');
   $('creditS').textContent=already?(info.n+' 포인트는 오늘 이미 받았어요. 시간대마다 하루 한 번 적립돼요.'):(k==='e'?'자기 전 양치는 2배예요! ':'')+'앱으로 돌아가면 포인트가 들어가요.';
   $('btnAppEnd').textContent=pts?'앱으로 돌아가 포인트 받기':'앱으로 돌아가기';
@@ -483,25 +488,25 @@ var AGE={
     prep:['부드럽고 촘촘한 미세모, 머리는 작게',gb()+'불소치약은 보호자가 짜 주세요 (3살 미만 쌀알만큼, 3살부터 콩알만큼)','짠 뒤 물은 묻히지 않아요',grip('연필 잡듯 가볍게 쥐어요'),gb()+'치실은 보호자가 해 주세요 (양치 전에)'],
     guard:gb()+'마지막에 보호자가 한 번 더 닦아 줘요',
     tip1:'힘은 살살~ 세게 누르면 이가 아파요', molarTip:'어금니는 더 꼼꼼히!',
-    good:'잘하고 있어! 그림처럼 쓱쓱~',
-    hints:{still:'칫솔을 살살 움직여 볼까?', slow:'그림처럼 짧게 쓱쓱~', fast:'조금만 천천히~', long:'짧게 쓱쓱 움직여요', axisH:'살살 가로로 쓱쓱~', axisV:'위아래로 콕콕 짧게~', chew:'앞뒤로 쓱쓱~',
+    good:'잘하고 있어! 그림처럼 살살~',
+    hints:{scrub:'문지르지 말고 제자리에서 부르르~', still:'칫솔을 살살 움직여 볼까?', slow:'그림처럼 짧게 쓱쓱~', fast:'조금만 천천히~', long:'짧게 쓱쓱 움직여요', axisH:'살살 가로로 쓱쓱~', axisV:'위아래로 콕콕 짧게~', chew:'앞뒤로 쓱쓱~',
       rollDirU:'잇몸에서 아래로 쓱~', rollDirL:'잇몸에서 위로 쓱~',
-      cueGap:'이제 이 사이를 위아래로 콕콕!', cueGum:'잇몸에 꼭 붙이고 살살 쓱쓱!', cueRoll:'잇몸에서 이 끝으로 쓱~ 쓸어요'},
+      cueGap:'이제 이 사이를 위아래로 콕콕!', cueGum:'잇몸에 비스듬히 대고 제자리에서 부르르!', cueRoll:'잇몸에서 이 끝으로 쓱~ 쓸어요'},
     endTitles:['다 닦았어요! 최고!','잘했어요!','다음엔 스티커를 더 모아 봐요'],
     tipsH:'보호자께', tips:[gb()+'8살 무렵까지는 보호자가 한 번 더 닦아 주세요',gb()+'치실은 보호자가 해 주세요','하루 두 번 이상, 2분 이상 닦아요',gb()+'불소치약은 3살 미만 쌀알만큼, 3살부터 콩알만큼만 짜 주세요',gb()+'치약을 삼키지 않게 옆에서 봐 주세요','거울로 덜 닦인 곳이 없는지 같이 확인해요','잇몸이 붉거나 피가 나면 치과 검진'],
-    lim:'칫솔 든 손이 맞는 쪽에서, 그림과 같은 방향(가로·세로)으로 짧고 고르게 움직였는지만 봐요. 칫솔모가 잇몸 경계나 틈새에 닿았는지, 누르는 힘은 알 수 없어요. 혀 클리너·보호자 마무리 단계는 시간으로만 진행해요.'},
+    lim:'칫솔 든 손이 맞는 쪽에서, 그림처럼 움직였는지만 대략 봐요. 잇몸 경계에서는 크게 문지르지 않는지만 보고, 작은 떨림과 45도 각도는 알 수 없어요. 칫솔모가 잇몸 경계나 틈새에 닿았는지, 누르는 힘은 알 수 없어요. 혀 클리너·보호자 마무리 단계는 시간으로만 진행해요.'},
   adult:{label:'성인', tempo:1.0, guardStep:false, xpBig:false, mascot:false, sound:false,
     lead:'카메라를 거울처럼 켜고, 옆의 칫솔 그림을<br>순서대로 따라 합니다.',
     prep:['부드럽고 촘촘한 미세모, 머리는 이 2~3개 크기','불소치약은 콩알만큼, 모 속까지 눌러 짜고 물은 묻히지 않아요',grip('연필 잡듯 가볍게 쥐기 (꽉 쥐지 않기)'),'치실·치간칫솔은 양치 전에 먼저 (틈에 맞는 크기, 힘 빼고 2~4번, 억지로 밀어 넣지 않기)'],
     guard:'',
     tip1:'힘은 가볍게 — 세게 누르면 잇몸과 이가 상해요', molarTip:'어금니는 더 꼼꼼히',
-    good:'좋아요 · 그림처럼 짧게 계속',
-    hints:{still:'칫솔을 가볍게 움직여요', slow:'그림처럼 짧게 왔다 갔다 해요', fast:'너무 빨라요 · 천천히 짧게', long:'너무 크게 움직여요 · 짧게', axisH:'방향이 달라요 · 옆(가로)으로 짧게', axisV:'방향이 달라요 · 위아래(세로)로 짧게', chew:'방향이 달라요 · 앞뒤로 짧게',
+    good:'좋아요 · 그림처럼 계속',
+    hints:{scrub:'문지르지 말고 제자리에서 작게 떨어요', still:'칫솔을 가볍게 움직여요', slow:'그림처럼 짧게 왔다 갔다 해요', fast:'너무 빨라요 · 천천히 짧게', long:'너무 크게 움직여요 · 짧게', axisH:'방향이 달라요 · 옆(가로)으로 짧게', axisV:'방향이 달라요 · 위아래(세로)로 짧게', chew:'방향이 달라요 · 앞뒤로 짧게',
       rollDirU:'방향이 달라요 · 잇몸에서 아래로 쓸어내려요', rollDirL:'방향이 달라요 · 잇몸에서 위로 쓸어올려요',
-      cueGap:'이제 치아 사이를 세로로', cueGum:'잇몸과 치아 사이에 밀착하고 짧게', cueRoll:'잇몸에서 치아 끝 쪽으로 쓸어요'},
+      cueGap:'이제 치아 사이를 세로로', cueGum:'잇몸 경계에 45도로 대고 제자리에서 작게 떨어요', cueRoll:'잇몸에서 치아 끝 쪽으로 쓸어요'},
     endTitles:['모두 마쳤어요','절반 넘게 따라 했어요','다음에는 게이지를 더 채워 보세요'],
     tipsH:'매일 이렇게 해요', tips:['잇몸 경계를 가장 꼼꼼히','내일은 양치 전에 치실·치간칫솔 먼저','하루 두 번 이상, 2분 이상, 불소치약','칫솔은 3개월마다 교체','잇몸이 붉거나 피가 나는 게 계속되면 치과 검진','혀에 상처·두꺼운 백태·통증이 계속되면 진료'],
-    lim:'칫솔 든 손이 맞는 쪽에서, 그림과 같은 방향(가로·세로)으로 짧고 고르게 움직였는지만 봅니다. 칫솔모가 잇몸 경계나 틈새에 닿았는지, 안쪽·바깥쪽·씹는 면인지, 누르는 힘은 알 수 없습니다. 어금니 쪽 앞뒤 움직임은 카메라 쪽 방향이라 잘 안 잡힐 수 있습니다. 혀 클리너 단계는 시간으로만 진행합니다.'}
+    lim:'칫솔 든 손이 맞는 쪽에서, 그림처럼 움직였는지만 대략 봅니다. 잇몸 경계에서는 크게 문지르지 않는지만 보고, 작은 떨림과 45도 각도는 알 수 없습니다. 칫솔모가 잇몸 경계나 틈새에 닿았는지, 안쪽·바깥쪽·씹는 면인지, 누르는 힘은 알 수 없습니다. 어금니 쪽 앞뒤 움직임은 카메라 쪽 방향이라 잘 안 잡힐 수 있습니다. 혀 클리너 단계는 시간으로만 진행합니다.'}
 };
 function modeFromAge(years){ if(years==null||isNaN(years)) return 'kid'; return years<13?'kid':'adult'; }
 var AGE_KEY='chikachika-follow-age', MODE='kid', A=AGE.kid;
@@ -514,12 +519,24 @@ function initialMode(){
 
 /* Order follows the existing 치카치카 page (윗니 바깥→안쪽→씹는 면, 아랫니 같은 순서, 구역당 30초 = 3분).
    바깥쪽만 오른쪽·앞·왼쪽 10초씩 나눠 손 위치로 확인한다. side: R/L = 사용자의 오른쪽/왼쪽 (거울 화면에서도 오른쪽/왼쪽).
-   닦는 법 (류래춘 이사 확정 12-14): 잇몸 연결 부위는 짧게 가로로, 틈새는 세로로 짧게. 씹는 면은 짧게 앞뒤로.
+   닦는 법: 잇몸 경계는 45도로 대고 제자리 진동(류래춘 이사 12-17, 12-14의 '짧게 가로로'를 바꿈), 틈새는 세로로 짧게. 씹는 면은 짧게 앞뒤로.
    바깥·안쪽 단계는 10초 묶음마다 '잇몸 경계 가로' 6초 → '이 사이 틈 세로' 4초. */
 /* 바깥 구역 한 단계 = ① 잇몸 밀착 GUM_SEC → ② 치아 사이 세로 GAP_SEC → ③ 회전법 마무리 ROLL_SEC (류래춘 이사 12-16 12:23) */
 /* 순서 (류래춘 이사 12-16 14:29): 맨 안쪽 어금니부터 이 두 개씩 차례로 앞니까지, 이어서 반대쪽 어금니까지. 건너뛰는 이가 없다.
    성인 한 줄 14개 = 7자리, 어린이 10개 = 5자리. 자리마다 ①②③ 한 번씩. */
+/* 단계 (류래춘 이사 12-17 17:41 "첫 시도자 / 중급자 / 숙련자"): 자리마다 쓰는 시간과 포인트가 다르다. 앱 index.html 의 LEVEL_PTS 와 같은 값.
+   첫 시도는 잇몸 진동 → 쓸어내리기 두 동작만, 중급부터 치아 사이 세로 동작이 들어간다. 숙련 = 12-16 시간 그대로. pts=[아침·점심, 저녁(2배)] */
+var LEVELS={
+  '1':{n:'첫 시도',gum:3,gap:0,roll:2,inn:16,chew:14,pts:[50,100],d:'두 동작만 짧게'},
+  '2':{n:'중급',gum:4,gap:2.5,roll:2,inn:22,chew:22,pts:[60,120],d:'치아 사이까지'},
+  '3':{n:'숙련',gum:5,gap:4,roll:3,inn:30,chew:30,pts:[75,150],d:'꼼꼼히 전부'}
+};
+var LV='1', LV_KEY='chikachika-follow-level';
 var GUM_SEC=5, GAP_SEC=4, ROLL_SEC=3, OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC;
+function setLevel(v){ if(!LEVELS[v]) v='1'; LV=v; var q=LEVELS[v]; GUM_SEC=q.gum; GAP_SEC=q.gap; ROLL_SEC=q.roll; OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC; }
+function lvKey(){ var ap=appPerson(); return LV_KEY+(ap&&ap.id?':'+ap.id:''); }
+function initialLevel(){ var q=Q.get('level'); if(LEVELS[q]) return q; try{ q=localStorage.getItem(lvKey()); }catch(e){} return LEVELS[q]?q:'1'; }
+setLevel(initialLevel());
 var STOPS={ /* 윗니 기준: 내 오른쪽 → 왼쪽. side = 손 위치 확인 구역, u = 입 그림 위 위치, r = 강조 범위 */
   adult:[{side:'R',n:'큰어금니',a:[[1,6],[1,5]],u:0.66,r:[0.62,1]},{side:'R',n:'작은어금니',a:[[1,4],[1,3]],u:0.48,r:[0.38,0.66]},{side:'F',n:'송곳니',a:[[1,2],[1,1]],u:0.25,r:[0.14,0.42]},
          {side:'F',n:'앞니',a:[[1,0],[-1,0]],u:0,r:[-0.16,0.16]},
@@ -531,7 +548,7 @@ function stopsOf(arch){ var a=STOPS[MODE]||STOPS.adult; a=arch==='L'?a.slice().r
   return a.map(function(s,i){ return {side:s.side,u:s.u,r:s.r,num:i+1,teeth:(arch==='L'?s.a.slice().reverse():s.a).map(function(q){return {sg:q[0],i:q[1]};}),
     name:(s.u>0?'오른쪽 ':s.u<0?'왼쪽 ':'')+(arch==='U'?'위 ':'아래 ')+s.n}; }); }
 function makeSteps(){ return BASE_STEPS.map(function(b){ var c={},k; for(k in b) c[k]=b[k];
-  if(c.surf==='out') c.dur=OUT_DUR*stopsOf(c.arch).filter(function(x){return x.side===c.side;}).length; return c; }); }
+  if(c.surf==='out') c.dur=OUT_DUR*stopsOf(c.arch).filter(function(x){return x.side===c.side;}).length; else if(c.surf==='in') c.dur=LEVELS[LV].inn; else if(c.surf==='chew') c.dur=LEVELS[LV].chew; return c; }); }
 var GUM_AXIS='h';   /* ① 잇몸 밀착 왕복 방향: 'h' 가로(기본) | 'v' 세로. 이사 해석 확인 중(12-16) — 여기 하나로 그림·판정·문구가 같이 바뀐다 */
 var ROLL_RATE=1.15; /* ③ 쓸어내리기 횟수/초 (3초에 3~4번) */
 var BASE_STEPS=[
@@ -555,18 +572,19 @@ function timeOnly(st){ return st.surf==='tongue'||st.surf==='guard'; }
 function phaseAt(st,t){ if(st.surf==='chew') return 'chew'; if(st.surf==='tongue') return 'tongue'; if(st.surf==='guard') return 'guard';
   return v2SpotAt(st,t).ph; }
 var PH={
-  gum: {axis:GUM_AXIS, tag:'① 잇몸 밀착 · '+(GUM_AXIS==='h'?'가로로 ↔':'세로로 ↕'), out:'칫솔모를 잇몸과 치아 사이에 밀착되게 붙이고, '+(GUM_AXIS==='h'?'가로로':'세로로')+' 짧게 살살 10번', inn:'어금니 안쪽 잇몸과 치아 사이에 밀착하고 '+(GUM_AXIS==='h'?'가로로':'세로로')+' 살살 짧게'},
-  gap: {axis:'v', tag:'② 치아 사이 · 세로로 ↕', out:'치아 사이에 모를 넣고 세로로 살살 짧게 왔다 갔다 8번', inn:'앞니 안쪽은 칫솔을 세워 가장자리로 위아래 짧게'},
-  roll:{axis:'v', tag:'③ 마무리 · 쓸어내리기', out:'잇몸에 칫솔을 대고 손목을 돌려 치아 끝 쪽으로 쓸어내리기 3~4번', inn:''},
+  gum: {axis:'vib', tag:'① 잇몸 45도 · 진동', out:'칫솔모를 45도로 눕혀 잇몸 경계에 대고, 제자리에서 아주 작게 떨어요. 앞뒤로 문지르지 않아요', inn:'안쪽 잇몸 경계에도 45도로 대고 제자리에서 아주 작게 떨어요'},
+  gap: {axis:'v', tag:'② 치아 사이 · 세로로 ↕', out:'치아 사이에 모를 넣고 세로로 살살 짧게 왔다 갔다', inn:'앞니 안쪽은 칫솔을 세워 손잡이를 입 밖으로 빼고, 모를 이 뒷면에 나란히 대고 위아래 짧게'},
+  roll:{axis:'v', tag:'③ 마무리 · 쓸어내리기', out:'잇몸에 칫솔을 대고 손목을 돌려 치아 끝 쪽으로 쓸어내리기', inn:''},
   chew:{axis:'h', tag:'씹는 면 · 앞뒤로 ↔',  out:'씹는 면을 한 자리씩 앞뒤로 꼼꼼히', inn:'씹는 면을 한 자리씩 앞뒤로 꼼꼼히'},
   tongue:{axis:null, tag:'혀 클리너 · 한 방향', out:'혀 안쪽에서 혀끝으로, 힘 빼고 가볍게 3~5번', inn:''},   /* time only, no stroke check */
   guard:{axis:null, tag:'보호자 마무리', out:'머리를 보호자 무릎에 기대고, 보호자가 잇몸 경계를 짧게 한 번 더', inn:''}
 };
-function motionText(st,ph){ if(ph==='roll') return st.arch==='U'?'잇몸에 칫솔을 대고 손목을 돌려 아래(치아 끝)로 쓸어내려요 3~4번':'잇몸에 칫솔을 대고 손목을 돌려 위(치아 끝)로 쓸어올려요 3~4번';
+function motionText(st,ph){ if(ph==='roll') return st.arch==='U'?'잇몸에 칫솔을 대고 손목을 돌려 아래(치아 끝)로 쓸어내려요':'잇몸에 칫솔을 대고 손목을 돌려 위(치아 끝)로 쓸어올려요';
   return st.surf==='in'?PH[ph].inn:PH[ph].out; }
-function phTag(ph){ if(ph==='roll') return '③ 마무리 · '+(STEPS[S.step].arch==='U'?'쓸어내리기 ↓':'쓸어올리기 ↑'); return PH[ph].tag; }
+function phTag(ph){ if(ph==='roll') return (GAP_SEC?'③':'②')+' 마무리 · '+(STEPS[S.step].arch==='U'?'쓸어내리기 ↓':'쓸어올리기 ↑'); if(ph==='gap'&&STEPS[S.step].surf==='in') return '앞니 안쪽 · 칫솔 세워 ↕'; return PH[ph].tag; }
 var TOTAL=0;
-function target(st){ return st.side ? st.dur*J.GAUGE_SIDE : st.dur*J.GAUGE_OTHER; } /* seconds of matching brushing that fill the gauge (tongue step is time only) */
+function target(st){ if(LV!=='3'&&v2Uses(st)){ var P=v2Spots(st), c=0, i; for(i=0;i<P.length;i++) if(!i||P[i].ph!==P[i-1].ph) c++; return Math.max(1,st.dur-c)*(st.side?J.GAUGE_SIDE:J.GAUGE_OTHER); }
+  return st.side ? st.dur*J.GAUGE_SIDE : st.dur*J.GAUGE_OTHER; } /* seconds of matching brushing that fill the gauge (tongue step is time only) */
 /* stroke check (mouth-width units, mouth frame). Tuned on sim; real-device values still need the client's test. */
 var WIN=1600;             /* analysis window ms */
 var TEMPO_BASE=2.0, TEMPO=2.0;  /* guide strokes (back-and-forth cycles) per second; x AGE.tempo */
@@ -579,12 +597,13 @@ var TEMPO_BASE=2.0, TEMPO=2.0;  /* guide strokes (back-and-forth cycles) per sec
    GAUGE_SIDE/GAUGE_OTHER  단계 게이지를 채우는 데 필요한 유효 시간 비율 (바깥 좌·우·앞 / 안쪽·씹는 면)
    OK_HOLD          한 프레임 흔들림 유예(초)    HINT_DELAY  틀린 동작이 이 시간 이어지면 이유를 보여 줌(초)
    ROLL_DIR/ROLL_BIAS  회전 마무리는 쓸어내리는 방향(윗니 아래로·아랫니 위로)일 때만 인정, 빠른 움직임의 방향 치우침 기준
+   VIB_MAX          ① 제자리 진동에서 이보다 크게 움직이면 '문지르기'로 본다
    CREDIT_MIN       앱 적립 조건: 카메라 따라 하기에서 전체 유효 동작 시간 비율이 이 값 미만이면 0P (0 = 안 봄). 건너뛰기 가드와 별도. */
 var JUDGE={
   kid:  {AMP_MIN:0.06, AMP_MAX:0.6,  F_MAX_BASE:3.5, REV_RATIO_MAX:0.6, H_MAX:0.45, V_MIN:0.6,  SIDE_IN:0.4, FRONT_MAX:0.65, VERT_MAX:null,
-         GAUGE_SIDE:0.5, GAUGE_OTHER:0.4, OK_HOLD:0.3, HINT_DELAY:0.35, ROLL_DIR:false, ROLL_BIAS:0.15, CREDIT_MIN:0},
+         GAUGE_SIDE:0.5, GAUGE_OTHER:0.4, OK_HOLD:0.3, HINT_DELAY:0.35, ROLL_DIR:false, ROLL_BIAS:0.15, CREDIT_MIN:0, VIB_MAX:0.3},
   adult:{AMP_MIN:0.06, AMP_MAX:0.35, F_MAX_BASE:3.2, REV_RATIO_MAX:0.5, H_MAX:0.3,  V_MIN:0.72, SIDE_IN:0.5, FRONT_MAX:0.5,  VERT_MAX:0.6, 
-         GAUGE_SIDE:0.6, GAUGE_OTHER:0.5, OK_HOLD:0.2, HINT_DELAY:0.25, ROLL_DIR:true,  ROLL_BIAS:0.15, CREDIT_MIN:0.5}
+         GAUGE_SIDE:0.6, GAUGE_OTHER:0.5, OK_HOLD:0.2, HINT_DELAY:0.25, ROLL_DIR:true,  ROLL_BIAS:0.15, CREDIT_MIN:0.5, VIB_MAX:0.16}
 };
 var J=JUDGE.kid;
 var AMP_MIN=J.AMP_MIN, AMP_MAX=J.AMP_MAX, F_MAX_BASE=J.F_MAX_BASE, F_MAX=J.F_MAX_BASE, REV_RATIO_MAX=J.REV_RATIO_MAX, H_MAX=J.H_MAX, V_MIN=J.V_MIN;
@@ -780,6 +799,7 @@ function simVis(){
     else if(mo==='fast'){ ax=right; A=0.08; f=6; }
     else if(mo==='still'){ ax=right; A=0; f=TEMPO; }
     else { ax=right; A=0.12; f=TEMPO; }
+    if(right==='vib'&&(mo==='wide'||mo==='long')) ax='h';
     var w=A*Math.sin(s*2*Math.PI*f), n1=(Math.random()-0.5)*0.004, n2=(Math.random()-0.5)*0.004;
     var gx=(side==='R'?0.39:side==='L'?0.61:0.5)+(ax==='h'?w*0.12:0.02*0.12*Math.sin(s*2.1))+n1;
     var gy=0.66+(ax==='v'?w*0.16:0.02*0.16*Math.sin(s*1.7))+n2, a=[];
@@ -856,6 +876,7 @@ function analyze(ph){
     else { if(xs[i]<anchor) anchor=xs[i]; else if(xs[i]-anchor>hy){ r.rev++; dir=1; anchor=xs[i]; } } }
   r.freq=r.rev/(2*T); r.rr=r.rev/(n-1);
   var want=PH[ph].axis;
+  if(want==='vib'){ r.verdict=r.amp>J.VIB_MAX?'scrub':'ok'; return r; }   /* ① 45도 제자리 진동: 크게 문지를 때만 막는다(작은 떨림은 카메라로 못 잰다) */
   if(r.amp<AMP_MIN) r.verdict='still';
   else if(r.freq>F_MAX || r.rr>REV_RATIO_MAX) r.verdict='fast';
   else if(want==='h' && r.vs>H_MAX) r.verdict='axisH';
@@ -965,7 +986,7 @@ function update(dt,now){
     if(!ok && !hint && S.cueT>0 && S.ph==='gum') hint=A.hints.cueGum;
     if(!ok && !hint && S.cueT>0 && S.ph==='roll') hint=A.hints.cueRoll;
     setMascot(ok?'cheer':hint?'try':'happy');
-    if(S.intro<=0 && S.advT<=0){ S.chkT+=dt; if(ok) S.okT+=dt; }   /* 전체 유효 동작 비율 (성인 적립 조건) */
+    if(S.intro<=0 && S.advT<=0 && (ok||LV==='3'||S.phGrace<=0)){ S.chkT+=dt; if(ok) S.okT+=dt; }   /* 전체 유효 동작 비율 (성인 적립 조건) */
     if(ok && S.res[S.step].full){ setStat('good', A.good); }   /* 바깥 구역은 게이지가 차도 ③ 마무리까지 시간대로 진행 (XP는 더 쌓지 않음) */
     else if(ok){
       S.gauge=Math.min(1,S.gauge+dt/target(st)); S.xpAcc+=dt;
@@ -1246,18 +1267,18 @@ function v2Spots(st){
     var all=stopsOf(st.arch), t0=0;
     all.forEach(function(q,k){ if(q.side!==st.side) return;
       var x=q.teeth[0], y=q.teeth[1], nx=all[k+1]&&all[k+1].teeth[0];   /* ② 는 자리 안쪽 틈 4번 → 다음 자리와의 틈 4번 */
-      [['gum',GUM_SEC],['gap',GAP_SEC],['roll',ROLL_SEC]].forEach(function(f){
+      [['gum',GUM_SEC],['gap',GAP_SEC],['roll',ROLL_SEC]].forEach(function(f){ if(!f[1]) return;
         P.push({t0:t0,len:f[1],ph:f[0],scene:'front',teeth:q.teeth,gaps:f[0]==='gap'?(nx?[[x,y],[y,nx]]:[[x,y]]):null,num:q.num,stop:q}); t0+=f[1]; }); });
   } else if(st.surf==='in'){
-    var L=stopsOf(st.arch), w=L.map(function(q){ return q.side==='F'?10/3:20/(L.length-3); }), t1=0;   /* 앞니 쪽 3자리 10초, 어금니 쪽 20초 = 30초 */
-    if(MODE==='kid') w=[7,5,6,5,7];
+    var L=stopsOf(st.arch), w=L.map(function(q){ return (q.side==='F'?10/3:20/(L.length-3))*st.dur/30; }), t1=0;   /* 앞니 쪽 3자리 10초, 어금니 쪽 20초 = 30초 */
+    if(MODE==='kid') w=[7,5,6,5,7].map(function(x){ return x*st.dur/30; });
     L.forEach(function(q,k){ var f=q.side==='F'; P.push({t0:t1,len:w[k],ph:f?'gap':'gum',scene:f?'fin':'occ',teeth:q.teeth,num:q.num,stop:q}); t1+=w[k]; });
   } else if(st.surf==='chew'){
     var per=st.dur/2/T.chew.length;
     [1,-1].forEach(function(sg,k){ T.chew.forEach(function(a,j){
       P.push({t0:k*st.dur/2+j*per, len:per, ph:'chew', scene:'occ', teeth:two(sg,a), num:j+1}); }); });
   }
-  P.forEach(function(s,i){ s.idx=i; s.target=s.ph==='roll'?Math.min(3,Math.floor((s.len-V2_SETTLE)*ROLL_RATE)+1):Math.min(10,Math.floor((s.len-V2_SETTLE)*TEMPO)+1); });
+  P.forEach(function(s,i){ s.idx=i; s.target=s.ph==='gum'?Math.max(1,Math.round(s.len)):s.ph==='roll'?Math.min(3,Math.floor((s.len-V2_SETTLE)*ROLL_RATE)+1):Math.min(10,Math.floor((s.len-V2_SETTLE)*TEMPO)+1); });
   st.__plan=P; st.__planM=MODE; return P;
 }
 function v2SpotAt(st,t){ var P=v2Spots(st), s=P[0]; for(var i=0;i<P.length;i++){ if(t>=P[i].t0) s=P[i]; } return s; }
@@ -1446,13 +1467,15 @@ var R3=(function(){
       if(K==='chew'){ var eo=Math.max(0,V[0].x-V[0].w/2-X,X-V[V.length-1].x-V[V.length-1].w/2)/0.5; z*=Math.sqrt(Math.max(0,1-eo*eo)); } return [X,s*y,q.z+F*z]; },
       function(u,v){ var k=Math.min(1,v*3); return [0.98-0.03*k,0.66-0.10*k,0.70-0.08*k]; }); });
     /* 노란 화살표 = 칫솔이 움직이는 방향. ③은 한쪽(잇몸 → 치아 끝), 나머지는 왕복 */
-    var a=new Mesh(), sg0=sp0.teeth[0].sg, u0=sp0.stop?sp0.stop.u:sg0, es0=u0<0?-1:1, hs0=sp0.stop&&sp0.stop.side==='F'&&K!=='ingum'?es0:(HOUT&&(K==='roll'||K==='gum'||K==='gap')?es0:-es0), hw=(cE.x+cE.w/2-cur[0].x+cur[0].w/2)/2, pts=[], n=18, D=cur[0].d, hh=Math.max(cur[0].h,cE.h), YC=[0.97,0.72,0.05];
+    var a=new Mesh(), sg0=sp0.teeth[0].sg, u0=sp0.stop?sp0.stop.u:sg0, FR=!!(sp0.stop&&sp0.stop.side==='F'&&K!=='ingum'), es0=FR?1:u0<0?-1:1, hs0=FR?1:-es0   /* 손잡이: 어금니는 입 앞쪽으로, 앞니 바깥은 칫솔 쥔 오른손 쪽 옆으로 */, hw=(cE.x+cE.w/2-cur[0].x+cur[0].w/2)/2, pts=[], n=18, D=cur[0].d, hh=Math.max(cur[0].h,cE.h), YC=[0.97,0.72,0.05];
     function head(p,q){ var dr=norm(sub3(p,q)), c=[],i; for(i=0;i<=6;i++) c.push([p[0]+dr[0]*0.36*i/6,p[1]+dr[1]*0.36*i/6,p[2]+dr[2]*0.36*i/6]); tube(a,c,function(v){ return 0.2*(1-v)+0.001; },YC); }
     var gx=[]; if(sp0.gaps) sp0.gaps.forEach(function(q){ var c=L.filter(function(t){ return q.some(function(e){ return e.sg===t.q[0]&&e.i===t.q[1]; }); }); gx.push((c[0].x+c[0].w/2+c[1].x-c[1].w/2)/2); });
     if(K==='roll'){ var ax=-hs0*(Math.max(cur[0].w,cE.w)+0.45);
       for(i=0;i<=n;i++){ var e=i/n; pts.push([ax,s*(0.42-(hh+0.25)*e),D-0.055*ax*ax+0.42+0.30*Math.sin(e*Math.PI)]); } }
     else if(K==='gap'||K==='infront'||(K==='gum'&&GUM_AXIS==='v')){ var av=K==='infront'?-1.3:-hs0*(hw+(K!=='gap'?0.35:gx.length>1&&(gx[1]-gx[0])*hs0<0?1.2:0.55));
       for(i=0;i<=n;i++){ var e1=i/n; pts.push([av,s*(0.02-0.62*e1),D+CV*av*av+0.40+0.10*Math.sin(e1*Math.PI)]); } }
+    else if(K==='gum'||K==='ingum'){ /* 제자리 진동: 아주 짧은 화살표 */
+      var gy=-s*Math.max(hh*0.8,0.92), gz=D+0.42; for(i=0;i<=n;i++) pts.push([-0.09+0.18*i/n,gy,gz]); }
     else { var ay=K==='chew'?s*(0.12-hh*0.42):-s*Math.max(hh*0.8,0.92), az=D+(K==='chew'?0.30:0.42);
       for(i=0;i<=n;i++){ var e2=i/n, xx=-0.62+1.24*e2; pts.push([xx,ay,az+CV*xx*xx]); } }
     tube(a,pts,function(){ return 0.075; },YC); head(pts[n],pts[n-2]); if(K!=='roll') head(pts[0],pts[2]);
@@ -1504,11 +1527,11 @@ var R3=(function(){
     if(K==='roll'){ /* 0~0.72 쓸기(잇몸→치아 끝, 축으로 회전), 나머지 떼고 돌아오기 */
       var sweep=ph<0.72, e=sweep?ph/0.72:1-(ph-0.72)/0.28, ee=e*e*(3-2*e); lift=sweep?0:Math.sin((ph-0.72)/0.28*Math.PI)*0.75;
       phi=(58-100*ee)*Math.PI/180; C=[0,s*(0.16-scene.h*0.86*ee),scene.d*(scene.k==='I'?1-0.62*ee:scene.k==='C'?1-0.5*ee*ee:0.98)+0.04]; }
-    else if(K==='gum'||K==='ingum'){ phi=46*Math.PI/180; var v=GUM_AXIS==='v'; C=[v?0:0.17*osc,s*(0.10+(v?0.12*osc:0)),scene.d+0.05]; if(K==='ingum'){ tilt=0.10; C[2]+=0.10; } }
+    else if(K==='gum'||K==='ingum'){ phi=46*Math.PI/180; var v=GUM_AXIS==='v'; C=[0.035*osc,s*0.03,scene.d+0.03]; if(K==='ingum'){ tilt=0.10; C[2]+=0.10; } }
     else if(K==='gap'){ phi=12*Math.PI/180; var g0=scene.gx[0], g1=scene.gx.length>1?scene.gx[1]:g0, gk=f.g||0, x=g0+(g1-g0)*gk*gk*(3-2*gk); C=[x,s*(-scene.h*0.36+0.15*osc),zAt(x)+scene.d*0.80]; }
     else if(K==='chew'){ C=[0.20*osc,s*(0.16-scene.h),0]; tilt=0.12; eye=[-hs*2.2,-s*2.9,5.6]; cen=[hs*0.1,-s*0.66,0.1]; fov=0.60; }
     if(K==='infront'){ /* 칫솔을 세워 머리 끝(가장자리)으로 */
-      X=norm([0.10,-s*0.90,0.42]); D=norm([0,s*0.42,-0.90]); C=[-0.22,s*(0.06+0.15*osc),scene.d*0.9]; at=0.80; eye=[-2.3,-s*0.2+0.6,6.3]; cen=[0,-s*0.42,0.25]; }
+      /* 손잡이는 이 끝을 넘어 입 밖으로. 모는 이 뒷면에 나란히 */ X=[0,-s*Math.cos(0.30),-Math.sin(0.30)]; D=[0,s*Math.sin(0.30),-Math.cos(0.30)]; C=[0,s*(0.02+0.13*osc),scene.d*0.80]; at=0.80; eye=[-2.3,-s*0.2+0.6,6.3]; cen=[0,-s*0.42,0.25]; }
     else { X=norm([hs*Math.cos(tilt),0,Math.sin(tilt)]); D=K==='chew'?[0,s,0]:[0,s*Math.sin(phi),-Math.cos(phi)]; }
     var Y=[-D[0],-D[1],-D[2]], k=dot3(X,Y); Y=norm([Y[0]-X[0]*k,Y[1]-X[1]*k,Y[2]-X[2]*k]); var Z=cross(X,Y);
     var P=[C[0]+Y[0]*LB+X[0]*at,C[1]+Y[1]*LB+(K==='infront'?X[1]*at:0),C[2]+Y[2]*LB+(K==='infront'?X[2]*at:0)+lift];
@@ -1536,6 +1559,20 @@ function r3Canvas(G){ if(G.cv) return G.cv; var c=document.createElement('canvas
   G.svg.parentNode.insertBefore(c,G.svg); c.style.borderRadius=getComputedStyle(G.svg).borderRadius; G.svg.style.position=G.svg.style.position||(getComputedStyle(G.svg).position==='static'?'relative':''); if(getComputedStyle(G.svg.parentNode).position==='static') G.svg.parentNode.style.position='relative'; G.cv=c; return c; }
 function r3Show(G,on){ if(G.r3on===on) return; G.r3on=on; if(G.cv) G.cv.style.display=on?'block':'none'; }
 function r3Kind(st,sp){ return st.surf==='tongue'?'tongue':st.surf==='chew'?'chew':st.surf==='in'?(sp.scene==='fin'?'infront':'ingum'):sp.ph; }
+function r3Inset(K,sp,up){
+  var s=up?1:-1, u=sp.stop?sp.stop.u:(sp.teeth[0]?sp.teeth[0].sg*0.6:0), F=K==='infront'||(sp.stop&&sp.stop.side==='F'), hs=K==='infront'?1:F?1:(u<0?1:-1), x=hs>0?3:196, h='<g transform="translate('+x+' 112) scale(.82)"><rect width="50" height="49" rx="10" fill="#fff" opacity=".94" stroke="#BFE5DF" stroke-width="1"/>';
+  if(K==='gum'){ /* 치아·잇몸 옆 단면: 모가 잇몸 경계에 45도 */
+    h+='<g transform="translate(0 '+(up?0:49)+') scale(1 '+s+')"><path d="M6 3H28Q31 12 26 19L20 22H6Z" fill="#F08FA0"/><path d="M8 18Q16 15 23 20Q25 32 18 41Q13 45 9 40Z" fill="#fff" stroke="#C9D8D4" stroke-width="1"/>'
+      +'<g><animateTransform attributeName="transform" type="translate" values="-.7 .7;.7 -.7;-.7 .7" dur=".18s" repeatCount="indefinite"/><g stroke="#8FD8CC" stroke-width="1.5" stroke-linecap="round"><path d="M22.5 19L32 28.5M25 17L34.5 26.500M20.500 21.500L29.500 31"/></g><path d="M28 33.500L37.500 24" stroke="#0E8C7E" stroke-width="4" stroke-linecap="round"/></g></g>'
+      +'<text x="38" y="'+(up?43:13)+'" text-anchor="middle" font-size="10" font-weight="900" fill="#0E8C7E" font-family="system-ui,sans-serif">45°</text>';
+  } else { /* 거울 속 얼굴: 칫솔 머리 자리와 손잡이가 나오는 쪽 */
+    var mx=25+u*9, my=up?26.5:31.5, ex, ey;
+    if(K==='infront'){ mx=25+u*6; ex=mx+1; ey=up?47:12; } else if(F){ ex=46; ey=my+2; } else { ex=25-(u>0?1:-1)*9; ey=up?43:41; }
+    h+='<ellipse cx="25" cy="23" rx="17.500" ry="21" fill="#FBD9C3"/><circle cx="18" cy="15" r="1.6" fill="#5A4037"/><circle cx="32" cy="15" r="1.6" fill="#5A4037"/><ellipse cx="25" cy="29" rx="11.500" ry="7.500" fill="#8E3343"/><path d="M15 26Q25 21 35 26L34 28.500Q25 25.500 16 28.500Z" fill="#fff"/><path d="M16 32.500Q25 37.500 34 32.500L33 30.500Q25 34 17 30.500Z" fill="#fff"/>'
+      +'<path d="M'+f1(mx)+' '+f1(my)+'L'+f1(ex)+' '+f1(ey)+'" stroke="#0E8C7E" stroke-width="3" stroke-linecap="round"/><circle cx="'+f1(mx)+'" cy="'+f1(my)+'" r="3.2" fill="#18B9A6" stroke="#fff" stroke-width="1"/><circle cx="'+f1(ex)+'" cy="'+f1(ey)+'" r="4.600" fill="#F0B592" stroke="#C98B68" stroke-width="1"/>';
+  }
+  return h+'</g>';
+}
 function r3Build(G,st,sp){ /* 글자·자리 표시만 SVG, 그림은 3D 캔버스 */
   var p=G.p, up=st.arch==='U', K=r3Kind(st,sp), h=v2Defs(p), view=(up?'윗니 ':'아랫니 ')+(st.surf==='in'?'안쪽':st.surf==='chew'?'씹는 면':'바깥'), B=[], x0;
   if(st.surf==='chew'){ /* 좌우 각각 뒤 → 앞: 오른쪽은 화면 오른쪽 끝이 1번 */
@@ -1545,8 +1582,8 @@ function r3Build(G,st,sp){ /* 글자·자리 표시만 SVG, 그림은 3D 캔버�
   else view='혀 안쪽 → 혀끝';
   if(B.length) h+='<rect x="'+f1(120-B.length*7.5-5)+'" y="134" width="'+(B.length*15+10)+'" height="17" rx="8.5" fill="#fff" opacity=".86"/>';
   B.forEach(function(q){ h+='<g transform="translate('+f1(q[0])+' 142.5) scale(.66)">'+v2Badge(0,0,q[1],q[1]===sp.num?'cur':q[1]<sp.num?'done':'next')+'</g>'; });
-  h+='<g font-size="9" font-weight="800" fill="#7A5646" stroke="#FFF4EC" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" font-family="system-ui,sans-serif"><text x="7" y="163">← 내 왼쪽</text><text x="120" y="163" text-anchor="middle">'+view+'</text><text x="233" y="163" text-anchor="end">내 오른쪽 →</text></g>'+(K==='tongue'?'':v2Counter(p));
-  G.svg.innerHTML=h; G.v2=K!=='tongue'; G.r3=true; G.r3K=K; G.spot=sp; G.key=guideKey(st); G.b=null; G.arw=null; G.cur=null; G.lines=[]; G.tg=[{}]; G.pose=null; G.pose2={axis:K==='roll'?'roll':K==='gap'||K==='infront'?'v':'h'};
+  h+='<g font-size="9" font-weight="800" fill="#7A5646" stroke="#FFF4EC" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" font-family="system-ui,sans-serif"><text x="7" y="163">← 내 왼쪽</text><text x="120" y="163" text-anchor="middle">'+view+'</text><text x="233" y="163" text-anchor="end">내 오른쪽 →</text></g>'+(K==='tongue'?'':v2Counter(p)+r3Inset(K,sp,up));
+  G.svg.innerHTML=h; G.v2=K!=='tongue'; G.r3=true; G.r3K=K; G.spot=sp; G.key=guideKey(st); G.b=null; G.arw=null; G.cur=null; G.lines=[]; G.tg=[{}]; G.pose=null; G.pose2={axis:K==='roll'?'roll':K==='gum'||K==='ingum'?'vib':K==='gap'||K==='infront'?'v':'h'};
   G.cntT=G.svg.querySelector('#'+p+'cntT'); G.cntS=G.svg.querySelector('#'+p+'cntS'); G.cntR=G.svg.querySelector('#'+p+'cntR');
   r3Canvas(G); r3Show(G,true);
 }
@@ -1555,7 +1592,7 @@ function r3Frame(G,st,local,running){
   var dpr=Math.min(2.5,window.devicePixelRatio||1), W=Math.round(r.width*dpr), HH=Math.round(r.height*dpr);
   if(c.width!==W||c.height!==HH){ c.width=W; c.height=HH; }
   var pn=G.svg.parentNode; c.style.left=(r.left-q.left-pn.clientLeft)+'px'; c.style.top=(r.top-q.top-pn.clientTop)+'px'; c.style.width=r.width+'px'; c.style.height=r.height+'px';
-  var K=G.r3K, sp=G.spot, on=local>0, f={ph:K==='tongue'?((local*0.5*A.tempo)%1+1)%1:K==='roll'&&on?(local*ROLL_RATE)%1:0, osc:on&&running?Math.sin(local*2*Math.PI*TEMPO):0, g:K==='gap'&&on?Math.max(0,Math.min(1,(local-sp.target/2/TEMPO)/0.25)):0};
+  var K=G.r3K, sp=G.spot, on=local>0, f={ph:K==='tongue'?((local*0.5*A.tempo)%1+1)%1:K==='roll'&&on?(local*ROLL_RATE)%1:0, osc:on&&running?Math.sin(local*2*Math.PI*(K==='gum'||K==='ingum'?6:TEMPO)):0, g:K==='gap'&&on?Math.max(0,Math.min(1,(local-sp.target/2/TEMPO)/0.25)):0};
   var im=R3.render(st,sp,MODE+st.arch+K+(sp.idx==null?'':G.key),K,f,W,HH), x=c.getContext('2d');
   if(!im){ G.r3fail=true; G.key=''; return; }
   x.clearRect(0,0,W,HH); var g=x.createLinearGradient(0,0,0,HH), up=st.arch!=='L'; g.addColorStop(up?0:1,'#F3B5BF'); g.addColorStop(up?1:0,'#FFF1E8'); x.fillStyle=g; x.fillRect(0,0,W,HH); x.drawImage(im,0,0);
@@ -1600,7 +1637,7 @@ function buildGuideV2(G,st,sp){
     if(gxs.length) gx=gxs[0];
     var rootY=0; act.forEach(function(t){ if(cur[frKey(t)]) rootY=t.root; });
     if(inner){ by=rootY+d*14; pose={x:cx,y:by,rot:up?90:-90,fy:1,variant:'F',axis:'v',amp:2.6,upright:true}; }
-    else if(sp.ph==='gum'||sp.ph==='roll'){ by=rootY+d*1.5; pose={x:bx,y:by,rot:d>0?(cx<120?158:22):(cx<120?-158:-22),variant:'E',axis:sp.ph==='roll'?'roll':GUM_AXIS,amp:2.4}; var want=-d, cr=Math.cos(pose.rot*DEG); pose.fy=(want<0)===(cr>0)?1:-1;
+    else if(sp.ph==='gum'||sp.ph==='roll'){ by=rootY+d*1.5; pose={x:bx,y:by,rot:d>0?(cx<120?158:22):(cx<120?-158:-22),variant:'E',axis:sp.ph==='roll'?'roll':GUM_AXIS,amp:0.6}; var want=-d, cr=Math.cos(pose.rot*DEG); pose.fy=(want<0)===(cr>0)?1:-1;
       if(sp.ph==='roll'){ var tipY=0; act.forEach(function(t){ if(cur[frKey(t)]) tipY=t.tip; }); pose.y0=rootY-d*1; pose.y1=tipY-d*4; } }
     else { by=rootY+d*15; pose={x:gx,y:by,rot:d>0?(gx<120?100:80):(gx<120?-100:-80),fy:1,variant:'P',axis:'v',amp:2.6,x2:gxs.length>1?gxs[1]:null}; }
     if(!inner&&sp.ph==='gap'){ body+='<path d="'+gxs.map(function(g){ return 'M'+f1(g)+' '+f1(rootY+d*3)+'L'+f1(g)+' '+f1(rootY+d*16); }).join('')+'" stroke="#18B9A6" stroke-width="3" stroke-linecap="round" filter="url(#'+p+'glow)"/>'; }
@@ -1657,7 +1694,7 @@ function buildGuideV2(G,st,sp){
 function frameV2(G,st){
   var sp=G.spot, P=G.pose2, t=Math.max(0,Math.min(S.t,st.dur)), local=t-sp.t0-V2_SETTLE, sc=GSC;
   var running=S.phase==='run'&&!S.paused, osc=running&&local>0?Math.sin(local*2*Math.PI*TEMPO):0;
-  var rate=P.axis==='roll'?ROLL_RATE:TEMPO, n=local>0?Math.min(sp.target,Math.floor(local*rate)+1):0;
+  var vb=sp.ph==='gum', rate=vb?1:P.axis==='roll'?ROLL_RATE:TEMPO, n=local>0?Math.min(sp.target,Math.floor(local*rate)+1):0;
   if(G.r3) r3Frame(G,st,running?local:0,running);
   var dx=0, dy=0, fyk=1;
   if(G.r3){}
@@ -1669,8 +1706,8 @@ function frameV2(G,st){
   if(G.r3){}
   else if(P.m){ var m=P.m, s2=sc; G.b.setAttribute('transform','matrix('+[m[0]*s2,m[1]*s2,m[2]*s2,m[3]*s2,P.x+dx,P.y+dy].map(function(v){return v.toFixed(3);}).join(' ')+')'); }
   else G.b.setAttribute('transform','translate('+f1(P.x+dx)+' '+f1(P.y+dy)+') rotate('+P.rot+') scale('+(P.upright?sc*0.8:sc).toFixed(3)+' '+((P.upright?sc*0.8:sc)*P.fy*fyk).toFixed(3)+')');
-  var lbl=String(n), sub='/'+sp.target+'번';
-  if(G.cntT && G.cntT.textContent!==lbl){ G.cntT.textContent=lbl; G.cntS.textContent=sub; G.cntR.setAttribute('stroke-dashoffset',(100.5*(1-n/sp.target)).toFixed(1)); }
+  var lbl=String(n), sub='/'+sp.target+(vb?'초':'번');
+  if(G.cntT && (G.cntT.textContent!==lbl||G.cntS.textContent!==sub)){ G.cntT.textContent=lbl; G.cntS.textContent=sub; G.cntR.setAttribute('stroke-dashoffset',(100.5*(1-n/sp.target)).toFixed(1)); }
   if(G.arw) G.arw.setAttribute('opacity',(0.55+0.45*Math.abs(osc)).toFixed(2));
 }
 
@@ -1759,23 +1796,26 @@ var ADULT_HERO='<svg viewBox="0 0 160 120" style="width:132px" aria-hidden="true
   +'<rect x="34" y="6" width="92" height="108" rx="26" fill="url(#ahg)"/><rect x="42" y="14" width="76" height="92" rx="19" fill="#F2FBF9"/>'
   +'<path d="M66 40c-6 0-9.5 4.6-9.5 11 0 7 2.7 11.8 4.3 19.4 1.3 6.5 2.4 15 6.5 15 3.8 0 4-8.9 6.5-13.5 1.3-2.7 4.3-2.7 6 0 2.4 4.6 2.7 13.5 6.5 13.5 4 0 5.2-8.6 6.5-15 1.6-7.6 4.3-12.4 4.3-19.4 0-6.4-3.5-11-9.5-11-4.9 0-7.3 2.7-10.8 2.7s-6-2.7-10.8-2.7z" fill="#fff" stroke="#0E8C7E" stroke-width="2.4"/>'
   +'<g transform="translate(96 78) rotate(-38)"><rect x="0" y="-3.5" width="54" height="7" rx="3.5" fill="#10322E"/><rect x="-14" y="-5" width="17" height="10" rx="4" fill="#18B9A6"/></g></svg>';
+function lvTime(t){ t=Math.round(t/10)*10; return Math.floor(t/60)+'분'+(t%60?' '+(t%60)+'초':''); }
 function applyAge(m,save){
   if(!AGE[m]) m='kid';
   MODE=m; A=AGE[m];
   ['kid','adult'].forEach(function(k){ app.classList.toggle('age-'+k,k===m); });
   J=JUDGE[m]||JUDGE.kid; AMP_MIN=J.AMP_MIN; AMP_MAX=J.AMP_MAX; F_MAX_BASE=J.F_MAX_BASE; REV_RATIO_MAX=J.REV_RATIO_MAX; H_MAX=J.H_MAX; V_MIN=J.V_MIN;
   TEMPO=TEMPO_BASE*A.tempo; F_MAX=F_MAX_BASE*A.tempo;
-  STEPS=makeSteps().concat(A.guardStep?[GUARD_STEP]:[]);
+  setLevel(LV); STEPS=makeSteps().concat(A.guardStep?[GUARD_STEP]:[]);
   TOTAL=STEPS.reduce(function(a,s){return a+s.dur;},0);
   buildSegs();
   $('leadTxt').innerHTML=A.lead;
   $('prepList').innerHTML=A.prep.map(function(t){return '<li>'+t+'</li>';}).join('');
   $('guardTxt').innerHTML=A.guard; $('guardTxt').style.display=A.guard?'':'none';
   var tm=Math.round(TOTAL/10)*10; $('featSteps').textContent=STEPS.length+'단계 · 약 '+Math.floor(tm/60)+'분'+(tm%60?' '+(tm%60)+'초':'');
-  $('featSub').textContent=TT().note+' · 어금니부터 앞니까지 이 두 개씩 차례로';
+  $('featSub').textContent=TT().note+' · 잇몸 45도 진동 → '+(GAP_SEC?'치아 사이 세로 → ':'')+'쓸어내려 마무리';
   if(HERO0===null) HERO0=$('hero').innerHTML;
   $('hero').innerHTML=A.mascot?'<div style="width:120px;height:132px">'+mascotSvg('cheer')+'</div>':ADULT_HERO;
   Array.prototype.forEach.call($('agePick').children,function(b){ b.classList.toggle('on',b.getAttribute('data-age')===m); });
+  $('lvPick').innerHTML=Object.keys(LEVELS).map(function(k){ var q=LEVELS[k], keep=LV, t; setLevel(k); t=makeSteps().concat(A.guardStep?[GUARD_STEP]:[]).reduce(function(a,x){return a+x.dur;},0); setLevel(keep);
+    return '<button data-lv="'+k+'"'+(k===LV?' class="on"':'')+'>'+q.n+'<span>'+lvTime(t)+'</span><span>'+q.pts[0]+'P · 밤 '+q.pts[1]+'P</span></button>'; }).join('');
   mFace=''; if(A.mascot) setMascot('happy');
   sndIcon();
   if(save){ try{ localStorage.setItem(AGE_KEY,m); }catch(e){} }
@@ -1796,6 +1836,8 @@ function renderEnd(){
   $('endMascot').innerHTML=A.mascot?mascotSvg(full>=STEPS.length/2?'cheer':'happy'):''; $('endStar').style.display=A.mascot?'none':'';
   $('stickers').innerHTML=A.mascot?STEPS.map(function(st,i){ var r=S.res[i]; return starSvg(r.full||r.timed); }).join(''):'';
   $('tipsH').textContent=A.tipsH; $('endTips').innerHTML=A.tips.map(function(t){return '<li>'+t+'</li>';}).join('');
+  var nx=LEVELS[+LV+1], dn=0; if(S.done&&!S.noCredit&&nx){ try{ dn=(+localStorage.getItem(lvKey()+':n'+LV)||0)+(S.counted?0:1); if(!S.counted) localStorage.setItem(lvKey()+':n'+LV,dn); S.counted=true; }catch(e){} }
+  $('lvNext').textContent=nx&&dn>=3?LEVELS[LV].n+' 단계를 '+dn+'번 마쳤어요. 다음에는 '+nx.n+' 단계에 도전해 보세요.':''; $('lvNext').style.display=nx&&dn>=3?'':'none';
   $('endTitle').textContent=full>=STEPS.length?A.endTitles[0]:full>=STEPS.length/2?A.endTitles[1]:A.endTitles[2];
   $('endListH').textContent=cam?'구역별 따라 하기 (게이지)':'구역별 따라 하기 (시간)';
   $('endSub').textContent=A.mascot?('스티커 '+full+'개 / '+STEPS.length+'개'):cam?(STEPS.length+'단계 중 '+full+'단계를 채웠어요'):(STEPS.length+'단계 중 '+full+'단계를 시간만큼 따라 했어요');
@@ -1807,6 +1849,7 @@ function renderEnd(){
 /* ---------- events ---------- */
 $('btnStart').addEventListener('click',startCam);
 $('agePick').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) applyAge(b.getAttribute('data-age'),true); });
+$('lvPick').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; setLevel(b.getAttribute('data-lv')); try{ localStorage.setItem(lvKey(),LV); }catch(x){} applyAge(MODE,false); });
 $('btnSnd').addEventListener('click',function(){ SND.on=!SND.on; sndIcon(); if(SND.on) blip(880,0.08); });
 applyAge(initialMode(),false);
 $('btnFb').addEventListener('click',function(){ startFb('카메라 없이 시작했어요'); });
