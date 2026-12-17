@@ -530,13 +530,18 @@ var TODAY_KEY=dateKey(TODAY);
    02:00–02:59는 적립 없음. 어린이·성인 같은 점수. (시연은 날짜가 TODAY로 고정이라 전날 귀속은 실서비스에서 처리) */
 var SLOTS=[{k:'m',n:'아침',pts:50,time:'03~11시'},{k:'l',n:'점심',pts:50,time:'11~16시'},{k:'e',n:'저녁',full:'저녁(자기 전)',pts:100,time:'16~다음날 02시'}];
 var OFF_MSG='지금은 인증 시간이 아니에요 (새벽 3시부터 아침 인증)';
-var DAY_MAX=200;
+var DAY_MAX=200;   /* 습관 점수의 기준(첫 시도 단계로 하루 3번). 넘으면 100%로 본다 */
+/* 단계별 포인트 (류래춘 이사 12-17): 첫 시도·중급·숙련. [아침·점심, 저녁(2배)]. /follow/ 의 LEVELS.pts 와 같은 값. 기록 글자는 m·l·e 뒤에 2·3이 붙으면 그 단계, 없으면 첫 시도(예전 기록 포함) */
+var LEVEL_PTS={1:[50,100],2:[60,120],3:[75,150]};
+function lvOf(v){ return LEVEL_PTS[v]?+v:1; }
+function slotAward(k,lv){ return LEVEL_PTS[lvOf(lv)][k==='e'?1:0]; }
+function slotStr(ts){ return SLOTS.map(function(q){ var v=ts[q.k]; return v?q.k+(v>1?v:''):''; }).join(''); }
 function slotOf(k){ for(var i=0;i<SLOTS.length;i++) if(SLOTS[i].k===k) return SLOTS[i]; return SLOTS[0]; }
 function slotOfHour(h){ return (h>=3&&h<11)?'m':(h>=11&&h<16)?'l':(h>=16||h<2)?'e':null; }   /* 02시대 = null(적립 없음) */
 function slotNow(){ return slotOfHour(new Date().getHours()); }
 function slotsFromCount(n,i){ return n>=3?'mle':n===2?(i%2?'me':'ml'):n===1?(i%2?'m':'e'):''; }
-function slotPts(str){ var t=0; SLOTS.forEach(function(sl){ if(str&&str.indexOf(sl.k)>=0) t+=sl.pts; }); return t; }
-function todayStr(){ return SLOTS.map(function(sl){return state.todaySlots[sl.k]?sl.k:'';}).join(''); }
+function slotPts(str){ var t=0; SLOTS.forEach(function(sl){ var i=str?str.indexOf(sl.k):-1; if(i>=0) t+=slotAward(sl.k,str.charAt(i+1)); }); return t; }
+function todayStr(){ return slotStr(state.todaySlots); }
 function dayPts(i){ return i===0?slotPts(todayStr()):slotPts(state.slotHist[dateKey(offsetDays(TODAY,-i))]||''); }
 function seedHistory(){
   // offset(days ago) -> brushings that day; builds an 8-day live streak + earlier fill
@@ -626,7 +631,7 @@ function habit(){
   var streak=computeStreak();
   var d14=last14();
   var three=0; d14.forEach(function(c){ if(c>=3) three++; });
-  var ptsSum=0; for(var i=0;i<14;i++) ptsSum+=dayPts(i);
+  var ptsSum=0; for(var i=0;i<14;i++) ptsSum+=Math.min(DAY_MAX,dayPts(i));
   var ptsRate=ptsSum/(14*DAY_MAX);   /* 14일 하루 점수 평균 / 200 — 자기 전 양치가 2배로 반영 */
   var streakComp=Math.min(streak,14)/14*40;
   var rate3=ptsRate*35;
@@ -845,11 +850,11 @@ function phaseAt(st,t){ if(st.surf==='chew'||st.surf==='tongue'||st.surf==='guar
   if(st.surf==='out'){ t=t%OUT_DUR; return t<GUM_SEC?'gum':t<GUM_SEC+GAP_SEC?'gap':'roll'; }
   return t<10||t>=20?'gum':'gap'; }
 var PH={
-  gum:{tag:'① 잇몸 밀착 · 가로로 ↔',
-    adult:{out:'칫솔모를 잇몸과 치아 사이에 밀착되게 붙이고 가로로 짧게 살살 10번.', inn:'어금니 안쪽 잇몸과 치아 사이에 밀착하고 가로로 짧게 움직여요.'},
-    kid:{out:'칫솔을 이와 잇몸 사이에 꼭 붙이고 옆으로 살살 쓱쓱!', inn:'안쪽 잇몸 선에 꼭 붙이고 옆으로 살살 쓱쓱!'}},
+  gum:{tag:'① 잇몸 45도 · 진동',
+    adult:{out:'칫솔모를 45도로 눕혀 잇몸 경계에 대고 제자리에서 아주 작게 떨어요. 앞뒤로 문지르지 않아요.', inn:'어금니 안쪽 잇몸 경계에도 45도로 대고 제자리에서 작게 떨어요.'},
+    kid:{out:'칫솔을 잇몸에 비스듬히 대고 제자리에서 부르르!', inn:'안쪽 잇몸에도 비스듬히 대고 제자리에서 부르르!'}},
   gap:{tag:'② 치아 사이 · 세로로 ↕',
-    adult:{out:'치아 사이에 모를 넣고 세로로 살살 짧게 왔다 갔다 8번.', inn:'앞니 안쪽은 칫솔을 세워 앞끝으로 위아래 짧게 닦아요.'},
+    adult:{out:'치아 사이에 모를 넣고 세로로 살살 짧게 왔다 갔다 8번.', inn:'앞니 안쪽은 칫솔을 세워 손잡이를 입 밖으로 빼고, 모를 이 뒷면에 나란히 대고 위아래로 짧게 닦아요.'},
     kid:{out:'이 사이는 위아래로 콕콕 짧게!', inn:'앞니 안쪽은 칫솔을 세워서 위아래로 콕콕!'}},
   roll:{tag:'③ 마무리 · 쓸어내리기',
     adult:{out:'잇몸에 칫솔을 대고 손목을 돌려 치아 끝 쪽으로 쓸어내려요 3~4번 (윗니는 아래로, 아랫니는 위로).', inn:''},
@@ -1048,7 +1053,7 @@ function makeBrushGuide(root,P,opts){
     var so=stopAt(st,Math.max(0,elapsed-START[activeIdx<0?0:activeIdx])), a=(so?so[1]:st.ang)*Math.PI/180, w=Math.sin(ts/1000*2*Math.PI*2), amp, vx, vy;
     if(ph==='roll'){ var e=(ts/1000*1.15)%1; e=e<0.75?e/0.75:1-(e-0.75)/0.25; return [Math.cos(a)*(5-10*e), Math.sin(a)*(5-10*e)]; }   /* 잇몸 → 치아 끝 한 방향 */
     if(ph==='gap'){ amp=4.5; vx=Math.cos(a); vy=Math.sin(a); }
-    else { amp=(ph==='chew')?7:6; vx=-Math.sin(a); vy=Math.cos(a); }
+    else { amp=(ph==='chew')?7:1.2; if(ph==='gum') w=Math.sin(ts/1000*2*Math.PI*6); vx=-Math.sin(a); vy=Math.cos(a); }
     return [vx*amp*w, vy*amp*w];
   }
   function animTongue(ts){ /* one way: back -> tip, lift, return hidden (2 s) */
@@ -1294,7 +1299,7 @@ function renderHome(){
   var dots='';
   SLOTS.forEach(function(sl){ var on=!!state.todaySlots[sl.k];
     dots+='<div class="dot3s"><div class="dot3 '+(on?'on':'')+'">'+ringSVG(54, on?1:0.001, sl.k==='e'?'#F2B705':'#18B9A6', '#E6F4F1', 7)+'<div class="lab">'+(on?'✓':(sl.k==='e'?'🌙':sl.pts))+'</div></div>'
-      +'<div class="dlab">'+sl.n+' <b>'+sl.pts+'P</b></div></div>'; });
+      +'<div class="dlab">'+sl.n+' <b>'+(on?slotAward(sl.k,state.todaySlots[sl.k]):sl.pts+'~'+slotAward(sl.k,3))+'P</b></div></div>'; });
   var award = tc>=3?'오늘 적립 완료':'🌙 자기 전 양치는 점수 2배';
   var el=document.getElementById('s-home');
   el.innerHTML=''
@@ -1302,7 +1307,7 @@ function renderHome(){
       +'<button class="whochip" id="hWho" aria-label="사람 바꾸기">'+esc(personName(state))+' <span class="pill '+(p.type==='kid'?'kid':'adult')+'">'+typeLabel+'</span><span class="car">▼</span></button></div>'
     +'<div class="card today-card"><div class="t-ttl">오늘의 양치 인증</div>'
       +'<div class="dots">'+dots+'</div>'
-      +'<div class="today-sub">오늘 <b>'+dp+'/'+DAY_MAX+'P</b> · '+tc+'/3회 · '+award+'</div>'
+      +'<div class="today-sub">오늘 <b>'+dp+'P</b> · '+tc+'/3회 · '+award+'</div>'
       +'<button class="btn primary" id="hVerify" style="margin-top:14px">'+(tc>=3?'한 번 더 닦기':'지금 양치 인증하기')+'</button></div>'
     +'<div class="stat-row">'
       +'<div class="stat"><div class="v">'+state.points+'<small>P</small></div><div class="k">보유 포인트</div></div>'
@@ -1314,7 +1319,7 @@ function renderHome(){
       +menuItem('④','하루 3회 인증','닦고 카메라로 인증','verify')
       +menuItem('①','치과상식','알아두면 좋은 상식','trivia')
       +menuItem('②','구강청결방법','치실·혀 클리너·가글','clean')
-      +menuItem('③','올바른 양치질','가로·세로 짧게 닦기','guide')
+      +menuItem('③','올바른 양치질','45도 진동·쓸어내리기','guide')
       +menuItem('⑤','맞춤 구강주치의','치과 검진 연계','doctor')
     +'</div>'
     +'<div class="quick">'
@@ -1342,7 +1347,7 @@ function enterVerify(){
       +'<a class="btn primary" id="vFollow" href="'+followHref()+'">카메라로 따라 닦기 · 인증</a></div>'
     +'<div class="card"><div class="sectitle">오늘 인증</div>'
       +'<div class="slotpick" id="vSlots"></div>'
-      +'<div class="slotnote" style="margin-bottom:0">🌙 <b>자기 전 양치는 점수 2배</b> · 아침 50P · 점심 50P · 저녁(자기 전) 100P · 하루 최대 200P</div></div>'
+      +'<div class="slotnote" style="margin-bottom:0">🌙 <b>자기 전 양치는 점수 2배</b> · 첫 시도 50P(밤 100P) · 중급 60P(밤 120P) · 숙련 75P(밤 150P)</div></div>'
     +'<div class="mock-note">따라 닦기는 칫솔 든 손이 맞는 쪽에서 그림과 같은 방향으로 움직이는지만 대략 확인해요. 칫솔이 닿은 곳과 힘은 알 수 없어요. 영상은 기기 안에서만 처리되고 저장·전송되지 않아요.</div>'
     +'<div class="foot-note">끝까지 마치면 인증돼요(절반 넘게 건너뛰면 적립 없음). 시간대마다 하루 한 번 적립 · Draft · 시연용</div>';
   paintSlots();
@@ -1351,7 +1356,7 @@ function paintSlots(){
   var el=document.getElementById('vSlots'); if(!el) return; var now=slotNow();
   el.innerHTML=SLOTS.map(function(sl){ var done=state.todaySlots[sl.k];
     return '<div class="slot'+(sl.k===now?' on':'')+(done?' done':'')+'">'
-      +'<b>'+(sl.full||sl.n)+(done?' ✓':'')+'</b><span>'+sl.time+'</span><span class="sp">'+(done?'받음':sl.pts+'P')+(sl.k===now?' · 지금':'')+'</span></div>'; }).join('')
+      +'<b>'+(sl.full||sl.n)+(done?' ✓':'')+'</b><span>'+sl.time+'</span><span class="sp">'+(done?'받음':sl.pts+'~'+slotAward(sl.k,3)+'P')+(sl.k===now?' · 지금':'')+'</span></div>'; }).join('')
     +(now?'':'<div class="slothint">'+OFF_MSG+'</div>');
 }
 function sigRow(id,n,t,s){
@@ -1374,19 +1379,19 @@ function animateBar(id,from,to,dur,cb){
     if(k<1){ mockRaf=requestAnimationFrame(step); } else { mockRaf=null; cb&&cb(); } }
   mockRaf=requestAnimationFrame(step);
 }
-function creditInto(x,k){ var sl=slotOf(k), already=!!x.todaySlots[sl.k], award=0;
-  if(!already){ x.todaySlots[sl.k]=true; award=sl.pts; x.points+=award;
-    var str=SLOTS.map(function(q){return x.todaySlots[q.k]?q.k:'';}).join('');
-    x.todayCount=str.length; x.history[TODAY_KEY]=x.todayCount; x.slotHist[TODAY_KEY]=str; }
+function creditInto(x,k,lv){ var sl=slotOf(k), already=!!x.todaySlots[sl.k], award=0;
+  if(!already){ x.todaySlots[sl.k]=lvOf(lv); award=slotAward(sl.k,lv); x.points+=award;
+    var str=slotStr(x.todaySlots);
+    x.todayCount=str.replace(/\d/g,'').length; x.history[TODAY_KEY]=x.todayCount; x.slotHist[TODAY_KEY]=str; }
   return {sl:sl, award:award, already:already};
 }
-function creditSlot(k,who){
+function creditSlot(k,who,lv){
   if(!k){ showModal('🌙','인증 시간이 아니에요',OFF_MSG+'.<br><span style="font-size:11px">양치는 언제든 좋아요. 점수만 쌓이지 않아요.</span>','확인'); return; }
   if(who && who!==state){ /* 따라 닦은 뒤 앱에서 다른 사람으로 바뀌어 있으면, 닦은 사람에게 적립 */
-    var o=creditInto(who,k); savePeople();
+    var o=creditInto(who,k,lv); savePeople();
     showModal('🪙',esc(personName(who))+'님 '+o.sl.n+' 인증'+(o.already?'은 이미 했어요':' +'+o.award+'P'),o.already?'시간대마다 하루 한 번만 적립돼요.':esc(personName(who))+'님 포인트에 적립했어요. 지금 화면은 '+esc(personName(state))+'님이에요.','확인'); return;
   }
-  var r=creditInto(state,k);
+  var r=creditInto(state,k,lv);
   save(); paintSlots();
   showCelebrate(r.award,r.sl,r.already);
 }
@@ -1404,7 +1409,7 @@ function consumeFollow(){
     state.usedTokens.push(r.token);
     if(!(nowMs-r.ts<12*3600*1000 && nowMs>=r.ts-60000)) return;
     var who=(r.pid&&people&&people.store[r.pid]&&r.pid!==state.profile.id)?people.store[r.pid]:null;
-    creditSlot(slotOfHour(new Date(r.ts).getHours()),who); shown=true;
+    creditSlot(slotOfHour(new Date(r.ts).getHours()),who,r.level); shown=true;
   });
   state.usedTokens=state.usedTokens.slice(-50); save();
   return shown;
@@ -1416,10 +1421,10 @@ function showCelebrate(award,sl,already){
   for(var i=0;i<16;i++){ conf+='<div class="confetti" style="left:'+(6+i*5.6)+'%;background:'+colors[i%5]+';animation-delay:'+(Math.random()*0.4).toFixed(2)+'s"></div>'; }
   var title, pts, desc;
   var dp=slotPts(todayStr()), left=SLOTS.filter(function(x){return !state.todaySlots[x.k];});
-  if(already){ title=sl.n+' 인증은 이미 했어요'; pts=''; desc='시간대마다 하루 한 번만 적립돼요. 오늘 <b>'+dp+'/'+DAY_MAX+'P</b>.'+(left.length?' 남은 시간대: '+left.map(function(x){return x.n;}).join('·'):''); }
+  if(already){ title=sl.n+' 인증은 이미 했어요'; pts=''; desc='시간대마다 하루 한 번만 적립돼요. 오늘 <b>'+dp+'P</b>.'+(left.length?' 남은 시간대: '+left.map(function(x){return x.n;}).join('·'):''); }
   else { title=(sl.full||sl.n)+' 인증 완료!'; pts='+'+award+'P';
-    desc='<b>'+award+'P</b> 적립!'+(sl.k==='e'?' 자기 전 양치는 2배예요.':'')+' 오늘 <b>'+dp+'/'+DAY_MAX+'P</b>'
-      +(left.length?' · '+(left.some(function(x){return x.k==='e';})?'자기 전 양치(100P)도 잊지 마세요.':'남은 시간대: '+left.map(function(x){return x.n;}).join('·')):' · 오늘 목표 달성!'); }
+    desc='<b>'+award+'P</b> 적립!'+(sl.k==='e'?' 자기 전 양치는 2배예요.':'')+' 오늘 <b>'+dp+'P</b>'
+      +(left.length?' · '+(left.some(function(x){return x.k==='e';})?'자기 전 양치(2배)도 잊지 마세요.':'남은 시간대: '+left.map(function(x){return x.n;}).join('·')):' · 오늘 목표 달성!'); }
   ov.innerHTML='<div class="cele">'+conf
     +'<div class="coin">🪙</div><div class="ctitle">'+title+'</div>'
     +(pts?'<div class="cpts">'+pts+'</div>':'')
@@ -1559,13 +1564,13 @@ function renderCalendar(){
     +'<div class="card"><div class="cal-head"><div class="m">'+(mo+1)+'월 '+y+'</div><div class="streak-chip">🔥 '+h.streak+'일 연속</div></div>'
       +'<div class="cal">'+cells+'</div>'
       +'<div class="cal-legend"><span><i style="background:#CFF0E9"></i>1회</span><span><i style="background:#7FE0D1"></i>2회</span><span><i style="background:#18B9A6"></i>3회</span><span><i style="background:#F1F8F6;border:1px solid #E6F4F1"></i>안함</span><span>🌙 자기 전</span></div>'
-      +'<div class="slotnote" style="margin:10px 0 0">칸 안 숫자는 그날 적립 포인트예요. <b>자기 전 양치는 2배</b>(아침·점심 50P, 저녁 100P · 하루 최대 200P).</div></div>'
+      +'<div class="slotnote" style="margin:10px 0 0">칸 안 숫자는 그날 적립 포인트예요. <b>자기 전 양치는 2배</b>(첫 시도 50·100P, 중급 60·120P, 숙련 75·150P).</div></div>'
     +'<div class="card"><div class="score-top"><div class="score-ring">'+ringSVG(92,h.total/100,'#18B9A6','#E6F4F1',9)
       +'<div class="s-v"><b>'+h.total+'</b><span>/ 100</span></div></div>'
       +'<div class="score-side"><div class="st">양치 습관 점수</div><div class="sd">연속일·하루 점수(자기 전 2배)·시간대 규칙성으로 계산한 <b>행동(습관) 지표</b>예요. 구강 건강 상태를 나타내는 점수가 아닙니다.</div></div></div>'
       +'<div class="brk">'
         +scoreRow('연속 기록',h.streakComp,40,h.streak+'일')
-        +scoreRow('하루 점수',h.rate3,35,'최근 14일 평균 '+h.rate3pct+'% (하루 200P 기준 · 자기 전 2배)')
+        +scoreRow('하루 점수',h.rate3,35,'최근 14일 평균 '+h.rate3pct+'% (하루 200P면 100% · 자기 전 2배)')
         +scoreRow('시간대 규칙성',h.regComp,25,h.reg+'%')
       +'</div>'
       +'<div class="mock-note" style="margin:12px 0 0">※ \'구강 건강 점수\'가 아니라 \'양치 습관 점수\'입니다. 건강 상태의 진단·평가가 아닙니다. (계산식은 시연용 모의)</div></div>'
@@ -1660,15 +1665,15 @@ function enterGuide(){
     el.innerHTML='<div class="g-head"><span class="gt">올바른 양치질</span><span class="pill '+(kid?'kid':'adult')+'">'+modeLabel()+'</span></div>'
       +'<div class="card followcard followmain"><div class="ft"><b>'+(kid?'카메라 거울 보며 따라 닦기':'카메라로 따라 닦기')+'</b>'
         +'<span>'+(kid?'카메라를 거울처럼 켜고 칫솔 친구를 따라 쓱쓱 닦아 봐요. 끝까지 하면 인증 포인트도 쌓여요!':'카메라를 거울처럼 켜고 칫솔 그림을 순서대로 따라 합니다. 끝까지 마치면 양치 인증과 포인트로 이어집니다.')+'</span>'
-        +'<span class="fmeta">'+steps.length+'단계 · '+durLabel(tot)+' · 영상은 기기 안에서만 처리, 저장·전송 없음</span></div>'
+        +'<span class="fmeta">'+steps.length+'구역 · 첫 시도 약 2분 30초 · 중급 약 3분 30초 · 숙련 약 5분 · 영상은 기기 안에서만 처리, 저장·전송 없음</span></div>'
         +'<a class="btn primary" id="gFollow" href="'+followHref()+'">카메라로 따라 닦기</a></div>'
       +'<div class="methodnote"><b>닦는 법</b>'+(kid
-        ?'맨 안쪽 어금니부터 앞니까지 차례차례! 잇몸에 꼭 붙여 옆으로 쓱쓱, 이 사이는 위아래로 콕콕, 마지막엔 잇몸에서 이 끝으로 쓱 쓸어요! 씹는 면은 앞뒤로. 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
-        :'맨 안쪽 어금니에서 시작해 이 두 개씩 앞니 쪽으로, 이어서 반대쪽 어금니까지 차례로 닦습니다. 자리마다 ① 칫솔모를 잇몸과 치아 사이에 밀착해 가로로 짧게 10번 → ② 치아 사이를 세로로 짧게 8번 → ③ 잇몸에서 치아 끝 쪽으로 손목을 돌려 쓸어내리기 3~4번. 안쪽은 잇몸 밀착 → 앞니 안쪽은 칫솔을 세워서. 씹는 면은 앞뒤로. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
+        ?'맨 안쪽 어금니부터 앞니까지 차례차례! 잇몸에는 비스듬히 대고 제자리에서 부르르, 이 사이는 위아래로 콕콕, 마지막엔 잇몸에서 이 끝으로 쓱 쓸어요! 씹는 면은 앞뒤로. 힘은 살살. 혀는 칫솔 말고 혀 클리너로.'
+        :'맨 안쪽 어금니에서 시작해 이 두 개씩 앞니 쪽으로, 이어서 반대쪽 어금니까지 차례로 닦습니다. 자리마다 ① 칫솔모를 45도로 잇몸 경계에 대고 제자리에서 작게 떨기(문지르지 않기) → ② 치아 사이를 세로로 짧게 → ③ 잇몸에서 치아 끝 쪽으로 손목을 돌려 쓸어내리기 3~4번. 안쪽 어금니도 45도 진동, 앞니 안쪽은 칫솔을 세워서. 씹는 면은 앞뒤로. 힘은 가볍게. 혀는 혀 클리너로.')+'</div>'
       +'<button class="detailtog" id="gDetailBtn" aria-expanded="false"><span>양치 순서 자세히 보기</span><i>▾</i></button>'
       +'<div id="gDetail" style="display:none">'
         +'<div id="gGuide"></div>'
-        +'<div class="foot-note">바깥쪽은 맨 안쪽 어금니부터 이 두 개씩 12초, 안쪽·씹는 면은 30초씩, 혀 클리너 10초'+(kid?', 보호자 마무리 30초':'')+' · 모두 '+steps.length+'단계. 칩이나 그림을 눌러 단계를 바꿀 수 있어요.</div>'
+        +'<div class="foot-note">숙련 단계 기준이에요. 바깥쪽은 맨 안쪽 어금니부터 이 두 개씩 12초, 안쪽·씹는 면은 30초씩, 혀 클리너 10초'+(kid?', 보호자 마무리 30초':'')+' · 모두 '+steps.length+'단계. 칩이나 그림을 눌러 단계를 바꿀 수 있어요.</div>'
       +'</div>'
       +'<div class="foot-note">Draft · 시연용</div>';
     el.__built=true; el.__kid=kid;
@@ -1786,7 +1791,7 @@ function enterClean(){
 function renderTrivia(){
   var facts=[
     '하루 2번 이상·한 번에 2분 이상(특히 자기 전).',
-    '잇몸과 치아 사이에 밀착해 가로로 짧게 → 치아 사이는 세로로 짧게 → 잇몸에서 치아 끝 쪽으로 쓸어내려 마무리(3~4번). 씹는 면은 앞뒤로. 힘은 가볍게, 세게 박박 문지르지 않기.',
+    '칫솔모를 45도로 잇몸 경계에 대고 제자리에서 작게 떨기 → 치아 사이는 세로로 짧게 → 잇몸에서 치아 끝 쪽으로 쓸어내려 마무리(3~4번). 씹는 면은 앞뒤로. 힘은 가볍게, 세게 박박 문지르지 않기.',
     '치아 수: 어린이 젖니 20개, 어른 28개(사랑니까지 32개). 구역을 나눠 한 자리씩 닦아요.',
     '칫솔은 머리가 이 2~3개 크기인 부드럽고 촘촘한 미세모로, 연필 잡듯 가볍게 쥐기. 어린이는 더 작은 머리로.',
     '불소치약은 콩알만큼, 모 속까지 눌러 짜기. 어린이는 보호자가 짜 주고, 3세 미만은 쌀알만큼, 3~6세는 콩알만큼만.',
