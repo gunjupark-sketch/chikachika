@@ -219,6 +219,15 @@ body.from-app .creditcard{display:block;}
 .agepick{display:grid; grid-template-columns:repeat(2,1fr); gap:6px; background:#E4F3F0; padding:5px; border-radius:16px; margin:0 0 18px;}
 .agepick button{border:0; background:transparent; border-radius:12px; min-height:44px; font-family:inherit; font-size:15px; font-weight:800; color:var(--ink-soft); cursor:pointer;}
 .lvpick{grid-template-columns:repeat(3,1fr);}
+.recpick{display:flex; gap:10px; align-items:center; margin:14px 0 22px; padding:10px 12px; border:1.5px solid #BFE5DF; border-radius:14px; background:#fff; cursor:pointer;}
+.recpick input{width:20px; height:20px; accent-color:#0E8C7E; flex:0 0 auto;}
+.recpick b{display:block; font-size:14.5px;}
+.recpick small{display:block; font-size:12px; color:var(--ink-soft); font-weight:700;}
+#recDot{position:absolute; right:12px; top:176px; display:none; align-items:center; gap:6px; padding:4px 10px; border-radius:99px; background:rgba(200,30,40,.85); color:#fff; font-size:12.5px; font-weight:800; z-index:6;}
+#recDot i{width:8px; height:8px; border-radius:50%; background:#fff; animation:recb 1s infinite;}
+@keyframes recb{50%{opacity:.2}}
+.recsave{display:none; margin:12px 0 0; padding:12px; border-radius:14px; background:#E9F7F4; text-align:center;}
+.recsave p{margin:6px 0 0; font-size:12.5px; color:var(--ink-soft); font-weight:700;}
 .lvpick button{padding:8px 2px; line-height:1.3;}
 .lvpick button span{display:block; font-size:11.5px; font-weight:700; color:var(--ink-soft);}
 .agepick button.on{background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(16,50,46,.12);}
@@ -305,6 +314,7 @@ body.from-app .creditcard{display:block;}
       <div class="agepick" id="agePick"><button data-age="kid">어린이</button><button data-age="adult">성인</button></div>
       <div class="agehead">어느 단계로 할까요?</div>
       <div class="agepick lvpick" id="lvPick"></div>
+      <label class="recpick" id="recPick"><input type="checkbox" id="recChk"> <span><b>녹화하며 하기</b><small>끝나면 영상을 휴대폰에 저장할 수 있어요</small></span></label>
       <h2>거울 보며<br>따라 닦기</h2>
       <p class="lead" id="leadTxt"></p>
       <ul class="feat">
@@ -322,9 +332,10 @@ body.from-app .creditcard{display:block;}
       <div class="stack">
         <button class="btn primary" id="btnStart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>카메라 켜고 시작</button>
         <button class="btn ghost sm" id="btnFb">카메라 없이 그림으로 하기</button>
+        <div class="recsave" id="recSaveS"><button class="btn primary" data-recsave="1">녹화 영상 저장</button><p class="recinfo"></p></div>
         <a class="btn ghost sm appback" id="btnAppStart" href="../">← 앱으로 돌아가기</a>
       </div>
-      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리되고 저장·전송되지 않습니다</div>
+      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리됩니다. 녹화를 켜면 이 휴대폰에만 저장되고, 보낼지는 직접 정해요</div>
       <div class="guard" id="guardTxt"></div>
     </div>
   </section>
@@ -350,6 +361,7 @@ body.from-app .creditcard{display:block;}
       <div id="mascot"></div>
       <div id="softTip"><span id="tip1">힘은 가볍게 — 세게 누르면 잇몸과 이가 상해요</span><span id="tip2">어금니는 더 꼼꼼히</span></div>
       <div id="dbgBox"></div>
+      <div id="recDot"><i></i>녹화 중</div>
     </div>
     <div class="panel">
       <div class="prow">
@@ -391,11 +403,12 @@ body.from-app .creditcard{display:block;}
       <div class="card"><h3 id="endListH">구역별 따라 하기</h3><ul class="zl" id="endList"></ul></div>
       <div class="card endtips"><h3 id="tipsH">매일 이렇게 해요</h3><ul id="endTips"></ul></div>
       <div class="honest" id="honest"></div>
+<div class="recsave" id="recSaveE"><button class="btn primary" data-recsave="1">녹화 영상 저장</button><p class="recinfo"></p></div>
       <div class="endbtns">
         <button class="btn primary" id="btnAgain">다시 하기</button>
         <button class="btn ghost sm" id="btnHome">처음으로</button>
       </div>
-      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리되고 저장·전송되지 않습니다</div>
+      <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리됩니다. 녹화를 켜면 이 휴대폰에만 저장되고, 보낼지는 직접 정해요</div>
     </div>
   </section>
   <nav id="bnav" class="show" aria-label="앱 메뉴">
@@ -527,13 +540,15 @@ function initialMode(){
 /* 단계 (류래춘 이사 12-17 17:41 "첫 시도자 / 중급자 / 숙련자"): 자리마다 쓰는 시간과 포인트가 다르다. 앱 index.html 의 LEVEL_PTS 와 같은 값.
    첫 시도는 잇몸 진동 → 쓸어내리기 두 동작만, 중급부터 치아 사이 세로 동작이 들어간다. 숙련 = 12-16 시간 그대로. pts=[아침·점심, 저녁(2배)] */
 var LEVELS={
-  '1':{n:'첫 시도',gum:3,gap:0,roll:2,inn:16,chew:14,pts:[50,100],d:'두 동작만 짧게'},
-  '2':{n:'중급',gum:4,gap:2.5,roll:2,inn:22,chew:22,pts:[60,120],d:'치아 사이까지'},
-  '3':{n:'숙련',gum:5,gap:4,roll:3,inn:30,chew:30,pts:[75,150],d:'꼼꼼히 전부'}
+  '1':{n:'첫 시도',gum:4,gap:0,roll:3,inn:18,chew:16,pts:[50,100],d:'두 동작만 천천히',tempo:0.6,vib:3},   /* 14차(이사 12-18 "초급은 천천히"): 그림 0.6배 속도, 판정 느슨 */
+  '2':{n:'중급',gum:4,gap:2.5,roll:2,inn:22,chew:22,pts:[60,120],d:'치아 사이까지',tempo:0.85,vib:5},
+  '3':{n:'숙련',gum:5,gap:4,roll:3,inn:30,chew:30,pts:[75,150],d:'꼼꼼히 전부',tempo:1,vib:6}
 };
+var LV_JUDGE={'1':{VIB_MAX:0.3, ROLL_DIR:false, H_MAX:0.5, V_MIN:0.55, GAUGE_SIDE:0.35, GAUGE_OTHER:0.3, CREDIT_MIN:0.3, REV_MIN:1}};
 var LV='1', LV_KEY='chikachika-follow-level';
 var GUM_SEC=5, GAP_SEC=4, ROLL_SEC=3, OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC;
-function setLevel(v){ if(!LEVELS[v]) v='1'; LV=v; var q=LEVELS[v]; GUM_SEC=q.gum; GAP_SEC=q.gap; ROLL_SEC=q.roll; OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC; }
+function setLevel(v){ if(!LEVELS[v]) v='1'; LV=v; var q=LEVELS[v]; GUM_SEC=q.gum; GAP_SEC=q.gap; ROLL_SEC=q.roll; OUT_DUR=GUM_SEC+GAP_SEC+ROLL_SEC;
+  if(typeof A!=='undefined'&&A){ TEMPO=TEMPO_BASE*A.tempo*q.tempo; ROLL_RATE=ROLL_BASE*q.tempo; } }
 function lvKey(){ var ap=appPerson(); return LV_KEY+(ap&&ap.id?':'+ap.id:''); }
 function initialLevel(){ var q=Q.get('level'); if(LEVELS[q]) return q; try{ q=localStorage.getItem(lvKey()); }catch(e){} return LEVELS[q]?q:'1'; }
 setLevel(initialLevel());
@@ -550,7 +565,7 @@ function stopsOf(arch){ var a=STOPS[MODE]||STOPS.adult; a=arch==='L'?a.slice().r
 function makeSteps(){ return BASE_STEPS.map(function(b){ var c={},k; for(k in b) c[k]=b[k];
   if(c.surf==='out') c.dur=OUT_DUR*stopsOf(c.arch).filter(function(x){return x.side===c.side;}).length; else if(c.surf==='in') c.dur=LEVELS[LV].inn; else if(c.surf==='chew') c.dur=LEVELS[LV].chew; return c; }); }
 var GUM_AXIS='h';   /* ① 잇몸 밀착 왕복 방향: 'h' 가로(기본) | 'v' 세로. 이사 해석 확인 중(12-16) — 여기 하나로 그림·판정·문구가 같이 바뀐다 */
-var ROLL_RATE=1.15; /* ③ 쓸어내리기 횟수/초 (3초에 3~4번) */
+var ROLL_BASE=1.15, ROLL_RATE=1.15; /* ③ 쓸어내리기 횟수/초 (3초에 3~4번). 단계 tempo 를 곱한다 */
 var BASE_STEPS=[
   {arch:'U',surf:'out', side:'R',dur:OUT_DUR,zone:'윗니 바깥 · 오른쪽',big:'오른쪽 위 어금니'},
   {arch:'U',surf:'out', side:'F',dur:OUT_DUR,zone:'윗니 바깥 · 앞',   big:'위 앞니'},
@@ -700,6 +715,7 @@ function addXp(n,x,y,label,big){
 
 /* ---------- start / stop ---------- */
 function startCam(){
+  if($('recChk').checked){ REC.blob=null; recShow(); }
   S=newSession('cam'); resetRunUi();
   $('s-run').classList.remove('fb');
   show('s-run'); ovl('loading',true); $('loadTxt').textContent='카메라 켜는 중'; $('loadSub').textContent='카메라 허용을 눌러 주세요';
@@ -716,7 +732,7 @@ function startCam(){
     return timeout(modelP,60000).then(function(){
       if(S!==sess) return;
       if(SIM){ var sp=parseInt(Q.get('step')||'0',10)||0; S.step=Math.min(STEPS.length-1,sp); paintStep(); $('trk').insertAdjacentHTML('beforeend','<span class="chip lock" id="simChip">점검용 가짜 좌표</span>'); }
-      ovl('loading',false); S.phase='align'; S.alignSince=performance.now(); keepAwake(); loop();
+      ovl('loading',false); S.phase='align'; S.alignSince=performance.now(); keepAwake(); loop(); recStart();
     },function(){
       if(S!==sess) return;
       stopCam(); toFallback('인식 기능을 불러오지 못했어요');
@@ -749,12 +765,66 @@ function stopCam(){
 }
 function stopLoop(){ if(raf) cancelAnimationFrame(raf); raf=0; }
 function quit(toEnd){
-  stopLoop(); stopCam(); releaseAwake(); setHint('');
+  recStop(); stopLoop(); stopCam(); releaseAwake(); setHint('');
   if(toEnd && S) renderEnd(); else show('s-start');
 }
 function timeout(p,ms){ return new Promise(function(res,rej){ var t=setTimeout(function(){rej(new Error('timeout'));},ms); p.then(function(v){clearTimeout(t);res(v);},function(e){clearTimeout(t);rej(e);}); }); }
 function keepAwake(){ try{ if(navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(function(w){wake=w; w.addEventListener('release',function(){wake=null;});}).catch(function(){}); }catch(e){} }
 function releaseAwake(){ try{ if(wake) wake.release(); }catch(e){} wake=null; }
+
+
+/* ---------- 녹화 (14차, 이사 12-18 "영상 녹화하기 만들어주고"): 거울 화면 + 칫솔 위치 표시 + 단계·판정 글을 한 영상으로 ---------- */
+var REC={on:false, mr:null, cv:null, cx:null, chunks:[], blob:null, type:'', t0:0, lastF:0, KEY:'chikachika-follow-rec'};
+try{ $('recChk').checked=localStorage.getItem(REC.KEY)==='1'; }catch(e){}
+$('recChk').addEventListener('change',function(){ try{ localStorage.setItem(REC.KEY,this.checked?'1':'0'); }catch(e){} });
+function recType(){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
+  var c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(var i=0;i<c.length;i++) if(MediaRecorder.isTypeSupported(c[i])) return c[i]; return ''; }
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){ $('recPick').style.display='none'; }
+function recStart(){
+  if(!$('recChk').checked||REC.mr) return;
+  try{
+    var vw=video.videoWidth||480, vh=video.videoHeight||640, r=stage.getBoundingClientRect(), k=Math.min(1,540/Math.max(r.width,r.height));
+    REC.cv=document.createElement('canvas'); REC.cv.width=Math.round(r.width*k/2)*2; REC.cv.height=Math.round(r.height*k/2)*2; REC.cx=REC.cv.getContext('2d');
+    REC.type=recType(); REC.chunks=[]; REC.blob=null; recPaint();
+    var opt={videoBitsPerSecond:450000}; if(REC.type) opt.mimeType=REC.type;
+    REC.mr=new MediaRecorder(REC.cv.captureStream(15),opt);
+    REC.mr.ondataavailable=function(e){ if(e.data&&e.data.size) REC.chunks.push(e.data); };
+    REC.mr.onstop=function(){ REC.blob=new Blob(REC.chunks,{type:(REC.mr&&REC.mr.mimeType)||REC.type||'video/webm'}); REC.mr=null; recShow(); };
+    REC.mr.start(1000); REC.on=true; REC.t0=performance.now(); $('recDot').style.display='flex';
+  }catch(e){ REC.mr=null; REC.on=false; }
+}
+function recStop(){ $('recDot').style.display='none'; REC.on=false; if(REC.mr&&REC.mr.state!=='inactive'){ try{ REC.mr.stop(); }catch(e){} } }
+function recFrame(now){ if(!REC.on||now-REC.lastF<60) return; REC.lastF=now; recPaint(now); }
+function recPaint(now){
+  var c=REC.cx, W=REC.cv.width, H=REC.cv.height; now=now||performance.now();
+  c.fillStyle='#000'; c.fillRect(0,0,W,H);
+  if(video.readyState>=2){ var vw=video.videoWidth, vh=video.videoHeight, sc=Math.max(W/vw,H/vh);
+    c.save(); c.translate(W,0); c.scale(-1,1); c.drawImage(video,(W-vw*sc)/2,(H-vh*sc)/2,vw*sc,vh*sc); c.restore(); }
+  try{ c.drawImage(cv,0,0,W,H); }catch(e){}
+  var st=S&&STEPS[S.step], o=S&&S.lastA, el=(now-REC.t0)/1000, mm=Math.floor(el/60), ss=Math.floor(el%60);
+  var L1=$('stepNo').textContent+'  '+(st?st.big:'')+'  ·  '+$('gTag').textContent;
+  var L2=(S&&S.phase==='run'?'판정: '+$('pstatTxt').textContent:'준비: '+(S?S.phase:''))+($('hint').classList.contains('show')&&$('hintTxt').textContent!==$('pstatTxt').textContent?'  ·  '+$('hintTxt').textContent:'');
+  var L3=(o&&S.phase==='run'?'움직임 '+o.amp.toFixed(2)+'  왕복 '+o.freq.toFixed(1)+'/초  세로 '+Math.round(o.vs*100)+'%  '+o.verdict:'')+'   '+(LEVELS[LV].n)+' · '+(MODE==='kid'?'어린이':'성인');
+  c.fillStyle='rgba(0,0,0,.6)'; c.fillRect(0,H-58,W,58); c.fillRect(W-62,6,56,22);
+  c.fillStyle='#fff'; c.font='bold 13px system-ui,sans-serif'; c.textBaseline='top';
+  c.fillText(L1,8,H-54,W-16); c.font='bold 12px system-ui,sans-serif'; c.fillStyle='#9FF0E2'; c.fillText(L2,8,H-36,W-16);
+  c.fillStyle='#ddd'; c.font='11px system-ui,sans-serif'; c.fillText(L3,8,H-18,W-16);
+  c.fillStyle='#fff'; c.font='bold 13px system-ui,sans-serif'; c.fillText(mm+':'+(ss<10?'0':'')+ss,W-54,10);
+}
+function recName(){ var d=new Date(), p=function(x){return (x<10?'0':'')+x;}; return '치카치카_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+(/mp4/.test(REC.blob.type)?'.mp4':'.webm'); }
+function recShow(){
+  var mb=REC.blob?(REC.blob.size/1048576):0;
+  ['recSaveS','recSaveE'].forEach(function(id){ var b=$(id); if(!b) return; b.style.display=REC.blob&&REC.blob.size?'block':'none';
+    b.querySelector('.recinfo').textContent='영상 '+mb.toFixed(1)+'MB · 저장한 뒤 이 영상을 디스코드로 보내 주시면 동작을 보고 고칠 점을 알려 드려요'; });
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-recsave]'),function(btn){ btn.addEventListener('click',function(){
+  if(!REC.blob) return; var name=recName(), f=null;
+  try{ f=new File([REC.blob],name,{type:REC.blob.type}); }catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f],title:'치카치카 양치 영상'}).catch(function(){}); return; }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(REC.blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+}); });
+window.__v14={S:function(){return S;}, REC:function(){return REC;}, vals:function(){return [TEMPO,ROLL_RATE,J.VIB_MAX,J.ROLL_DIR,J.REV_MIN,TOTAL,document.getElementById('featSteps').textContent];}};
 
 /* ---------- mediapipe ---------- */
 var modelsPromise=null;
@@ -882,7 +952,7 @@ function analyze(ph){
   else if(want==='h' && r.vs>H_MAX) r.verdict='axisH';
   else if(want==='v' && r.vs<V_MIN) r.verdict='axisV';
   else if(r.amp>AMP_MAX) r.verdict='long';
-  else if(r.rev<2) r.verdict='slow';
+  else if(r.rev<J.REV_MIN) r.verdict='slow';
   else r.verdict='ok';
   if(ph==='roll' && J.ROLL_DIR && r.verdict==='ok'){ /* 회전 마무리: 빠르게 움직인 쪽이 치아 끝 방향(윗니 아래 +v, 아랫니 위 -v)이어야 */
     var sp=[]; for(i=1;i<n;i++){ var dtt=Math.max(1,b[i].t-b[i-1].t); sp.push({dv:b[i].v-b[i-1].v, s:Math.abs(b[i].v-b[i-1].v)/dtt}); }
@@ -907,7 +977,7 @@ function tick(now){
   }
   update(dt,now);
   var dis=S.phase!=='run'; if(lastUi.dis!==dis){ lastUi.dis=dis; $('btnPause').disabled=dis; $('btnNext').disabled=dis; }
-  if(S.mode==='cam'){ drawCam(now); guideFrame(GUIDES[0],now); } else drawFb(now);
+  if(S.mode==='cam'){ drawCam(now); guideFrame(GUIDES[0],now); recFrame(now); } else drawFb(now);
 }
 function detect(now){
   try{
@@ -1563,7 +1633,7 @@ function r3Inset(K,sp,up){
   var s=up?1:-1, u=sp.stop?sp.stop.u:(sp.teeth[0]?sp.teeth[0].sg*0.6:0), F=K==='infront'||(sp.stop&&sp.stop.side==='F'), hs=K==='infront'?1:F?1:(u<0?1:-1), x=hs>0?3:196, h='<g transform="translate('+x+' 112) scale(.82)"><rect width="50" height="49" rx="10" fill="#fff" opacity=".94" stroke="#BFE5DF" stroke-width="1"/>';
   if(K==='gum'){ /* 치아·잇몸 옆 단면: 모가 잇몸 경계에 45도 */
     h+='<g transform="translate(0 '+(up?0:49)+') scale(1 '+s+')"><path d="M6 3H28Q31 12 26 19L20 22H6Z" fill="#F08FA0"/><path d="M8 18Q16 15 23 20Q25 32 18 41Q13 45 9 40Z" fill="#fff" stroke="#C9D8D4" stroke-width="1"/>'
-      +'<g><animateTransform attributeName="transform" type="translate" values="-.7 .7;.7 -.7;-.7 .7" dur=".18s" repeatCount="indefinite"/><g stroke="#8FD8CC" stroke-width="1.5" stroke-linecap="round"><path d="M22.5 19L32 28.5M25 17L34.5 26.500M20.500 21.500L29.500 31"/></g><path d="M28 33.500L37.500 24" stroke="#0E8C7E" stroke-width="4" stroke-linecap="round"/></g></g>'
+      +'<g><animateTransform attributeName="transform" type="translate" values="-.7 .7;.7 -.7;-.7 .7" dur="'+(1/LEVELS[LV].vib).toFixed(2)+'s" repeatCount="indefinite"/><g stroke="#8FD8CC" stroke-width="1.5" stroke-linecap="round"><path d="M22.5 19L32 28.5M25 17L34.5 26.500M20.500 21.500L29.500 31"/></g><path d="M28 33.500L37.500 24" stroke="#0E8C7E" stroke-width="4" stroke-linecap="round"/></g></g>'
       +'<text x="38" y="'+(up?43:13)+'" text-anchor="middle" font-size="10" font-weight="900" fill="#0E8C7E" font-family="system-ui,sans-serif">45°</text>';
   } else { /* 거울 속 얼굴: 칫솔 머리 자리와 손잡이가 나오는 쪽 */
     var mx=25+u*9, my=up?26.5:31.5, ex, ey;
@@ -1592,7 +1662,7 @@ function r3Frame(G,st,local,running){
   var dpr=Math.min(2.5,window.devicePixelRatio||1), W=Math.round(r.width*dpr), HH=Math.round(r.height*dpr);
   if(c.width!==W||c.height!==HH){ c.width=W; c.height=HH; }
   var pn=G.svg.parentNode; c.style.left=(r.left-q.left-pn.clientLeft)+'px'; c.style.top=(r.top-q.top-pn.clientTop)+'px'; c.style.width=r.width+'px'; c.style.height=r.height+'px';
-  var K=G.r3K, sp=G.spot, on=local>0, f={ph:K==='tongue'?((local*0.5*A.tempo)%1+1)%1:K==='roll'&&on?(local*ROLL_RATE)%1:0, osc:on&&running?Math.sin(local*2*Math.PI*(K==='gum'||K==='ingum'?6:TEMPO)):0, g:K==='gap'&&on?Math.max(0,Math.min(1,(local-sp.target/2/TEMPO)/0.25)):0};
+  var K=G.r3K, sp=G.spot, on=local>0, f={ph:K==='tongue'?((local*0.5*A.tempo)%1+1)%1:K==='roll'&&on?(local*ROLL_RATE)%1:0, osc:on&&running?Math.sin(local*2*Math.PI*(K==='gum'||K==='ingum'?LEVELS[LV].vib:TEMPO)):0, g:K==='gap'&&on?Math.max(0,Math.min(1,(local-sp.target/2/TEMPO)/0.25)):0};
   var im=R3.render(st,sp,MODE+st.arch+K+(sp.idx==null?'':G.key),K,f,W,HH), x=c.getContext('2d');
   if(!im){ G.r3fail=true; G.key=''; return; }
   x.clearRect(0,0,W,HH); var g=x.createLinearGradient(0,0,0,HH), up=st.arch!=='L'; g.addColorStop(up?0:1,'#F3B5BF'); g.addColorStop(up?1:0,'#FFF1E8'); x.fillStyle=g; x.fillRect(0,0,W,HH); x.drawImage(im,0,0);
@@ -1801,8 +1871,8 @@ function applyAge(m,save){
   if(!AGE[m]) m='kid';
   MODE=m; A=AGE[m];
   ['kid','adult'].forEach(function(k){ app.classList.toggle('age-'+k,k===m); });
-  J=JUDGE[m]||JUDGE.kid; AMP_MIN=J.AMP_MIN; AMP_MAX=J.AMP_MAX; F_MAX_BASE=J.F_MAX_BASE; REV_RATIO_MAX=J.REV_RATIO_MAX; H_MAX=J.H_MAX; V_MIN=J.V_MIN;
-  TEMPO=TEMPO_BASE*A.tempo; F_MAX=F_MAX_BASE*A.tempo;
+  J=Object.assign({REV_MIN:2},JUDGE[m]||JUDGE.kid,LV_JUDGE[LV]||{}); AMP_MIN=J.AMP_MIN; AMP_MAX=J.AMP_MAX; F_MAX_BASE=J.F_MAX_BASE; REV_RATIO_MAX=J.REV_RATIO_MAX; H_MAX=J.H_MAX; V_MIN=J.V_MIN;
+  F_MAX=F_MAX_BASE*A.tempo;
   setLevel(LV); STEPS=makeSteps().concat(A.guardStep?[GUARD_STEP]:[]);
   TOTAL=STEPS.reduce(function(a,s){return a+s.dur;},0);
   buildSegs();
