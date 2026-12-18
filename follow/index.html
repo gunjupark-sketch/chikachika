@@ -65,7 +65,7 @@ button{font-family:inherit;}
 .card{background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:0 6px 18px rgba(16,50,46,.06); padding:16px;}
 
 /* start */
-.hero{display:flex; justify-content:center; margin:0 0 14px;}
+.hero{display:none; justify-content:center; margin:0 0 14px;}
 .hero svg{width:156px; height:auto;}
 #s-start h2{font-size:26px; letter-spacing:-.8px; margin:0 0 10px; text-align:center; line-height:1.25;}
 #s-start .lead{font-size:15.5px; line-height:1.6; color:var(--ink-soft); font-weight:600; margin:0 0 20px; text-align:center;}
@@ -77,6 +77,7 @@ button{font-family:inherit;}
 .feat .lv{display:inline-block; font-size:11px; font-weight:800; padding:2px 7px; border-radius:8px; margin-left:6px; vertical-align:1px;}
 .lv.ok{background:#DDF6F1; color:var(--mint-d);} .lv.ap{background:#FFF3DF; color:#9A5B12;}
 .stack{display:grid; gap:10px;}
+.startnow{margin:0 0 26px;}
 .prep{background:#FFFBF2; border:1px solid #F3E2BE; border-radius:16px; padding:13px 15px 12px; margin:0 0 20px;}
 .prep b{display:block; font-size:14px; letter-spacing:-.3px; color:#7A460C; margin-bottom:6px;}
 .prep ol{margin:0; padding:0 0 0 18px; font-size:13px; line-height:1.6; font-weight:700; color:#6E5530;}
@@ -219,7 +220,7 @@ body.from-app .creditcard{display:block;}
 .agepick{display:grid; grid-template-columns:repeat(2,1fr); gap:6px; background:#E4F3F0; padding:5px; border-radius:16px; margin:0 0 18px;}
 .agepick button{border:0; background:transparent; border-radius:12px; min-height:44px; font-family:inherit; font-size:15px; font-weight:800; color:var(--ink-soft); cursor:pointer;}
 .lvpick{grid-template-columns:repeat(3,1fr);}
-.recpick{display:flex; gap:10px; align-items:center; margin:14px 0 22px; padding:10px 12px; border:1.5px solid #BFE5DF; border-radius:14px; background:#fff; cursor:pointer;}
+.recpick{display:flex; gap:10px; align-items:center; margin:14px 0 14px; padding:10px 12px; border:1.5px solid #BFE5DF; border-radius:14px; background:#fff; cursor:pointer;}
 .recpick input{width:20px; height:20px; accent-color:#0E8C7E; flex:0 0 auto;}
 .recpick b{display:block; font-size:14.5px;}
 .recpick small{display:block; font-size:12px; color:var(--ink-soft); font-weight:700;}
@@ -315,6 +316,11 @@ body.from-app .creditcard{display:block;}
       <div class="agehead">어느 단계로 할까요?</div>
       <div class="agepick lvpick" id="lvPick"></div>
       <label class="recpick" id="recPick"><input type="checkbox" id="recChk"> <span><b>녹화하며 하기</b><small>끝나면 영상을 휴대폰에 저장할 수 있어요</small></span></label>
+      <div class="stack startnow">
+        <button class="btn primary" id="btnStart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>카메라 켜고 시작</button>
+        <button class="btn ghost sm" id="btnFb">카메라 없이 그림으로 하기</button>
+        <div class="recsave" id="recSaveS"><button class="btn primary" data-recsave="1">녹화 영상 저장</button><p class="recinfo"></p></div>
+      </div>
       <h2>거울 보며<br>따라 닦기</h2>
       <p class="lead" id="leadTxt"></p>
       <ul class="feat">
@@ -330,9 +336,6 @@ body.from-app .creditcard{display:block;}
         <ol id="prepList"></ol>
       </div>
       <div class="stack">
-        <button class="btn primary" id="btnStart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>카메라 켜고 시작</button>
-        <button class="btn ghost sm" id="btnFb">카메라 없이 그림으로 하기</button>
-        <div class="recsave" id="recSaveS"><button class="btn primary" data-recsave="1">녹화 영상 저장</button><p class="recinfo"></p></div>
         <a class="btn ghost sm appback" id="btnAppStart" href="../">← 앱으로 돌아가기</a>
       </div>
       <div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E8C7E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>영상은 이 기기 안에서만 처리됩니다. 녹화를 켜면 이 휴대폰에만 저장되고, 보낼지는 직접 정해요</div>
