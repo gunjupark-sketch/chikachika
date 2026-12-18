@@ -787,7 +787,7 @@ function recStart(){
     var vw=video.videoWidth||480, vh=video.videoHeight||640, r=stage.getBoundingClientRect(), k=Math.min(1,540/Math.max(r.width,r.height));
     REC.cv=document.createElement('canvas'); REC.cv.width=Math.round(r.width*k/2)*2; REC.cv.height=Math.round(r.height*k/2)*2; REC.cx=REC.cv.getContext('2d');
     REC.type=recType(); REC.chunks=[]; REC.blob=null; recPaint();
-    var opt={videoBitsPerSecond:450000}; if(REC.type) opt.mimeType=REC.type;
+    var opt={videoBitsPerSecond:320000}; if(REC.type) opt.mimeType=REC.type;
     REC.mr=new MediaRecorder(REC.cv.captureStream(15),opt);
     REC.mr.ondataavailable=function(e){ if(e.data&&e.data.size) REC.chunks.push(e.data); };
     REC.mr.onstop=function(){ REC.blob=new Blob(REC.chunks,{type:(REC.mr&&REC.mr.mimeType)||REC.type||'video/webm'}); REC.mr=null; recShow(); };
